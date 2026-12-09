@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Signed-in pages live under `src/routes/_authenticated/` (client-only gate) and read data with the browser Supabase client through `queryOptions` in `src/lib/queries.ts`; RLS is the access boundary. Why: session lives in the browser, so no server functions are needed for ordinary reads.
+- Quote requests, proposals and orders are written only through the SQL functions `create_quote_request`, `submit_proposal` and `accept_proposal`; those tables have no insert/update policies. Why: each write spans several tables and must check who is acting.
+- RLS policies that cross quote tables use the SECURITY DEFINER helpers (`owned_request_ids`, `company_request_ids`, `user_company_ids`). Why: direct sub-selects between those tables recurse.
+- Comparison maths (totals, missing, partial, similar) lives in `src/lib/proposals.ts` with tests in `src/test/proposals.test.ts`. Why: one tested source for what the producer sees.
+- Requests and orders snapshot names and destination text instead of joining live profile/property rows. Why: history must not change when records are edited later.
+- UI copy is Brazilian Portuguese; colors come from tokens in `src/styles.css`.

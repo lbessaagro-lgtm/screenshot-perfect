@@ -1,0 +1,788 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      catalog_products: {
+        Row: {
+          active_ingredient: string | null
+          category: string
+          created_at: string
+          default_unit: string
+          id: string
+          manufacturer: string | null
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_ingredient?: string | null
+          category: string
+          created_at?: string
+          default_unit?: string
+          id?: string
+          manufacturer?: string | null
+          name: string
+        }
+        Update: {
+          active_ingredient?: string | null
+          category?: string
+          created_at?: string
+          default_unit?: string
+          id?: string
+          manufacturer?: string | null
+          name?: string
+        }
+        Relationships: []
+      }
+      companies: {
+        Row: {
+          city: string
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          name: string
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          name: string
+          state: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          name?: string
+          state?: string
+        }
+        Relationships: []
+      }
+      company_members: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["company_role"]
+          title: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["company_role"]
+          title?: string | null
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["company_role"]
+          title?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_members_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_service_areas: {
+        Row: {
+          city: string | null
+          company_id: string
+          created_at: string
+          id: string
+          rtv_user_id: string | null
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          rtv_user_id?: string | null
+          state: string
+        }
+        Update: {
+          city?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          rtv_user_id?: string | null
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_service_areas_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      favorite_companies: {
+        Row: {
+          company_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorite_companies_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          city: string
+          company_id: string
+          created_at: string
+          delivery_address: string | null
+          delivery_name: string | null
+          delivery_reference: string | null
+          delivery_type: Database["public"]["Enums"]["delivery_type"]
+          desired_date: string | null
+          id: string
+          payment_method: string
+          producer_id: string
+          proposal_id: string
+          request_id: string
+          rtv_id: string
+          state: string
+          status: Database["public"]["Enums"]["order_status"]
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          company_id: string
+          created_at?: string
+          delivery_address?: string | null
+          delivery_name?: string | null
+          delivery_reference?: string | null
+          delivery_type: Database["public"]["Enums"]["delivery_type"]
+          desired_date?: string | null
+          id?: string
+          payment_method: string
+          producer_id: string
+          proposal_id: string
+          request_id: string
+          rtv_id: string
+          state: string
+          status?: Database["public"]["Enums"]["order_status"]
+          total: number
+        }
+        Update: {
+          city?: string
+          company_id?: string
+          created_at?: string
+          delivery_address?: string | null
+          delivery_name?: string | null
+          delivery_reference?: string | null
+          delivery_type?: Database["public"]["Enums"]["delivery_type"]
+          desired_date?: string | null
+          id?: string
+          payment_method?: string
+          producer_id?: string
+          proposal_id?: string
+          request_id?: string
+          rtv_id?: string
+          state?: string
+          status?: Database["public"]["Enums"]["order_status"]
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: true
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "quote_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          full_name?: string
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      properties: {
+        Row: {
+          address: string | null
+          city: string
+          created_at: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          name: string
+          owner_id: string
+          reference: string | null
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          city: string
+          created_at?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          name: string
+          owner_id: string
+          reference?: string | null
+          state: string
+        }
+        Update: {
+          address?: string | null
+          city?: string
+          created_at?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          name?: string
+          owner_id?: string
+          reference?: string | null
+          state?: string
+        }
+        Relationships: []
+      }
+      proposal_items: {
+        Row: {
+          brand: string | null
+          id: string
+          is_similar: boolean
+          offered_product_name: string
+          package: string | null
+          proposal_id: string
+          quantity_offered: number
+          request_item_id: string
+          unit_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          brand?: string | null
+          id?: string
+          is_similar?: boolean
+          offered_product_name: string
+          package?: string | null
+          proposal_id: string
+          quantity_offered: number
+          request_item_id: string
+          unit_price: number
+        }
+        Update: {
+          brand?: string | null
+          id?: string
+          is_similar?: boolean
+          offered_product_name?: string
+          package?: string | null
+          proposal_id?: string
+          quantity_offered?: number
+          request_item_id?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_items_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposal_items_request_item_id_fkey"
+            columns: ["request_item_id"]
+            isOneToOne: false
+            referencedRelation: "quote_request_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposals: {
+        Row: {
+          company_id: string
+          created_at: string
+          delivery_days: number | null
+          freight: number
+          id: string
+          notes: string | null
+          payment_method: string
+          payment_terms: string | null
+          request_id: string
+          rtv_id: string
+          rtv_name: string
+          status: Database["public"]["Enums"]["proposal_status"]
+          updated_at: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          delivery_days?: number | null
+          freight?: number
+          id?: string
+          notes?: string | null
+          payment_method: string
+          payment_terms?: string | null
+          request_id: string
+          rtv_id: string
+          rtv_name?: string
+          status?: Database["public"]["Enums"]["proposal_status"]
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          delivery_days?: number | null
+          freight?: number
+          id?: string
+          notes?: string | null
+          payment_method?: string
+          payment_terms?: string | null
+          request_id?: string
+          rtv_id?: string
+          rtv_name?: string
+          status?: Database["public"]["Enums"]["proposal_status"]
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "quote_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quote_request_items: {
+        Row: {
+          accepts_similar: boolean
+          catalog_product_id: string | null
+          id: string
+          position: number
+          preferred_brand: string | null
+          product_name: string
+          quantity: number
+          request_id: string
+          unit: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepts_similar?: boolean
+          catalog_product_id?: string | null
+          id?: string
+          position?: number
+          preferred_brand?: string | null
+          product_name: string
+          quantity: number
+          request_id: string
+          unit: string
+        }
+        Update: {
+          accepts_similar?: boolean
+          catalog_product_id?: string | null
+          id?: string
+          position?: number
+          preferred_brand?: string | null
+          product_name?: string
+          quantity?: number
+          request_id?: string
+          unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_request_items_catalog_product_id_fkey"
+            columns: ["catalog_product_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_request_items_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "quote_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quote_request_suppliers: {
+        Row: {
+          assigned_rtv_id: string | null
+          company_id: string
+          created_at: string
+          id: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_rtv_id?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          request_id: string
+        }
+        Update: {
+          assigned_rtv_id?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_request_suppliers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_request_suppliers_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "quote_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quote_requests: {
+        Row: {
+          city: string
+          created_at: string
+          delivery_address: string | null
+          delivery_name: string | null
+          delivery_reference: string | null
+          delivery_type: Database["public"]["Enums"]["delivery_type"]
+          desired_date: string | null
+          expires_at: string
+          id: string
+          payment_methods: string[]
+          producer_id: string
+          producer_name: string
+          property_id: string | null
+          response_hours: number
+          state: string
+          status: Database["public"]["Enums"]["quote_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          created_at?: string
+          delivery_address?: string | null
+          delivery_name?: string | null
+          delivery_reference?: string | null
+          delivery_type: Database["public"]["Enums"]["delivery_type"]
+          desired_date?: string | null
+          expires_at: string
+          id?: string
+          payment_methods: string[]
+          producer_id: string
+          producer_name?: string
+          property_id?: string | null
+          response_hours: number
+          state: string
+          status?: Database["public"]["Enums"]["quote_status"]
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          delivery_address?: string | null
+          delivery_name?: string | null
+          delivery_reference?: string | null
+          delivery_type?: Database["public"]["Enums"]["delivery_type"]
+          desired_date?: string | null
+          expires_at?: string
+          id?: string
+          payment_methods?: string[]
+          producer_id?: string
+          producer_name?: string
+          property_id?: string | null
+          response_hours?: number
+          state?: string
+          status?: Database["public"]["Enums"]["quote_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_requests_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      accept_proposal: { Args: { p_proposal_id: string }; Returns: string }
+      company_request_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      create_quote_request: { Args: { p: Json }; Returns: string }
+      owned_request_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      submit_proposal: { Args: { p: Json }; Returns: string }
+      user_admin_company_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      user_company_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+    }
+    Enums: {
+      company_role:
+        | "administrador"
+        | "gestor"
+        | "representante"
+        | "cliente"
+        | "logistica"
+      delivery_type: "propriedade" | "endereco" | "retirada" | "deposito"
+      order_status:
+        | "confirmado"
+        | "em_separacao"
+        | "expedido"
+        | "disponivel_retirada"
+        | "entregue_parcial"
+        | "entregue"
+        | "cancelado"
+      proposal_status: "enviada" | "aceita" | "nao_escolhida"
+      quote_status: "aberta" | "aceita" | "cancelada"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      company_role: [
+        "administrador",
+        "gestor",
+        "representante",
+        "cliente",
+        "logistica",
+      ],
+      delivery_type: ["propriedade", "endereco", "retirada", "deposito"],
+      order_status: [
+        "confirmado",
+        "em_separacao",
+        "expedido",
+        "disponivel_retirada",
+        "entregue_parcial",
+        "entregue",
+        "cancelado",
+      ],
+      proposal_status: ["enviada", "aceita", "nao_escolhida"],
+      quote_status: ["aberta", "aceita", "cancelada"],
+    },
+  },
+} as const

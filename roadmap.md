@@ -1,6 +1,6 @@
 # Roadmap
 
-## Em andamento
+## Feito nesta entrega
 - Cotação do produtor: 5 passos, propostas, comparação e aceite (primeira entrega)
 
 ## Próximos

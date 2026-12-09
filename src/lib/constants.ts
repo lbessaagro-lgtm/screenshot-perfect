@@ -13,8 +13,6 @@ export const RESPONSE_HOURS = [24, 48, 72] as const;
 
 export const UNITS = ["L", "kg", "t", "sc", "un"] as const;
 
-export const CATEGORIES = ["Defensivos", "Fertilizantes", "Sementes", "Bioinsumos"] as const;
-
 export const DELIVERY_LABELS: Record<DeliveryType, string> = {
   propriedade: "Entrega em propriedade cadastrada",
   endereco: "Entrega em endereço deste pedido",

@@ -1,0 +1,163 @@
+import { queryOptions } from "@tanstack/react-query";
+import { notFound } from "@tanstack/react-router";
+
+import { supabase } from "@/integrations/supabase/client";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function currentUserId() {
+  const { data } = await supabase.auth.getSession();
+  const id = data.session?.user.id;
+  if (!id) throw new Error("Sessão encerrada. Entre novamente.");
+  return id;
+}
+
+export const catalogQuery = queryOptions({
+  queryKey: ["catalog"],
+  staleTime: 10 * 60_000,
+  queryFn: async () => {
+    const { data, error } = await supabase.from("catalog_products").select("*").order("name");
+    if (error) throw error;
+    return data;
+  },
+});
+
+export const propertiesQuery = queryOptions({
+  queryKey: ["properties"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("properties")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return data;
+  },
+});
+
+export const favoritesQuery = queryOptions({
+  queryKey: ["favorites"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("favorite_companies").select("company_id");
+    if (error) throw error;
+    return data.map((f) => f.company_id);
+  },
+});
+
+/** Service areas (with their company) for one state; city matching happens in the caller. */
+export const suppliersForStateQuery = (uf: string) =>
+  queryOptions({
+    queryKey: ["suppliers", uf],
+    enabled: uf.length === 2,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("company_service_areas")
+        .select("company_id, city, companies(id, name, city, state, description)")
+        .eq("state", uf);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const myRequestsQuery = queryOptions({
+  queryKey: ["requests", "mine"],
+  queryFn: async () => {
+    const uid = await currentUserId();
+    const { data, error } = await supabase
+      .from("quote_requests")
+      .select(
+        "id, city, state, status, expires_at, created_at, quote_request_items(id, product_name), quote_request_suppliers(company_id, companies(name)), proposals(id, company_id, status, valid_until)",
+      )
+      .eq("producer_id", uid)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return data;
+  },
+});
+
+export const myOrdersQuery = queryOptions({
+  queryKey: ["orders", "mine"],
+  queryFn: async () => {
+    const uid = await currentUserId();
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*, companies(name)")
+      .eq("producer_id", uid)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return data;
+  },
+});
+
+/** One request with everything the viewer may see: RLS trims proposals for companies. */
+export const requestDetailQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["request", id],
+    queryFn: async () => {
+      if (!UUID.test(id)) throw notFound();
+      const { data, error } = await supabase
+        .from("quote_requests")
+        .select(
+          "*, quote_request_items(*), quote_request_suppliers(company_id, companies(id, name, city, state)), proposals(*, companies(id, name), proposal_items(*)), orders(*)",
+        )
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw notFound();
+      return data;
+    },
+  });
+
+export const myCompaniesQuery = queryOptions({
+  queryKey: ["companies", "mine"],
+  queryFn: async () => {
+    const uid = await currentUserId();
+    const { data, error } = await supabase
+      .from("company_members")
+      .select("role, title, companies(*)")
+      .eq("user_id", uid)
+      .order("created_at");
+    if (error) throw error;
+    return data;
+  },
+});
+
+export const companyAreasQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["company", companyId, "areas"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("company_service_areas")
+        .select("*")
+        .eq("company_id", companyId)
+        .order("state")
+        .order("city");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const companyInboxQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["company", companyId, "inbox"],
+    queryFn: async () => {
+      const [inbox, proposals, orders] = await Promise.all([
+        supabase
+          .from("quote_request_suppliers")
+          .select(
+            "request_id, created_at, quote_requests(id, producer_name, city, state, status, expires_at, delivery_type, quote_request_items(id))",
+          )
+          .eq("company_id", companyId)
+          .order("created_at", { ascending: false }),
+        supabase.from("proposals").select("id, request_id, status").eq("company_id", companyId),
+        supabase
+          .from("orders")
+          .select("*")
+          .eq("company_id", companyId)
+          .order("created_at", { ascending: false }),
+      ]);
+      if (inbox.error) throw inbox.error;
+      if (proposals.error) throw proposals.error;
+      if (orders.error) throw orders.error;
+      return { inbox: inbox.data, proposals: proposals.data, orders: orders.data };
+    },
+  });

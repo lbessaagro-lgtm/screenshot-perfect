@@ -165,14 +165,14 @@ function Index() {
           {circles.map((c) => (
             <Link key={c.label} to="/auth" search={{ destino: c.destino }} className="group w-24 text-center sm:w-40">
               <span className="mx-auto block size-24 rounded-full border-2 border-primary bg-background transition-colors group-hover:bg-secondary group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-4 sm:size-40" aria-hidden="true">
-                <span className="block size-full bg-primary mask-size-contain mask-center mask-no-repeat" style={{ maskImage: `url("${c.img}")` }} />
+                <span className="shortcut-icon block size-full bg-primary" style={{ maskImage: `url("${c.img}")` }} />
               </span>
               <span className="mt-4 block font-semibold text-shortcut-foreground group-hover:underline sm:text-lg">{c.label}</span>
             </Link>
           ))}
           <a href="#como-funciona" className="group w-24 text-center sm:w-40">
             <span className="mx-auto block size-24 rounded-full border-2 border-primary bg-background transition-colors group-hover:bg-secondary group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-4 sm:size-40" aria-hidden="true">
-              <span className="block size-full bg-primary mask-size-contain mask-center mask-no-repeat" style={{ maskImage: `url("${comoFuncionaIcon.url}")` }} />
+              <span className="shortcut-icon block size-full bg-primary" style={{ maskImage: `url("${comoFuncionaIcon.url}")` }} />
             </span>
             <span className="mt-4 block font-semibold text-shortcut-foreground group-hover:underline sm:text-lg">Como funciona</span>
           </a>

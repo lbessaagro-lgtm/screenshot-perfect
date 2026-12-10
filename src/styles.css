@@ -190,3 +190,9 @@
 @utility bg-forest-gradient {
   background-image: var(--gradient-forest);
 }
+
+@utility shortcut-icon {
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}

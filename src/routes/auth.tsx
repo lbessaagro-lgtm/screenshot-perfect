@@ -2,8 +2,6 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import produtorAsset from "@/assets/produtor-campo.jpg.asset.json";
-import revendaAsset from "@/assets/revenda-estoque.jpg.asset.json";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -131,15 +129,8 @@ function AuthPage() {
       : "Para pedir cotações e comparar propostas.";
 
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-2">
-      <img
-        src={destino === "empresa" ? revendaAsset.url : produtorAsset.url}
-        alt=""
-        width={1536}
-        height={1024}
-        className="hidden size-full object-cover lg:block"
-      />
-      <div className="flex flex-col items-center px-4 py-10 lg:justify-center">
+    <div className="min-h-screen bg-background">
+      <div className="flex min-h-screen flex-col items-center px-4 py-10 lg:justify-center">
       <Link to="/" aria-label="WeFarm, página inicial">
         <Logo />
       </Link>

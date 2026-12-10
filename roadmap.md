@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Feito nesta entrega
+- Criar duas contas de demonstração persistentes: produtor e empresa
 - Cotação do produtor: 5 passos, propostas, comparação e aceite (primeira entrega)
 
 ## Próximos

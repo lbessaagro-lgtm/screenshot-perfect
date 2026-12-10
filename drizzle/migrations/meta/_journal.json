@@ -22,6 +22,20 @@
       "when": 1796863361517,
       "tag": "0002_wefarm_propriedades_importacao",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796931674137,
+      "tag": "0003_wefarm_catalogo_comercial",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796931703006,
+      "tag": "0004_index_catalogo_referencia_revenda",
+      "breakpoints": true
     }
   ]
 }

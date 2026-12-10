@@ -112,6 +112,61 @@ export type Database = {
           },
         ]
       }
+      company_products: {
+        Row: {
+          available: boolean
+          brand: string
+          catalog_product_id: string | null
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+          package: string
+          unit: string
+          unit_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          available?: boolean
+          brand?: string
+          catalog_product_id?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          name: string
+          package?: string
+          unit: string
+          unit_price: number
+        }
+        Update: {
+          available?: boolean
+          brand?: string
+          catalog_product_id?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          package?: string
+          unit?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_products_catalog_product_id_fkey"
+            columns: ["catalog_product_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_products_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_service_areas: {
         Row: {
           city: string | null
@@ -796,6 +851,10 @@ export type Database = {
         Returns: Database["public"]["Enums"]["order_status"]
       }
       user_admin_company_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      user_catalog_manager_company_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }

@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedEmpresaIndexRouteImport } from './routes/_authenticated/empresa.index'
+import { Route as AuthenticatedEmpresaCatalogoRouteImport } from './routes/_authenticated/empresa.catalogo'
 import { Route as AuthenticatedProdutorIndexRouteImport } from './routes/_authenticated/produtor.index'
 import { Route as AuthenticatedProdutorPropriedadesRouteImport } from './routes/_authenticated/produtor.propriedades'
 import { Route as AuthenticatedEmpresaCotacaoIdRouteImport } from './routes/_authenticated/empresa.cotacao.$id'
@@ -45,6 +46,12 @@ const AuthenticatedEmpresaIndexRoute =
   AuthenticatedEmpresaIndexRouteImport.update({
     id: '/empresa/',
     path: '/empresa/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEmpresaCatalogoRoute =
+  AuthenticatedEmpresaCatalogoRouteImport.update({
+    id: '/empresa/catalogo',
+    path: '/empresa/catalogo',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedProdutorIndexRoute =
@@ -94,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/produtor/propriedades': typeof AuthenticatedProdutorPropriedadesRoute
   '/empresa/': typeof AuthenticatedEmpresaIndexRoute
   '/produtor/': typeof AuthenticatedProdutorIndexRoute
@@ -107,6 +115,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/produtor/propriedades': typeof AuthenticatedProdutorPropriedadesRoute
   '/empresa': typeof AuthenticatedEmpresaIndexRoute
   '/produtor': typeof AuthenticatedProdutorIndexRoute
@@ -122,6 +131,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/_authenticated/produtor/propriedades': typeof AuthenticatedProdutorPropriedadesRoute
   '/_authenticated/empresa/': typeof AuthenticatedEmpresaIndexRoute
   '/_authenticated/produtor/': typeof AuthenticatedProdutorIndexRoute
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/empresa/catalogo'
     | '/produtor/propriedades'
     | '/empresa/'
     | '/produtor/'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/empresa/catalogo'
     | '/produtor/propriedades'
     | '/empresa'
     | '/produtor'
@@ -164,6 +176,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/empresa/catalogo'
     | '/_authenticated/produtor/propriedades'
     | '/_authenticated/empresa/'
     | '/_authenticated/produtor/'
@@ -216,6 +229,13 @@ declare module '@tanstack/react-router' {
       path: '/empresa'
       fullPath: '/empresa/'
       preLoaderRoute: typeof AuthenticatedEmpresaIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/empresa/catalogo': {
+      id: '/_authenticated/empresa/catalogo'
+      path: '/empresa/catalogo'
+      fullPath: '/empresa/catalogo'
+      preLoaderRoute: typeof AuthenticatedEmpresaCatalogoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/produtor/': {
@@ -271,6 +291,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedEmpresaCatalogoRoute: typeof AuthenticatedEmpresaCatalogoRoute
   AuthenticatedProdutorPropriedadesRoute: typeof AuthenticatedProdutorPropriedadesRoute
   AuthenticatedEmpresaIndexRoute: typeof AuthenticatedEmpresaIndexRoute
   AuthenticatedProdutorIndexRoute: typeof AuthenticatedProdutorIndexRoute
@@ -282,6 +303,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedEmpresaCatalogoRoute: AuthenticatedEmpresaCatalogoRoute,
   AuthenticatedProdutorPropriedadesRoute:
     AuthenticatedProdutorPropriedadesRoute,
   AuthenticatedEmpresaIndexRoute: AuthenticatedEmpresaIndexRoute,

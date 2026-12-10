@@ -139,6 +139,20 @@ export const myCompaniesQuery = queryOptions({
   },
 });
 
+export const companyCatalogQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["company", companyId, "catalog"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("company_products")
+        .select("*")
+        .eq("company_id", companyId)
+        .order("name");
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export const companyAreasQuery = (companyId: string) =>
   queryOptions({
     queryKey: ["company", companyId, "areas"],

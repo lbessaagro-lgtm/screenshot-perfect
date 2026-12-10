@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Trash2 } from "lucide-react";
+import { ArrowRight, Package, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -201,6 +201,15 @@ function CompanyDashboard({
           ))}
         </dl>
       </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
+        <h2 className="text-xl font-bold">Catálogo comercial</h2>
+        <Button asChild variant="outline">
+          <Link to="/empresa/catalogo">
+            <Package aria-hidden="true" /> Abrir catálogo
+          </Link>
+        </Button>
+      </div>
 
       <section aria-labelledby="recebidas">
         <h2 id="recebidas" className="text-xl font-bold">

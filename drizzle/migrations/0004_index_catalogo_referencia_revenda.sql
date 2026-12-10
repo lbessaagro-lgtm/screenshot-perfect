@@ -1,0 +1,1 @@
+create index company_products_catalog_product_idx on public.company_products(catalog_product_id);

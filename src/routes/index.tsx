@@ -3,6 +3,9 @@ import { Check, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import heroAsset from "@/assets/campo-cana.jpg.asset.json";
+import comoFuncionaIcon from "@/assets/icone-como-funciona.png.asset.json";
+import produtorIcon from "@/assets/icone-produtor.png.asset.json";
+import revendaIcon from "@/assets/icone-revenda.png.asset.json";
 import entregaAsset from "@/assets/entrega-fazenda.jpg.asset.json";
 import produtorAsset from "@/assets/produtor-campo.jpg.asset.json";
 import revendaAsset from "@/assets/revenda-estoque.jpg.asset.json";
@@ -89,8 +92,8 @@ function Index() {
   }, []);
 
   const circles = [
-    { label: "Sou produtor", img: produtorAsset.url, destino: "produtor" as const },
-    { label: "Sou revenda", img: revendaAsset.url, destino: "empresa" as const },
+    { label: "Sou produtor", img: produtorIcon.url, destino: "produtor" as const },
+    { label: "Sou revenda", img: revendaIcon.url, destino: "empresa" as const },
   ];
 
   return (
@@ -164,22 +167,22 @@ function Index() {
               <img
                 src={c.img}
                 alt=""
-                width={1536}
-                height={1024}
-                className="mx-auto size-24 rounded-full border object-cover sm:size-40"
+                width={768}
+                height={768}
+                className="mx-auto size-24 object-contain sm:size-40"
               />
-              <span className="mt-4 block font-semibold text-primary group-hover:underline sm:text-lg">{c.label}</span>
+              <span className="mt-4 block font-semibold text-shortcut-foreground group-hover:underline sm:text-lg">{c.label}</span>
             </Link>
           ))}
           <a href="#como-funciona" className="group w-24 text-center sm:w-40">
             <img
-              src={entregaAsset.url}
+              src={comoFuncionaIcon.url}
               alt=""
-              width={1536}
-              height={1024}
-              className="mx-auto size-24 rounded-full border object-cover sm:size-40"
+              width={768}
+              height={768}
+              className="mx-auto size-24 object-contain sm:size-40"
             />
-            <span className="mt-4 block font-semibold text-primary group-hover:underline sm:text-lg">Como funciona</span>
+            <span className="mt-4 block font-semibold text-shortcut-foreground group-hover:underline sm:text-lg">Como funciona</span>
           </a>
         </section>
 

@@ -77,6 +77,7 @@
   --color-forest: var(--forest);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
+  --color-shortcut-foreground: var(--shortcut-foreground);
   --font-sans: "Noto Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Inter", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
   --shadow-soft: var(--shadow-soft);
@@ -86,6 +87,7 @@
   --radius: 0.5rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.24 0 0);
+  --shortcut-foreground: oklch(0 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.24 0 0);
   --popover: oklch(1 0 0);
@@ -133,6 +135,7 @@
   color-scheme: dark;
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
+  --shortcut-foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);
   --card-foreground: oklch(0.984 0.003 247.858);
   --popover: oklch(0.208 0.042 265.755);

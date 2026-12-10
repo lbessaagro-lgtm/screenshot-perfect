@@ -892,6 +892,18 @@ export type Database = {
         Returns: string
       }
       accept_proposal: { Args: { p_proposal_id: string }; Returns: string }
+      assign_quote_representative: {
+        Args: {
+          p_company_id: string
+          p_request_id: string
+          p_rtv_user_id?: string
+        }
+        Returns: undefined
+      }
+      can_respond_company_quote: {
+        Args: { p_company: string; p_request: string }
+        Returns: boolean
+      }
       cancel_company_invitation: {
         Args: { p_invitation_id: string }
         Returns: undefined
@@ -930,6 +942,10 @@ export type Database = {
         }[]
       }
       owned_request_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      readable_company_supplier_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       register_order_receipt: {
         Args: { p_items: Json; p_note?: string; p_order_id: string }
         Returns: string

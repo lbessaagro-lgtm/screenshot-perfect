@@ -14,7 +14,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, formatDate, formatQty, hoursLeft } from "@/lib/format";
-import { requestDetailQuery } from "@/lib/queries";
+import { currentUserId, myCompaniesQuery, requestDetailQuery } from "@/lib/queries";
+import { canRespondAssignedQuote } from "@/lib/territories";
+import { teamErrorMessage } from "@/lib/team";
 
 export const Route = createFileRoute("/_authenticated/empresa/cotacao/$id")({
   head: () => ({
@@ -34,8 +36,13 @@ export const Route = createFileRoute("/_authenticated/empresa/cotacao/$id")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(requestDetailQuery(params.id)),
+  loader: async ({ context, params }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(requestDetailQuery(params.id)),
+      context.queryClient.ensureQueryData(myCompaniesQuery),
+    ]);
+    return { userId: await currentUserId() };
+  },
   component: RespondPage,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -57,8 +64,18 @@ function RespondPage() {
   const { id } = Route.useParams();
   const queryClient = useQueryClient();
   const { data: request } = useSuspenseQuery(requestDetailQuery(id));
+  const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
+  const { userId } = Route.useLoaderData();
   // RLS shows a company only its own supplier row and its own proposal.
   const companyId = request.quote_request_suppliers[0]?.company_id;
+  const assignedId = request.quote_request_suppliers[0]?.assigned_rtv_id ?? null;
+  const canRespond = canRespondAssignedQuote(
+    memberships
+      .filter((membership) => membership.companies?.id === companyId)
+      .map((membership) => membership.role),
+    userId,
+    assignedId,
+  );
   const existing = request.proposals.find((p) => p.company_id === companyId);
   const items = [...request.quote_request_items].sort((a, b) => a.position - b.position);
 
@@ -94,7 +111,10 @@ function RespondPage() {
 
   const left = hoursLeft(request.expires_at);
   const editable =
-    request.status === "aberta" && left > 0 && (!existing || existing.status === "enviada");
+    canRespond &&
+    request.status === "aberta" &&
+    left > 0 &&
+    (!existing || existing.status === "enviada");
   const today = new Date().toLocaleDateString("en-CA");
   const setLine = (itemId: string, patch: Partial<Line>) =>
     setLines((all) => {
@@ -144,8 +164,7 @@ function RespondPage() {
       ]);
       toast.success("Proposta enviada ao produtor.");
     },
-    onError: (e) =>
-      toast.error(e instanceof Error ? e.message : "Não foi possível enviar a proposta."),
+    onError: (e) => toast.error(teamErrorMessage(e, "Não foi possível enviar a proposta.")),
   });
 
   function handleSubmit(e: FormEvent) {

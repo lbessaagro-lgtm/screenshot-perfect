@@ -57,6 +57,13 @@
       "when": 1796932626041,
       "tag": "0007_wefarm_equipe_alteracoes_concorrentes",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796932772647,
+      "tag": "0008_wefarm_rtv_por_regiao",
+      "breakpoints": true
     }
   ]
 }

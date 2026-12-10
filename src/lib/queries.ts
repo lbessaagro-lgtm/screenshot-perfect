@@ -117,7 +117,7 @@ export const requestDetailQuery = (id: string) =>
       const { data, error } = await supabase
         .from("quote_requests")
         .select(
-          "*, quote_request_items(*), quote_request_suppliers(company_id, companies(id, name, city, state)), proposals(*, companies(id, name), proposal_items(*)), orders(*)",
+          "*, quote_request_items(*), quote_request_suppliers(company_id, assigned_rtv_id, companies(id, name, city, state)), proposals(*, companies(id, name), proposal_items(*)), orders(*)",
         )
         .eq("id", id)
         .maybeSingle();
@@ -215,7 +215,7 @@ export const companyInboxQuery = (companyId: string) =>
         supabase
           .from("quote_request_suppliers")
           .select(
-            "request_id, created_at, quote_requests(id, producer_name, city, state, status, expires_at, delivery_type, quote_request_items(id))",
+            "request_id, assigned_rtv_id, created_at, quote_requests(id, producer_name, city, state, status, expires_at, delivery_type, quote_request_items(id))",
           )
           .eq("company_id", companyId)
           .order("created_at", { ascending: false }),

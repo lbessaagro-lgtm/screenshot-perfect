@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Package, Trash2, Users } from "lucide-react";
+import { ArrowRight, Package, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CompanyLocation } from "@/components/company/CompanyLocation";
+import { QuoteAssignment } from "@/components/company/QuoteAssignment";
+import { ServiceAreas } from "@/components/company/ServiceAreas";
 import { PendingInvitations } from "@/components/company/PendingInvitations";
 import { CityInput, UfSelect } from "@/components/fields";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
@@ -16,9 +18,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, hoursLeft } from "@/lib/format";
 import { ORDER_STATUS_LABELS } from "@/lib/orders";
+import { canAssignQuotes } from "@/lib/territories";
 import {
   companyAreasQuery,
   companyInboxQuery,
+  companyTeamQuery,
   currentUserId,
   myCompaniesQuery,
   pendingInvitationsQuery,
@@ -46,6 +50,17 @@ export const Route = createFileRoute("/_authenticated/empresa/")({
       context.queryClient.ensureQueryData(myCompaniesQuery),
       context.queryClient.ensureQueryData(pendingInvitationsQuery),
     ]);
+    const memberships = await context.queryClient.ensureQueryData(myCompaniesQuery);
+    await Promise.all(
+      memberships.flatMap((membership) =>
+        membership.companies
+          ? [
+              context.queryClient.ensureQueryData(companyAreasQuery(membership.companies.id)),
+              context.queryClient.ensureQueryData(companyTeamQuery(membership.companies.id)),
+            ]
+          : [],
+      ),
+    );
   },
   component: CompanyHome,
   errorComponent: RouteError,
@@ -62,7 +77,13 @@ const ROLE_LABELS: Record<string, string> = {
 
 function CompanyHome() {
   const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
-  const membership = memberships.find((m) => m.companies);
+  const membership = [...memberships]
+    .sort(
+      (a, b) =>
+        ["administrador", "gestor", "representante", "logistica", "cliente"].indexOf(a.role) -
+        ["administrador", "gestor", "representante", "logistica", "cliente"].indexOf(b.role),
+    )
+    .find((m) => m.companies);
   return (
     <>
       <PendingInvitations />
@@ -182,6 +203,8 @@ function CompanyDashboard({
   const proposals = inboxQuery.data?.proposals ?? [];
   const orders = inboxQuery.data?.orders ?? [];
   const isAdmin = role === "administrador";
+  const canAssign = canAssignQuotes([role]);
+  const { data: team } = useSuspenseQuery(companyTeamQuery(company.id));
 
   const rows = inbox.flatMap((row) => {
     const req = row.quote_requests;
@@ -200,7 +223,7 @@ function CompanyDashboard({
               : left > 0
                 ? "Aguardando sua resposta"
                 : "Prazo encerrado";
-    return [{ req, proposal, left, state }];
+    return [{ req, proposal, left, state, assignedId: row.assigned_rtv_id }];
   });
   const waiting = rows.filter((r) => r.state === "Aguardando sua resposta").length;
 
@@ -251,25 +274,34 @@ function CompanyDashboard({
           <p className="mt-4 text-sm text-muted-foreground">Carregando…</p>
         ) : rows.length === 0 ? (
           <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-            Nenhuma cotação ainda. Elas chegam quando um produtor da sua região escolher a sua
-            empresa.
+            {role === "representante"
+              ? "Nenhuma cotação direcionada a você. A gestão define os responsáveis por região."
+              : "Nenhuma cotação disponível. Elas chegam quando um produtor da região escolher sua empresa."}
           </p>
         ) : (
           <ul className="mt-4 space-y-3">
-            {rows.map(({ req, proposal, left, state }) => (
+            {rows.map(({ req, proposal, left, state, assignedId }) => (
               <li
                 key={req.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-4"
+                className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">
+                  <p className="break-words font-semibold">
                     {req.producer_name || "Produtor"} · {req.city}/{req.state}
                   </p>
-                  <p className="truncate text-sm text-muted-foreground">
+                  <p className="break-words text-sm text-muted-foreground">
                     {req.quote_request_items.length}{" "}
                     {req.quote_request_items.length === 1 ? "produto" : "produtos"} ·{" "}
                     {DELIVERY_LABELS[req.delivery_type]}
                   </p>
+                  <QuoteAssignment
+                    key={`${req.id}-${assignedId ?? "none"}`}
+                    requestId={req.id}
+                    companyId={company.id}
+                    assignedId={assignedId}
+                    team={team}
+                    editable={canAssign && req.status === "aberta" && left > 0}
+                  />
                   <p className="mt-1 text-sm">
                     {state}
                     {state === "Aguardando sua resposta" || state === "Proposta enviada"
@@ -332,112 +364,5 @@ function CompanyDashboard({
       <ServiceAreas companyId={company.id} canEdit={isAdmin} />
       <CompanyLocation key={company.id} company={company} canEdit={isAdmin} />
     </div>
-  );
-}
-
-function ServiceAreas({ companyId, canEdit }: { companyId: string; canEdit: boolean }) {
-  const queryClient = useQueryClient();
-  const { data: areas = [] } = useQuery(companyAreasQuery(companyId));
-  const [uf, setUf] = useState("");
-  const [city, setCity] = useState("");
-  const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: ["company", companyId, "areas"] });
-
-  const add = useMutation({
-    mutationFn: async () => {
-      const uid = await currentUserId();
-      const { error } = await supabase
-        .from("company_service_areas")
-        .insert({ company_id: companyId, state: uf, city: city.trim() || null, rtv_user_id: uid });
-      if (error) throw error;
-    },
-    onSuccess: async () => {
-      setCity("");
-      await invalidate();
-    },
-    onError: () => toast.error("Não foi possível adicionar a região."),
-  });
-  const remove = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("company_service_areas").delete().eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: invalidate,
-    onError: () => toast.error("Não foi possível remover a região."),
-  });
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!uf) {
-      toast.error("Escolha o estado.");
-      return;
-    }
-    add.mutate();
-  }
-
-  return (
-    <section aria-labelledby="regioes">
-      <h2 id="regioes" className="text-xl font-bold">
-        Regiões atendidas
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Produtores dessas regiões encontram a sua empresa ao pedir cotação.
-      </p>
-      <ul className="mt-4 flex flex-wrap gap-2">
-        {areas.map((a) => (
-          <li
-            key={a.id}
-            className="inline-flex items-center gap-1 rounded-full border bg-card py-1 pr-1 pl-3 text-sm"
-          >
-            {a.city ? `${a.city}/${a.state}` : `Todo o estado de ${a.state}`}
-            {canEdit ? (
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="size-7"
-                aria-label={`Remover ${a.city ?? a.state}`}
-                onClick={() => remove.mutate(a.id)}
-              >
-                <Trash2 aria-hidden="true" />
-              </Button>
-            ) : (
-              <span className="w-2" />
-            )}
-          </li>
-        ))}
-        {areas.length === 0 ? (
-          <li className="text-sm text-muted-foreground">Nenhuma região cadastrada.</li>
-        ) : null}
-      </ul>
-      {canEdit ? (
-        <form
-          onSubmit={handleSubmit}
-          className="mt-4 grid max-w-xl grid-cols-[6rem_minmax(0,1fr)] items-end gap-3 sm:grid-cols-[6rem_minmax(0,1fr)_auto]"
-        >
-          <div className="space-y-1.5">
-            <Label htmlFor="area-uf">Estado</Label>
-            <UfSelect id="area-uf" value={uf} onChange={setUf} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="area-city">Município (vazio = estado todo)</Label>
-            <CityInput
-              id="area-city"
-              uf={uf}
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-            />
-          </div>
-          <Button
-            type="submit"
-            variant="outline"
-            disabled={add.isPending}
-            className="col-span-2 w-fit sm:col-span-1"
-          >
-            Adicionar região
-          </Button>
-        </form>
-      ) : null}
-    </section>
   );
 }

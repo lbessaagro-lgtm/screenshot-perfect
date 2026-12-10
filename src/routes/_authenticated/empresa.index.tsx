@@ -4,6 +4,7 @@ import { ArrowRight, Package, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { CompanyLocation } from "@/components/company/CompanyLocation";
 import { CityInput, UfSelect } from "@/components/fields";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
@@ -151,7 +152,14 @@ function CompanyDashboard({
   company,
   role,
 }: {
-  company: { id: string; name: string; city: string; state: string };
+  company: {
+    id: string;
+    name: string;
+    city: string;
+    state: string;
+    latitude: number | null;
+    longitude: number | null;
+  };
   role: string;
 }) {
   const inboxQuery = useQuery(companyInboxQuery(company.id));
@@ -298,6 +306,7 @@ function CompanyDashboard({
       ) : null}
 
       <ServiceAreas companyId={company.id} canEdit={isAdmin} />
+      <CompanyLocation key={company.id} company={company} canEdit={isAdmin} />
     </div>
   );
 }

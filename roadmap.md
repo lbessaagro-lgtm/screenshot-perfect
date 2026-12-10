@@ -7,10 +7,10 @@
 - Acompanhamento do pedido: andamento, recebimento, entrega parcial com saldo, estoque
 - Propriedades: tela própria, cadastro e edição, importação de KML/KMZ com revisão
 - Catálogo comercial: cadastro, edição, busca, disponibilidade e preços privados por revenda
+- Localização da sede e filtro de fornecedores por distância em linha reta a uma propriedade
 
 ## Próximos
 
-- Filtro de fornecedores por distância (precisa de coordenadas de revendas e propriedades)
 - Hierarquia da empresa: níveis, cargos, convite por e-mail, permissões por perfil
 - Solicitação direcionada ao RTV responsável pela região (hoje toda a equipe da empresa vê)
 - Carteira de clientes e territórios do RTV

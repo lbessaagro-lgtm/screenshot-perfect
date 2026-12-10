@@ -52,6 +52,8 @@ export type Database = {
           created_by: string
           description: string | null
           id: string
+          latitude: number | null
+          longitude: number | null
           name: string
           state: string
         }
@@ -62,6 +64,8 @@ export type Database = {
           created_by: string
           description?: string | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           name: string
           state: string
         }
@@ -71,6 +75,8 @@ export type Database = {
           created_by?: string
           description?: string | null
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           name?: string
           state?: string
         }

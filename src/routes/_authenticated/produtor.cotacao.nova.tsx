@@ -27,6 +27,12 @@ import {
   currentUserId,
 } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import {
+  compareSupplierDistance,
+  hasLocation,
+  supplierDistanceKm,
+  withinSupplierRadius,
+} from "@/lib/suppliers";
 
 export const Route = createFileRoute("/_authenticated/produtor/cotacao/nova")({
   head: () => ({
@@ -106,6 +112,9 @@ function NewQuotePage() {
   // 5. Fornecedores
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [supplierIds, setSupplierIds] = useState<string[]>([]);
+  const [distancePropertyId, setDistancePropertyId] = useState("auto");
+  const [radius, setRadius] = useState("");
+  const [supplierSort, setSupplierSort] = useState("name");
 
   const today = new Date().toLocaleDateString("en-CA");
   const categories = useMemo(() => [...new Set(catalog.map((p) => p.category))], [catalog]);
@@ -129,7 +138,15 @@ function NewQuotePage() {
   const suppliers = useMemo(() => {
     const map = new Map<
       string,
-      { id: string; name: string; city: string; state: string; description: string | null }
+      {
+        id: string;
+        name: string;
+        city: string;
+        state: string;
+        description: string | null;
+        latitude: number | null;
+        longitude: number | null;
+      }
     >();
     for (const area of suppliersQuery.data ?? []) {
       if (!area.companies) continue;
@@ -138,9 +155,22 @@ function NewQuotePage() {
     }
     return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [suppliersQuery.data, city]);
-  const shownSuppliers = onlyFavorites
-    ? suppliers.filter((s) => favorites.includes(s.id))
-    : suppliers;
+  const distanceProperties = properties.filter(
+    (property) => property.state === uf && sameCity(property.city, city) && hasLocation(property),
+  );
+  const originId =
+    distancePropertyId === "auto" ? regionPropertyId || deliveryPropertyId : distancePropertyId;
+  const distanceOrigin = distanceProperties.find((property) => property.id === originId) ?? null;
+  const radiusKm = distanceOrigin && radius ? Number(radius) : null;
+  const shownSuppliers = suppliers
+    .map((supplier) => ({ ...supplier, distanceKm: supplierDistanceKm(distanceOrigin, supplier) }))
+    .filter((supplier) => !onlyFavorites || favorites.includes(supplier.id))
+    .filter((supplier) => withinSupplierRadius(supplier.distanceKm, radiusKm))
+    .sort(
+      supplierSort === "distance" && distanceOrigin
+        ? compareSupplierDistance
+        : (a, b) => a.name.localeCompare(b.name, "pt-BR"),
+    );
   const chosenSuppliers = suppliers.filter((s) => supplierIds.includes(s.id));
 
   const deliveryProperty = properties.find((p) => p.id === deliveryPropertyId);
@@ -320,6 +350,9 @@ function NewQuotePage() {
                   value={regionPropertyId}
                   onChange={(e) => {
                     setRegionPropertyId(e.target.value);
+                    setSupplierIds([]);
+                    setDistancePropertyId("auto");
+                    setRadius("");
                     const p = properties.find((x) => x.id === e.target.value);
                     if (p) {
                       setUf(p.state);
@@ -345,6 +378,9 @@ function NewQuotePage() {
                   onChange={(v) => {
                     setUf(v);
                     setSupplierIds([]);
+                    setRegionPropertyId("");
+                    setDistancePropertyId("auto");
+                    setRadius("");
                   }}
                 />
               </div>
@@ -357,6 +393,9 @@ function NewQuotePage() {
                   onChange={(e) => {
                     setCity(e.target.value);
                     setSupplierIds([]);
+                    setRegionPropertyId("");
+                    setDistancePropertyId("auto");
+                    setRadius("");
                   }}
                   placeholder="Ex.: Ribeirão Preto"
                 />
@@ -722,6 +761,63 @@ function NewQuotePage() {
                 da região.
               </p>
             </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="distance-property">Distância a partir de</Label>
+                <select
+                  id="distance-property"
+                  className={selectClass}
+                  value={distanceOrigin?.id ?? ""}
+                  onChange={(event) => {
+                    setDistancePropertyId(event.target.value);
+                    setRadius("");
+                  }}
+                >
+                  <option value="">Sem propriedade</option>
+                  {distanceProperties.map((property) => (
+                    <option key={property.id} value={property.id}>
+                      {property.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="supplier-radius">Distância máxima</Label>
+                <select
+                  id="supplier-radius"
+                  className={selectClass}
+                  disabled={!distanceOrigin}
+                  value={distanceOrigin ? radius : ""}
+                  onChange={(event) => setRadius(event.target.value)}
+                >
+                  <option value="">Sem limite</option>
+                  {[25, 50, 100, 200, 500].map((km) => (
+                    <option key={km} value={km}>
+                      Até {km} km
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="supplier-sort">Ordenar por</Label>
+                <select
+                  id="supplier-sort"
+                  className={selectClass}
+                  value={distanceOrigin ? supplierSort : "name"}
+                  onChange={(event) => setSupplierSort(event.target.value)}
+                >
+                  <option value="name">Nome</option>
+                  <option value="distance" disabled={!distanceOrigin}>
+                    Mais próximas
+                  </option>
+                </select>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {distanceOrigin
+                ? "Distância estimada em linha reta até a sede, não por estrada. Com limite de distância, sedes sem localização não aparecem."
+                : "Para consultar distâncias, escolha uma propriedade desta região com latitude e longitude cadastradas. A compra por município continua disponível."}
+            </p>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Switch id="only-fav" checked={onlyFavorites} onCheckedChange={setOnlyFavorites} />
@@ -742,9 +838,11 @@ function NewQuotePage() {
               <p className="text-sm text-muted-foreground">Buscando empresas…</p>
             ) : shownSuppliers.length === 0 ? (
               <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
-                {onlyFavorites
-                  ? "Nenhuma empresa favorita atende essa região."
-                  : `Ainda não há revendas cadastradas atendendo ${city}/${uf}.`}
+                {radiusKm !== null
+                  ? "Nenhuma revenda atende aos filtros de distância e favoritos. Aumente a distância ou escolha Sem limite."
+                  : onlyFavorites
+                    ? "Nenhuma empresa favorita atende essa região."
+                    : `Ainda não há revendas cadastradas atendendo ${city}/${uf}.`}
               </p>
             ) : (
               <ul className="space-y-2.5">
@@ -775,6 +873,13 @@ function NewQuotePage() {
                           <span className="block truncate text-xs text-muted-foreground">
                             Sede em {s.city}/{s.state}
                           </span>
+                          {distanceOrigin ? (
+                            <span className="block text-xs text-muted-foreground">
+                              {s.distanceKm !== null
+                                ? `${s.distanceKm.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km em linha reta`
+                                : "Distância não informada"}
+                            </span>
+                          ) : null}
                         </span>
                       </label>
                       <Button
@@ -792,6 +897,14 @@ function NewQuotePage() {
                 })}
               </ul>
             )}
+
+            <p className="text-sm text-muted-foreground">
+              {shownSuppliers.length} revendas encontradas · {chosenSuppliers.length} selecionadas
+              {chosenSuppliers.length >
+              shownSuppliers.filter((supplier) => supplierIds.includes(supplier.id)).length
+                ? " (inclui seleções fora dos filtros atuais)"
+                : ""}
+            </p>
 
             <div className="rounded-lg bg-secondary p-5" aria-label="Resumo da solicitação">
               <h3 className="text-base font-bold">Confira antes de enviar</h3>

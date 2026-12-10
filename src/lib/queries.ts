@@ -51,7 +51,9 @@ export const suppliersForStateQuery = (uf: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("company_service_areas")
-        .select("company_id, city, companies(id, name, city, state, description)")
+        .select(
+          "company_id, city, companies(id, name, city, state, description, latitude, longitude)",
+        )
         .eq("state", uf);
       if (error) throw error;
       return data;

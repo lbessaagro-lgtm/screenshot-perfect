@@ -94,9 +94,9 @@
   --popover-foreground: oklch(0.24 0 0);
   --primary: oklch(0.43 0.12 149);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.985 0 0);
+  --secondary: oklch(0.955 0 0);
   --secondary-foreground: oklch(0.24 0 0);
-  --muted: oklch(0.98 0 0);
+  --muted: oklch(0.955 0 0);
   --muted-foreground: oklch(0.42 0 0);
   --accent: oklch(0.955 0.03 145);
   --accent-foreground: oklch(0.32 0.1 149);
@@ -189,10 +189,4 @@
 
 @utility bg-forest-gradient {
   background-image: var(--gradient-forest);
-}
-
-@utility shortcut-icon {
-  mask-size: contain;
-  mask-position: center;
-  mask-repeat: no-repeat;
 }

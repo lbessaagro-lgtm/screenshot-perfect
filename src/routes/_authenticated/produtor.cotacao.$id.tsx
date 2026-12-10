@@ -183,7 +183,7 @@ function QuoteDetailPage() {
             Comparar propostas
           </h2>
           {proposals.length > 0 ? (
-            <div className="inline-flex rounded-full border bg-card p-1" role="group" aria-label="Modo de comparação">
+            <div className="inline-flex rounded-none border bg-card p-1" role="group" aria-label="Modo de comparação">
               {(
                 [
                   ["inteira", "Compra inteira"],
@@ -196,7 +196,7 @@ function QuoteDetailPage() {
                   aria-pressed={view === value}
                   onClick={() => setView(value)}
                   className={cn(
-                    "cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium",
+                    "cursor-pointer rounded-none px-3 py-1.5 text-sm font-medium",
                     view === value ? "bg-primary text-primary-foreground" : "text-muted-foreground",
                   )}
                 >
@@ -350,7 +350,7 @@ function QuoteDetailPage() {
                   aria-pressed={focusItem.id === i.id}
                   onClick={() => setFocusItemId(i.id)}
                   className={cn(
-                    "cursor-pointer rounded-full border px-3 py-1.5 text-sm font-medium",
+                    "cursor-pointer rounded-none border px-3 py-1.5 text-sm font-medium",
                     focusItem.id === i.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary",
                   )}
                 >

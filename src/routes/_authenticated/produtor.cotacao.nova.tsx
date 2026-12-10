@@ -325,7 +325,7 @@ function NewQuotePage() {
                   aria-pressed={category === c}
                   onClick={() => setCategory(c)}
                   className={cn(
-                    "cursor-pointer rounded-full border px-3 py-1 text-xs font-medium",
+                    "cursor-pointer rounded-none border px-3 py-1 text-xs font-medium",
                     category === c ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary",
                   )}
                 >

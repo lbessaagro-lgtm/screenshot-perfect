@@ -159,7 +159,7 @@ function AuthPage() {
               type="button"
               onClick={handleGoogle}
               disabled={busy}
-              className="mt-6 flex h-10 w-full cursor-pointer items-center justify-center rounded-full border text-sm font-medium disabled:opacity-60"
+              className="mt-6 flex h-10 w-full cursor-pointer items-center justify-center rounded-none border text-sm font-medium disabled:opacity-60"
               style={{ backgroundColor: "#FFFFFF", borderColor: "#747775", color: "#1F1F1F", gap: 10, padding: "0 12px" }}
             >
               <GoogleG />

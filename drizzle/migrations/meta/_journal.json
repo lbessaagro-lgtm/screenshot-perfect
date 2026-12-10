@@ -15,6 +15,13 @@
       "when": 1796862900071,
       "tag": "0001_wefarm_acompanhamento_pedidos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796863361517,
+      "tag": "0002_wefarm_propriedades_importacao",
+      "breakpoints": true
     }
   ]
 }

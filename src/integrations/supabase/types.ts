@@ -452,12 +452,14 @@ export type Database = {
           address: string | null
           city: string
           created_at: string
+          geometry: Json | null
           id: string
           latitude: number | null
           longitude: number | null
           name: string
           owner_id: string
           reference: string | null
+          source_filename: string | null
           state: string
         }
         ComputedFields: never
@@ -465,24 +467,28 @@ export type Database = {
           address?: string | null
           city: string
           created_at?: string
+          geometry?: Json | null
           id?: string
           latitude?: number | null
           longitude?: number | null
           name: string
           owner_id: string
           reference?: string | null
+          source_filename?: string | null
           state: string
         }
         Update: {
           address?: string | null
           city?: string
           created_at?: string
+          geometry?: Json | null
           id?: string
           latitude?: number | null
           longitude?: number | null
           name?: string
           owner_id?: string
           reference?: string | null
+          source_filename?: string | null
           state?: string
         }
         Relationships: []

@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, ClipboardList, PackageCheck, Plus, Warehouse } from "lucide-react";
+import { ArrowRight, ClipboardList, MapPin, PackageCheck, Plus, Warehouse } from "lucide-react";
 
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
@@ -83,6 +83,22 @@ function ProducerDashboard() {
             </div>
           ))}
         </dl>
+      </section>
+
+      <section
+        className="flex flex-wrap items-center justify-between gap-4 border-b pb-6"
+        aria-labelledby="minhas-propriedades"
+      >
+        <h2 id="minhas-propriedades" className="flex items-center gap-2 text-xl font-bold">
+          <MapPin className="size-5 text-primary" aria-hidden="true" />
+          Minhas propriedades
+        </h2>
+        <Button asChild variant="outline">
+          <Link to="/produtor/propriedades">
+            Gerenciar propriedades
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
       </section>
 
       <section aria-labelledby="solicitacoes">

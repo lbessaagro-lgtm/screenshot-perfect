@@ -1,0 +1,3 @@
+ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS geometry jsonb, ADD COLUMN IF NOT EXISTS source_filename text;
+COMMENT ON COLUMN public.properties.geometry IS 'GeoJSON geometry reviewed by the owner before importing KML/KMZ; used only to identify the property, not navigation.';
+COMMENT ON COLUMN public.properties.source_filename IS 'Original KML/KMZ filename for the reviewed property geometry.';

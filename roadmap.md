@@ -5,6 +5,7 @@
 - Criar duas contas de demonstração persistentes: produtor e empresa
 - Cotação do produtor: 5 passos, propostas, comparação e aceite (primeira entrega)
 - Acompanhamento do pedido: andamento, recebimento, entrega parcial com saldo, estoque
+- Propriedades: tela própria, cadastro e edição, importação de KML/KMZ com revisão
 
 ## Próximos
 
@@ -14,7 +15,6 @@
 - Catálogo comercial, disponibilidade e preços por revenda
 - Carteira de clientes e territórios do RTV
 - Visitas de campo: agenda, checklist, relatório com fotos, visão do gestor
-- Propriedades: tela própria, importação de KML/KMZ
 - Aprovação do gestor e fila da logística, configuráveis por empresa
 
 ## Feito

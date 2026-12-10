@@ -36,3 +36,4 @@ use the editor.
 - Comparison maths lives in `src/lib/proposals.ts`; order balances and received-stock maths live in `src/lib/orders.ts`, each with adjacent tests under `src/test/`. Why: one tested source for what the producer sees.
 - Requests and orders snapshot names and destination text instead of joining live profile/property rows. Why: history must not change when records are edited later.
 - UI copy is Brazilian Portuguese; colors come from tokens in `src/styles.css`.
+- Property import uses toGeoJSON and fflate in browser-only actions, accepts property points/boundaries (not routes), and persists geometry only after owner review; validation and parsing live in `src/lib/properties.ts`. Why: reuse proven file parsers and keep location data private without GPS navigation.

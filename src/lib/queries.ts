@@ -141,6 +141,43 @@ export const myCompaniesQuery = queryOptions({
   },
 });
 
+export const pendingInvitationsQuery = queryOptions({
+  queryKey: ["team", "my-invitations"],
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc("my_company_invitations");
+    if (error) throw error;
+    return data;
+  },
+});
+
+export const companyTeamQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["company", companyId, "team"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("company_members")
+        .select("*")
+        .eq("company_id", companyId)
+        .order("created_at");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const companyInvitationsQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["company", companyId, "invitations"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("company_invitations")
+        .select("*")
+        .eq("company_id", companyId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export const companyCatalogQuery = (companyId: string) =>
   queryOptions({
     queryKey: ["company", companyId, "catalog"],

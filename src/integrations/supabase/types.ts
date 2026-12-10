@@ -82,10 +82,59 @@ export type Database = {
         }
         Relationships: []
       }
+      company_invitations: {
+        Row: {
+          accepted_by: string | null
+          company_id: string
+          created_at: string
+          created_by: string
+          email: string
+          expires_at: string
+          id: string
+          role: Database["public"]["Enums"]["company_role"]
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_by?: string | null
+          company_id: string
+          created_at?: string
+          created_by: string
+          email: string
+          expires_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["company_role"]
+          status?: string
+          title?: string
+        }
+        Update: {
+          accepted_by?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["company_role"]
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_invitations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_members: {
         Row: {
           company_id: string
           created_at: string
+          display_name: string
           id: string
           role: Database["public"]["Enums"]["company_role"]
           title: string | null
@@ -95,6 +144,7 @@ export type Database = {
         Insert: {
           company_id: string
           created_at?: string
+          display_name?: string
           id?: string
           role: Database["public"]["Enums"]["company_role"]
           title?: string | null
@@ -103,6 +153,7 @@ export type Database = {
         Update: {
           company_id?: string
           created_at?: string
+          display_name?: string
           id?: string
           role?: Database["public"]["Enums"]["company_role"]
           title?: string | null
@@ -836,12 +887,48 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_company_invitation: {
+        Args: { p_invitation_id: string }
+        Returns: string
+      }
       accept_proposal: { Args: { p_proposal_id: string }; Returns: string }
+      cancel_company_invitation: {
+        Args: { p_invitation_id: string }
+        Returns: undefined
+      }
       company_request_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
       create_quote_request: { Args: { p: Json }; Returns: string }
+      invite_company_member: {
+        Args: {
+          p_company_id: string
+          p_email: string
+          p_role: Database["public"]["Enums"]["company_role"]
+          p_title?: string
+        }
+        Returns: string
+      }
+      manage_company_member: {
+        Args: {
+          p_member_id: string
+          p_remove?: boolean
+          p_role?: Database["public"]["Enums"]["company_role"]
+          p_title?: string
+        }
+        Returns: undefined
+      }
+      my_company_invitations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_name: string
+          expires_at: string
+          id: string
+          role: Database["public"]["Enums"]["company_role"]
+          title: string
+        }[]
+      }
       owned_request_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       register_order_receipt: {
         Args: { p_items: Json; p_note?: string; p_order_id: string }

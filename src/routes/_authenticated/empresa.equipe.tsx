@@ -1,0 +1,516 @@
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, Copy, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import { PendingInvitations } from "@/components/company/PendingInvitations";
+import { selectClass } from "@/components/fields";
+import { RouteError, RouteNotFound } from "@/components/RouteStates";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+import { formatDateTime } from "@/lib/format";
+import {
+  companyInvitationsQuery,
+  companyTeamQuery,
+  myCompaniesQuery,
+  pendingInvitationsQuery,
+} from "@/lib/queries";
+import {
+  canChangeMemberRole,
+  canManageTeam,
+  invitationSchema,
+  invitationStatus,
+  TEAM_ROLES,
+  TEAM_ROLE_LABELS,
+  teamErrorMessage,
+} from "@/lib/team";
+
+export const Route = createFileRoute("/_authenticated/empresa/equipe")({
+  head: () => ({
+    meta: [
+      { title: "Equipe da revenda — WeFarm" },
+      {
+        name: "description",
+        content: "Gerencie convites, cargos e perfis da equipe da sua revenda na WeFarm.",
+      },
+      { property: "og:title", content: "Equipe da revenda — WeFarm" },
+      {
+        property: "og:description",
+        content: "Equipe comercial e convites privados da sua empresa.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  loader: async ({ context }) => {
+    const memberships = await context.queryClient.ensureQueryData(myCompaniesQuery);
+    await context.queryClient.ensureQueryData(pendingInvitationsQuery);
+    const ids = [
+      ...new Set(
+        memberships.flatMap((membership) =>
+          membership.companies ? [membership.companies.id] : [],
+        ),
+      ),
+    ];
+    await Promise.all(
+      ids.flatMap((id) => [
+        context.queryClient.ensureQueryData(companyTeamQuery(id)),
+        context.queryClient.ensureQueryData(companyInvitationsQuery(id)),
+      ]),
+    );
+  },
+  component: TeamPage,
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+});
+
+type Member = Database["public"]["Tables"]["company_members"]["Row"];
+type Invitation = Database["public"]["Tables"]["company_invitations"]["Row"];
+type Role = Database["public"]["Enums"]["company_role"];
+
+function TeamPage() {
+  const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
+  const [selected, setSelected] = useState("");
+  const companies = memberships
+    .flatMap((membership) => (membership.companies ? [membership.companies] : []))
+    .filter((company, index, all) => all.findIndex((other) => other.id === company.id) === index);
+  const company = companies.find((company) => company.id === selected) ?? companies[0];
+  const canEdit = company
+    ? canManageTeam(
+        memberships
+          .filter((membership) => membership.companies?.id === company.id)
+          .map((membership) => membership.role),
+      )
+    : false;
+  return (
+    <div className="space-y-6">
+      <Link to="/empresa" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+        <ArrowLeft className="size-4" /> Voltar à empresa
+      </Link>
+      <PendingInvitations />
+      {companies.length > 1 && company ? (
+        <div className="max-w-sm space-y-2">
+          <Label htmlFor="team-company">Empresa</Label>
+          <select
+            id="team-company"
+            className={selectClass}
+            value={company.id}
+            onChange={(event) => setSelected(event.target.value)}
+          >
+            {companies.map((company) => (
+              <option key={company.id} value={company.id}>
+                {company.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+      {company ? (
+        <CompanyTeam
+          key={company.id}
+          companyId={company.id}
+          companyName={company.name}
+          canEdit={canEdit}
+        />
+      ) : (
+        <div>
+          <h1 className="text-3xl font-bold">Equipe da revenda</h1>
+          <p className="mt-4 text-muted-foreground">Você ainda não faz parte de uma empresa.</p>
+          <Button asChild className="mt-6">
+            <Link to="/empresa">Cadastrar empresa</Link>
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CompanyTeam({
+  companyId,
+  companyName,
+  canEdit,
+}: {
+  companyId: string;
+  companyName: string;
+  canEdit: boolean;
+}) {
+  const client = useQueryClient();
+  const { data: members } = useSuspenseQuery(companyTeamQuery(companyId));
+  const { data: invitations } = useSuspenseQuery(companyInvitationsQuery(companyId));
+  const [inviting, setInviting] = useState(false);
+  const [editing, setEditing] = useState<Member | null>(null);
+  const [removing, setRemoving] = useState<Member | null>(null);
+  const [cancelling, setCancelling] = useState<Invitation | null>(null);
+  const [search, setSearch] = useState("");
+  const administratorCount = members.filter((member) => member.role === "administrador").length;
+  const refresh = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: ["company", companyId] }),
+      client.invalidateQueries({ queryKey: ["companies"] }),
+      client.invalidateQueries({ queryKey: ["team"] }),
+    ]);
+  const change = useMutation({
+    mutationFn: async (member: Member) => {
+      const { error } = await supabase.rpc("manage_company_member", {
+        p_member_id: member.id,
+        p_remove: true,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setRemoving(null);
+      await refresh();
+      toast.success("Vínculo removido.");
+    },
+    onError: (error) => toast.error(teamErrorMessage(error, "Não foi possível remover o vínculo.")),
+  });
+  const cancel = useMutation({
+    mutationFn: async (invite: Invitation) => {
+      const { error } = await supabase.rpc("cancel_company_invitation", {
+        p_invitation_id: invite.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setCancelling(null);
+      await refresh();
+      toast.success("Convite cancelado.");
+    },
+    onError: (error) =>
+      toast.error(teamErrorMessage(error, "Não foi possível cancelar o convite.")),
+  });
+  async function copyInvite(invite: Invitation) {
+    try {
+      await navigator.clipboard.writeText(
+        `Você foi convidado para ${companyName} na WeFarm como ${TEAM_ROLE_LABELS[invite.role]}. Entre com o e-mail ${invite.email} e aceite em Convites para você: ${window.location.origin}/auth?destino=empresa`,
+      );
+      toast.success("Convite copiado para compartilhar.");
+    } catch {
+      toast.error("Não foi possível copiar o convite.");
+    }
+  }
+  const filtered = members.filter((member) =>
+    `${member.display_name} ${member.title ?? ""} ${TEAM_ROLE_LABELS[member.role]}`
+      .toLocaleLowerCase("pt-BR")
+      .includes(search.trim().toLocaleLowerCase("pt-BR")),
+  );
+  return (
+    <>
+      <header className="flex flex-wrap justify-between gap-4 border-b pb-6">
+        <div>
+          <p className="text-sm text-muted-foreground">{companyName}</p>
+          <h1 className="mt-1 text-3xl font-bold">Equipe da revenda</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {new Set(members.map((member) => member.user_id)).size} pessoas · {members.length}{" "}
+            vínculos
+          </p>
+        </div>
+        {canEdit ? (
+          <Button onClick={() => setInviting(true)}>
+            <Plus aria-hidden="true" /> Convidar pessoa
+          </Button>
+        ) : null}
+      </header>
+      <Input
+        aria-label="Buscar integrantes"
+        placeholder="Buscar nome, cargo ou perfil"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+      <ul className="divide-y border-y">
+        {filtered.map((member) => (
+          <li key={member.id} className="flex flex-wrap items-center justify-between gap-4 py-5">
+            <div className="min-w-0 flex-1">
+              <h2 className="break-words font-semibold">
+                {member.display_name || member.title || "Integrante da equipe"}
+              </h2>
+              <p className="mt-1 break-words text-sm text-muted-foreground">
+                {TEAM_ROLE_LABELS[member.role]}
+                {member.title ? ` · ${member.title}` : ""}
+              </p>
+            </div>
+            {canEdit ? (
+              <div className="flex gap-2">
+                <Button
+                  size="icon"
+                  variant="outline"
+                  title="Editar vínculo"
+                  aria-label={`Editar ${member.display_name || member.title || "integrante"}`}
+                  onClick={() => setEditing(member)}
+                >
+                  <Pencil aria-hidden="true" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  title="Remover vínculo"
+                  aria-label={`Remover ${member.display_name || member.title || "integrante"}`}
+                  disabled={!canChangeMemberRole(member.role, null, administratorCount)}
+                  onClick={() => setRemoving(member)}
+                >
+                  <Trash2 aria-hidden="true" />
+                </Button>
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      {!filtered.length ? (
+        <p className="py-8 text-muted-foreground">Nenhum integrante encontrado.</p>
+      ) : null}
+      {canEdit ? (
+        <section className="pt-4" aria-labelledby="team-invitations">
+          <h2 id="team-invitations" className="text-xl font-bold">
+            Convites da empresa
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Validade de 7 dias. Compartilhe o convite com a pessoa; não há envio automático por
+            e-mail.
+          </p>
+          {!invitations.length ? (
+            <p className="py-8 text-muted-foreground">Nenhum convite criado.</p>
+          ) : (
+            <ul className="mt-4 divide-y">
+              {invitations.map((invite) => {
+                const status = invitationStatus(invite);
+                return (
+                  <li
+                    key={invite.id}
+                    className="flex flex-wrap items-center justify-between gap-4 py-4"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="break-all font-semibold">{invite.email}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {TEAM_ROLE_LABELS[invite.role]}
+                        {invite.title ? ` · ${invite.title}` : ""}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {
+                          (
+                            {
+                              pendente: "Pendente",
+                              aceito: "Aceito",
+                              cancelado: "Cancelado",
+                              expirado: "Expirado",
+                            } as Record<string, string>
+                          )[status]
+                        }{" "}
+                        · válido até {formatDateTime(invite.expires_at)}
+                      </p>
+                    </div>
+                    {status === "pendente" ? (
+                      <div className="flex gap-2">
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          title="Copiar convite"
+                          aria-label={`Copiar convite para ${invite.email}`}
+                          onClick={() => void copyInvite(invite)}
+                        >
+                          <Copy aria-hidden="true" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          title="Cancelar convite"
+                          aria-label={`Cancelar convite para ${invite.email}`}
+                          onClick={() => setCancelling(invite)}
+                        >
+                          <X aria-hidden="true" />
+                        </Button>
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      ) : null}
+      <Dialog
+        open={inviting || Boolean(editing)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setInviting(false);
+            setEditing(null);
+          }
+        }}
+      >
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editing ? "Editar vínculo" : "Convidar pessoa"}</DialogTitle>
+            <DialogDescription>{companyName}</DialogDescription>
+          </DialogHeader>
+          {inviting || editing ? (
+            <TeamForm
+              key={editing?.id ?? "new"}
+              companyId={companyId}
+              member={editing}
+              administratorCount={administratorCount}
+              onSaved={async () => {
+                setInviting(false);
+                setEditing(null);
+                await refresh();
+              }}
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={Boolean(removing || cancelling)}
+        onOpenChange={(open) => {
+          if (!open && !change.isPending && !cancel.isPending) {
+            setRemoving(null);
+            setCancelling(null);
+          }
+        }}
+      >
+        <DialogContent className="w-[calc(100%-2rem)]">
+          <DialogHeader>
+            <DialogTitle>{removing ? "Remover vínculo?" : "Cancelar convite?"}</DialogTitle>
+            <DialogDescription>
+              {removing
+                ? "A pessoa perde o acesso concedido por este vínculo. Propostas e pedidos anteriores não serão alterados."
+                : "A pessoa não poderá aceitar este convite."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              disabled={change.isPending || cancel.isPending}
+              onClick={() => {
+                setRemoving(null);
+                setCancelling(null);
+              }}
+            >
+              Voltar
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={change.isPending || cancel.isPending}
+              onClick={() => {
+                if (removing) change.mutate(removing);
+                else if (cancelling) cancel.mutate(cancelling);
+              }}
+            >
+              {removing ? "Remover vínculo" : "Cancelar convite"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function TeamForm({
+  companyId,
+  member,
+  administratorCount,
+  onSaved,
+}: {
+  companyId: string;
+  member: Member | null;
+  administratorCount: number;
+  onSaved: () => Promise<void>;
+}) {
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<Role>(member?.role ?? "representante");
+  const [title, setTitle] = useState(member?.title ?? "");
+  const save = useMutation({
+    mutationFn: async () => {
+      if (member) {
+        const { error } = await supabase.rpc("manage_company_member", {
+          p_member_id: member.id,
+          p_role: role,
+          p_title: title.trim(),
+        });
+        if (error) throw error;
+      } else {
+        const result = invitationSchema.safeParse({ email, role, title });
+        if (!result.success)
+          throw new Error(result.error.issues[0]?.message ?? "Revise os dados do convite.");
+        const { error } = await supabase.rpc("invite_company_member", {
+          p_company_id: companyId,
+          p_email: result.data.email,
+          p_role: result.data.role,
+          p_title: result.data.title,
+        });
+        if (error) throw error;
+      }
+    },
+    onSuccess: async () => {
+      await onSaved();
+      toast.success(
+        member ? "Vínculo atualizado." : "Convite criado. Copie o convite para compartilhar.",
+      );
+    },
+    onError: (error) => toast.error(teamErrorMessage(error, "Não foi possível salvar.")),
+  });
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    save.mutate();
+  }
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      {!member ? (
+        <div className="space-y-2">
+          <Label htmlFor="invite-email">E-mail da pessoa</Label>
+          <Input
+            id="invite-email"
+            type="email"
+            required
+            maxLength={254}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </div>
+      ) : null}
+      <div className="space-y-2">
+        <Label htmlFor="member-role">Perfil de acesso</Label>
+        <select
+          id="member-role"
+          className={selectClass}
+          value={role}
+          onChange={(event) => {
+            const next = TEAM_ROLES.find((role) => role === event.target.value);
+            if (next) setRole(next);
+          }}
+        >
+          {TEAM_ROLES.map((role) => (
+            <option
+              key={role}
+              value={role}
+              disabled={
+                member ? !canChangeMemberRole(member.role, role, administratorCount) : false
+              }
+            >
+              {TEAM_ROLE_LABELS[role]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="member-title">Cargo (opcional)</Label>
+        <Input
+          id="member-title"
+          maxLength={120}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+      </div>
+      <Button type="submit" disabled={save.isPending}>
+        {member ? "Salvar vínculo" : "Criar convite"}
+      </Button>
+    </form>
+  );
+}

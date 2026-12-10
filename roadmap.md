@@ -8,14 +8,17 @@
 - Propriedades: tela própria, cadastro e edição, importação de KML/KMZ com revisão
 - Catálogo comercial: cadastro, edição, busca, disponibilidade e preços privados por revenda
 - Localização da sede e filtro de fornecedores por distância em linha reta a uma propriedade
+- Equipe da revenda: convites vinculados ao e-mail com link compartilhável, aceite, cargos e perfis iniciais
 
 ## Próximos
 
-- Hierarquia da empresa: níveis, cargos, convite por e-mail, permissões por perfil
+- Hierarquia da empresa: níveis livres, relações de liderança e permissões configuráveis por perfil
+- Envio automático dos convites por e-mail (convite compartilhável já disponível)
 - Solicitação direcionada ao RTV responsável pela região (hoje toda a equipe da empresa vê)
 - Carteira de clientes e territórios do RTV
 - Visitas de campo: agenda, checklist, relatório com fotos, visão do gestor
 - Aprovação do gestor e fila da logística, configuráveis por empresa
+
 
 ## Feito
 

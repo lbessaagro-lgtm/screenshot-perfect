@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Package, Trash2 } from "lucide-react";
+import { ArrowRight, Package, Trash2, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CompanyLocation } from "@/components/company/CompanyLocation";
+import { PendingInvitations } from "@/components/company/PendingInvitations";
 import { CityInput, UfSelect } from "@/components/fields";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import {
   companyInboxQuery,
   currentUserId,
   myCompaniesQuery,
+  pendingInvitationsQuery,
 } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/empresa/")({
@@ -39,7 +41,12 @@ export const Route = createFileRoute("/_authenticated/empresa/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(myCompaniesQuery),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(myCompaniesQuery),
+      context.queryClient.ensureQueryData(pendingInvitationsQuery),
+    ]);
+  },
   component: CompanyHome,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -56,8 +63,16 @@ const ROLE_LABELS: Record<string, string> = {
 function CompanyHome() {
   const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
   const membership = memberships.find((m) => m.companies);
-  if (!membership?.companies) return <CreateCompany />;
-  return <CompanyDashboard company={membership.companies} role={membership.role} />;
+  return (
+    <>
+      <PendingInvitations />
+      {membership?.companies ? (
+        <CompanyDashboard company={membership.companies} role={membership.role} />
+      ) : (
+        <CreateCompany />
+      )}
+    </>
+  );
 }
 
 function CreateCompany() {
@@ -215,6 +230,15 @@ function CompanyDashboard({
         <Button asChild variant="outline">
           <Link to="/empresa/catalogo">
             <Package aria-hidden="true" /> Abrir catálogo
+          </Link>
+        </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
+        <h2 className="text-xl font-bold">Equipe da revenda</h2>
+        <Button asChild variant="outline">
+          <Link to="/empresa/equipe">
+            <Users aria-hidden="true" /> Abrir equipe
           </Link>
         </Button>
       </div>

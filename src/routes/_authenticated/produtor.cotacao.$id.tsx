@@ -130,7 +130,7 @@ function QuoteDetailPage() {
               Enviada em {formatDateTime(request.created_at)} · pagamento: {request.payment_methods.join(", ")}
             </p>
           </div>
-          <span className="rounded-full bg-secondary px-3 py-1 text-sm font-medium text-secondary-foreground">
+          <span className="rounded-sm bg-secondary px-3 py-1 text-sm font-medium text-secondary-foreground">
             {request.status === "aceita"
               ? "Proposta aceita"
               : left > 0

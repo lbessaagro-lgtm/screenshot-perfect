@@ -78,24 +78,24 @@
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --font-sans: "Noto Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Inter", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Noto Sans", ui-sans-serif, system-ui, sans-serif;
   --shadow-soft: var(--shadow-soft);
 }
 
 :root {
-  --radius: 0.5rem;
+  --radius: 0.25rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.24 0 0);
+  --foreground: oklch(0.17 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0 0);
+  --card-foreground: oklch(0.17 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0 0);
+  --popover-foreground: oklch(0.17 0 0);
   --primary: oklch(0.43 0.12 149);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.955 0 0);
-  --secondary-foreground: oklch(0.24 0 0);
+  --secondary-foreground: oklch(0.17 0 0);
   --muted: oklch(0.955 0 0);
-  --muted-foreground: oklch(0.42 0 0);
+  --muted-foreground: oklch(0.36 0 0);
   --accent: oklch(0.955 0.03 145);
   --accent-foreground: oklch(0.32 0.1 149);
   --destructive: oklch(0.55 0.21 27);
@@ -180,7 +180,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    letter-spacing: 0;
   }
 }
 

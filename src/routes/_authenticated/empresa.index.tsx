@@ -276,7 +276,7 @@ function ServiceAreas({ companyId, canEdit }: { companyId: string; canEdit: bool
       </p>
       <ul className="mt-4 flex flex-wrap gap-2">
         {areas.map((a) => (
-          <li key={a.id} className="inline-flex items-center gap-1 rounded-full border bg-card py-1 pr-1 pl-3 text-sm">
+          <li key={a.id} className="inline-flex items-center gap-1 rounded-sm border bg-card py-1 pr-1 pl-3 text-sm">
             {a.city ? `${a.city}/${a.state}` : `Todo o estado de ${a.state}`}
             {canEdit ? (
               <Button

@@ -98,7 +98,7 @@ function ProducerDashboard() {
                         {r.quote_request_items.map((i) => i.product_name).join(", ")}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
+                    <span className="shrink-0 rounded-sm bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
                       {r.status === "aceita"
                         ? "Proposta aceita"
                         : r.status === "cancelada"
@@ -120,8 +120,8 @@ function ProducerDashboard() {
                         key={s.company_id}
                         className={
                           responded.has(s.company_id)
-                            ? "rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-foreground"
-                            : "rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground"
+                            ? "rounded-sm bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-foreground"
+                            : "rounded-sm border px-2.5 py-0.5 text-xs text-muted-foreground"
                         }
                       >
                         {s.companies?.name ?? "Revenda"}

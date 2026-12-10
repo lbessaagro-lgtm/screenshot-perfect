@@ -24,15 +24,34 @@ import { requestDetailQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/produtor/cotacao/$id")({
-  head: () => ({ meta: [{ title: "Comparar propostas — WeFarm" }] }),
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(requestDetailQuery(params.id)),
+  head: () => ({
+    meta: [
+      { title: "Comparar propostas — WeFarm" },
+      {
+        name: "description",
+        content:
+          "Compare preços, quantidades, produtos similares e condições das propostas recebidas.",
+      },
+      { property: "og:title", content: "Comparar propostas — WeFarm" },
+      {
+        property: "og:description",
+        content: "Compare a compra inteira ou um produto por vez antes de aceitar uma proposta.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  loader: ({ context, params }) =>
+    context.queryClient.ensureQueryData(requestDetailQuery(params.id)),
   component: QuoteDetailPage,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
 });
 
-const warn = "inline-flex items-center gap-1 rounded-md bg-warning px-1.5 py-0.5 text-xs font-medium text-warning-foreground";
-const good = "inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-xs font-medium text-accent-foreground";
+const warn =
+  "inline-flex items-center gap-1 rounded-md bg-warning px-1.5 py-0.5 text-xs font-medium text-warning-foreground";
+const good =
+  "inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-xs font-medium text-accent-foreground";
 
 function QuoteDetailPage() {
   const { id } = Route.useParams();
@@ -68,7 +87,9 @@ function QuoteDetailPage() {
   );
   const summaryOf = (proposalId: string) => ranking.summaries.find((s) => s.id === proposalId);
   const canAccept = (p: (typeof proposals)[number]) =>
-    request.status === "aberta" && p.status === "enviada" && (!p.valid_until || p.valid_until >= today);
+    request.status === "aberta" &&
+    p.status === "enviada" &&
+    (!p.valid_until || p.valid_until >= today);
 
   const accept = useMutation({
     mutationFn: async (proposalId: string) => {
@@ -84,7 +105,8 @@ function QuoteDetailPage() {
       ]);
       toast.success("Pedido confirmado.");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Não foi possível aceitar a proposta."),
+    onError: (e) =>
+      toast.error(e instanceof Error ? e.message : "Não foi possível aceitar a proposta."),
   });
 
   const responded = new Set(proposals.map((p) => p.company_id));
@@ -117,7 +139,10 @@ function QuoteDetailPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Link to="/produtor" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <Link
+          to="/produtor"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Voltar ao painel
         </Link>
@@ -127,7 +152,8 @@ function QuoteDetailPage() {
               Cotação em {request.city}/{request.state}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Enviada em {formatDateTime(request.created_at)} · pagamento: {request.payment_methods.join(", ")}
+              Enviada em {formatDateTime(request.created_at)} · pagamento:{" "}
+              {request.payment_methods.join(", ")}
             </p>
           </div>
           <span className="rounded-full bg-secondary px-3 py-1 text-sm font-medium text-secondary-foreground">
@@ -141,7 +167,10 @@ function QuoteDetailPage() {
       </div>
 
       {order ? (
-        <section className="rounded-lg border border-primary bg-accent/60 p-5" aria-label="Pedido confirmado">
+        <section
+          className="rounded-lg border border-primary bg-accent/60 p-5"
+          aria-label="Pedido confirmado"
+        >
           <h2 className="flex items-center gap-2 text-lg font-bold">
             <CircleCheck className="size-5 text-primary" aria-hidden="true" />
             Pedido confirmado
@@ -151,6 +180,11 @@ function QuoteDetailPage() {
             {formatBRL(Number(order.total))} · {order.payment_method}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">{destination}</p>
+          <Button asChild className="mt-4">
+            <Link to="/produtor/pedido/$id" params={{ id: order.id }}>
+              Acompanhar pedido
+            </Link>
+          </Button>
         </section>
       ) : null}
 
@@ -164,7 +198,9 @@ function QuoteDetailPage() {
             {request.quote_request_suppliers.map((s) => (
               <li key={s.company_id} className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate">{s.companies?.name ?? "Revenda"}</span>
-                <span className={responded.has(s.company_id) ? good : "text-xs text-muted-foreground"}>
+                <span
+                  className={responded.has(s.company_id) ? good : "text-xs text-muted-foreground"}
+                >
                   {responded.has(s.company_id) ? "Respondeu" : "Aguardando"}
                 </span>
               </li>
@@ -183,7 +219,11 @@ function QuoteDetailPage() {
             Comparar propostas
           </h2>
           {proposals.length > 0 ? (
-            <div className="inline-flex rounded-none border bg-card p-1" role="group" aria-label="Modo de comparação">
+            <div
+              className="inline-flex rounded-none border bg-card p-1"
+              role="group"
+              aria-label="Modo de comparação"
+            >
               {(
                 [
                   ["inteira", "Compra inteira"],
@@ -223,17 +263,24 @@ function QuoteDetailPage() {
             <table className="w-full min-w-[640px] border-collapse text-sm">
               <thead>
                 <tr className="border-b align-top">
-                  <th scope="col" className="w-52 p-4 text-left font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="w-52 p-4 text-left font-semibold text-muted-foreground"
+                  >
                     Produto pedido
                   </th>
                   {proposals.map((p) => {
                     const s = summaryOf(p.id);
                     return (
                       <th key={p.id} scope="col" className="min-w-52 p-4 text-left">
-                        <span className="block text-base font-bold">{p.companies?.name ?? "Revenda"}</span>
+                        <span className="block text-base font-bold">
+                          {p.companies?.name ?? "Revenda"}
+                        </span>
                         <span className="mt-1.5 flex flex-wrap gap-1.5">
                           {p.status === "aceita" ? <span className={good}>Aceita</span> : null}
-                          {ranking.lowestTotalId === p.id ? <span className={good}>Menor total</span> : null}
+                          {ranking.lowestTotalId === p.id ? (
+                            <span className={good}>Menor total</span>
+                          ) : null}
                           {ranking.lowestCompleteId === p.id && ranking.lowestTotalId !== p.id ? (
                             <span className={good}>Menor total com a lista completa</span>
                           ) : null}
@@ -282,7 +329,8 @@ function QuoteDetailPage() {
                             {offer.is_similar ? <span className={warn}>Similar</span> : null}
                             {partial ? (
                               <span className={warn}>
-                                Atende {formatQty(Number(offer.quantity_offered))} de {formatQty(Number(item.quantity))} {item.unit}
+                                Atende {formatQty(Number(offer.quantity_offered))} de{" "}
+                                {formatQty(Number(item.quantity))} {item.unit}
                               </span>
                             ) : (
                               <span className="text-xs text-muted-foreground">
@@ -304,9 +352,25 @@ function QuoteDetailPage() {
                 {(
                   [
                     ["Frete", (p) => formatBRL(Number(p.freight))],
-                    ["Total", (p) => <strong className="text-base">{formatBRL(summaryOf(p.id)?.total ?? 0)}</strong>],
-                    ["Pagamento", (p) => [p.payment_method, p.payment_terms].filter(Boolean).join(" — ")],
-                    ["Prazo", (p) => (p.delivery_days == null ? "—" : `${p.delivery_days} ${p.delivery_days === 1 ? "dia" : "dias"}`)],
+                    [
+                      "Total",
+                      (p) => (
+                        <strong className="text-base">
+                          {formatBRL(summaryOf(p.id)?.total ?? 0)}
+                        </strong>
+                      ),
+                    ],
+                    [
+                      "Pagamento",
+                      (p) => [p.payment_method, p.payment_terms].filter(Boolean).join(" — "),
+                    ],
+                    [
+                      "Prazo",
+                      (p) =>
+                        p.delivery_days == null
+                          ? "—"
+                          : `${p.delivery_days} ${p.delivery_days === 1 ? "dia" : "dias"}`,
+                    ],
                     ["Validade", (p) => formatDate(p.valid_until)],
                     ["Representante", (p) => p.rtv_name || "—"],
                     ["Observações", (p) => p.notes ?? "—"],
@@ -328,7 +392,10 @@ function QuoteDetailPage() {
                   {proposals.map((p) => (
                     <td key={p.id} className="p-4">
                       {canAccept(p) ? (
-                        <Button onClick={() => setConfirmId(p.id)} aria-label={`Aceitar proposta de ${p.companies?.name ?? "revenda"}`}>
+                        <Button
+                          onClick={() => setConfirmId(p.id)}
+                          aria-label={`Aceitar proposta de ${p.companies?.name ?? "revenda"}`}
+                        >
                           Aceitar proposta
                         </Button>
                       ) : request.status === "aberta" && p.status === "enviada" ? (
@@ -351,7 +418,9 @@ function QuoteDetailPage() {
                   onClick={() => setFocusItemId(i.id)}
                   className={cn(
                     "cursor-pointer rounded-none border px-3 py-1.5 text-sm font-medium",
-                    focusItem.id === i.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary",
+                    focusItem.id === i.id
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "bg-card hover:bg-secondary",
                   )}
                 >
                   {i.product_name}
@@ -365,29 +434,42 @@ function QuoteDetailPage() {
             </p>
             <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               {proposals
-                .map((p) => ({ p, offer: p.proposal_items.find((pi) => pi.request_item_id === focusItem.id) }))
-                .sort((a, b) => Number(a.offer?.unit_price ?? Infinity) - Number(b.offer?.unit_price ?? Infinity))
+                .map((p) => ({
+                  p,
+                  offer: p.proposal_items.find((pi) => pi.request_item_id === focusItem.id),
+                }))
+                .sort(
+                  (a, b) =>
+                    Number(a.offer?.unit_price ?? Infinity) -
+                    Number(b.offer?.unit_price ?? Infinity),
+                )
                 .map(({ p, offer }, index) => (
                   <li key={p.id} className="rounded-lg border bg-card p-4 text-sm">
                     <p className="font-bold">{p.companies?.name ?? "Revenda"}</p>
                     {offer ? (
                       <>
                         <p className="mt-2 font-medium">{offer.offered_product_name}</p>
-                        <p className="text-muted-foreground">{[offer.brand, offer.package].filter(Boolean).join(" · ") || "—"}</p>
+                        <p className="text-muted-foreground">
+                          {[offer.brand, offer.package].filter(Boolean).join(" · ") || "—"}
+                        </p>
                         <p className="mt-2 flex flex-wrap gap-1.5">
                           {index === 0 ? <span className={good}>Menor preço unitário</span> : null}
                           {offer.is_similar ? <span className={warn}>Similar</span> : null}
                           {Number(offer.quantity_offered) < Number(focusItem.quantity) ? (
                             <span className={warn}>
-                              Atende {formatQty(Number(offer.quantity_offered))} de {formatQty(Number(focusItem.quantity))} {focusItem.unit}
+                              Atende {formatQty(Number(offer.quantity_offered))} de{" "}
+                              {formatQty(Number(focusItem.quantity))} {focusItem.unit}
                             </span>
                           ) : null}
                         </p>
                         <p className="mt-2 text-lg font-bold">
-                          {formatBRL(Number(offer.unit_price))} <span className="text-sm font-normal">/ {focusItem.unit}</span>
+                          {formatBRL(Number(offer.unit_price))}{" "}
+                          <span className="text-sm font-normal">/ {focusItem.unit}</span>
                         </p>
                         <p className="text-muted-foreground">
-                          Subtotal {formatBRL(Number(offer.quantity_offered) * Number(offer.unit_price))} · validade {formatDate(p.valid_until)}
+                          Subtotal{" "}
+                          {formatBRL(Number(offer.quantity_offered) * Number(offer.unit_price))} ·
+                          validade {formatDate(p.valid_until)}
                         </p>
                       </>
                     ) : (
@@ -402,18 +484,28 @@ function QuoteDetailPage() {
         ) : null}
       </section>
 
-      <AlertDialog open={confirming != null} onOpenChange={(open) => (open ? null : setConfirmId(null))}>
+      <AlertDialog
+        open={confirming != null}
+        onOpenChange={(open) => (open ? null : setConfirmId(null))}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar pedido com {confirming?.companies?.name ?? "a revenda"}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              Confirmar pedido com {confirming?.companies?.name ?? "a revenda"}?
+            </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-3 text-sm text-muted-foreground">
                 <p>
-                  Total de <strong className="text-foreground">{formatBRL(summaryOf(confirming?.id ?? "")?.total ?? 0)}</strong> ·{" "}
-                  {confirming?.payment_method}
+                  Total de{" "}
+                  <strong className="text-foreground">
+                    {formatBRL(summaryOf(confirming?.id ?? "")?.total ?? 0)}
+                  </strong>{" "}
+                  · {confirming?.payment_method}
                 </p>
                 <p>Confira o destino:</p>
-                <p className="rounded-lg bg-secondary p-3 text-secondary-foreground">{destination}</p>
+                <p className="rounded-lg bg-secondary p-3 text-secondary-foreground">
+                  {destination}
+                </p>
                 {confirming && summaryOf(confirming.id)?.complete === false ? (
                   <p className="rounded-lg bg-warning p-3 text-warning-foreground">
                     Atenção: esta proposta não atende toda a sua lista.

@@ -11,13 +11,40 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
-import { DELIVERY_LABELS, PAYMENT_METHODS, RESPONSE_HOURS, UNITS, type DeliveryType } from "@/lib/constants";
+import {
+  DELIVERY_LABELS,
+  PAYMENT_METHODS,
+  RESPONSE_HOURS,
+  UNITS,
+  type DeliveryType,
+} from "@/lib/constants";
 import { formatDate, formatQty, sameCity } from "@/lib/format";
-import { catalogQuery, favoritesQuery, propertiesQuery, suppliersForStateQuery, currentUserId } from "@/lib/queries";
+import {
+  catalogQuery,
+  favoritesQuery,
+  propertiesQuery,
+  suppliersForStateQuery,
+  currentUserId,
+} from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/produtor/cotacao/nova")({
-  head: () => ({ meta: [{ title: "Solicitar cotação — WeFarm" }] }),
+  head: () => ({
+    meta: [
+      { title: "Solicitar cotação — WeFarm" },
+      {
+        name: "description",
+        content: "Monte sua cotação de insumos em cinco passos e envie às revendas da sua região.",
+      },
+      { property: "og:title", content: "Solicitar cotação — WeFarm" },
+      {
+        property: "og:description",
+        content: "Escolha produtos, condições comerciais, destino e fornecedores em cinco passos.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(catalogQuery),
@@ -100,7 +127,10 @@ function NewQuotePage() {
 
   const suppliersQuery = useQuery(suppliersForStateQuery(uf));
   const suppliers = useMemo(() => {
-    const map = new Map<string, { id: string; name: string; city: string; state: string; description: string | null }>();
+    const map = new Map<
+      string,
+      { id: string; name: string; city: string; state: string; description: string | null }
+    >();
     for (const area of suppliersQuery.data ?? []) {
       if (!area.companies) continue;
       if (area.city && !sameCity(area.city, city)) continue;
@@ -108,7 +138,9 @@ function NewQuotePage() {
     }
     return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [suppliersQuery.data, city]);
-  const shownSuppliers = onlyFavorites ? suppliers.filter((s) => favorites.includes(s.id)) : suppliers;
+  const shownSuppliers = onlyFavorites
+    ? suppliers.filter((s) => favorites.includes(s.id))
+    : suppliers;
   const chosenSuppliers = suppliers.filter((s) => supplierIds.includes(s.id));
 
   const deliveryProperty = properties.find((p) => p.id === deliveryPropertyId);
@@ -117,7 +149,11 @@ function NewQuotePage() {
     mutationFn: async (companyId: string) => {
       const uid = await currentUserId();
       const res = favorites.includes(companyId)
-        ? await supabase.from("favorite_companies").delete().eq("user_id", uid).eq("company_id", companyId)
+        ? await supabase
+            .from("favorite_companies")
+            .delete()
+            .eq("user_id", uid)
+            .eq("company_id", companyId)
         : await supabase.from("favorite_companies").insert({ user_id: uid, company_id: companyId });
       if (res.error) throw res.error;
     },
@@ -132,7 +168,10 @@ function NewQuotePage() {
           ? {
               property_id: deliveryProperty.id,
               delivery_name: deliveryProperty.name,
-              delivery_address: [deliveryProperty.address, `${deliveryProperty.city}/${deliveryProperty.state}`]
+              delivery_address: [
+                deliveryProperty.address,
+                `${deliveryProperty.city}/${deliveryProperty.state}`,
+              ]
                 .filter(Boolean)
                 .join(" — "),
               delivery_reference: deliveryProperty.reference ?? "",
@@ -170,10 +209,16 @@ function NewQuotePage() {
       toast.success("Solicitação enviada às revendas escolhidas.");
       void navigate({ to: "/produtor/cotacao/$id", params: { id } });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Não foi possível enviar a solicitação."),
+    onError: (e) =>
+      toast.error(e instanceof Error ? e.message : "Não foi possível enviar a solicitação."),
   });
 
-  function addItem(p: { id: string | null; name: string; manufacturer: string | null; unit: string }) {
+  function addItem(p: {
+    id: string | null;
+    name: string;
+    manufacturer: string | null;
+    unit: string;
+  }) {
     setItems((list) => [
       ...list,
       {
@@ -222,7 +267,10 @@ function NewQuotePage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link to="/produtor" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        to="/produtor"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Voltar ao painel
       </Link>
@@ -237,9 +285,17 @@ function NewQuotePage() {
               onClick={() => setStep(i)}
               className="w-full cursor-pointer text-left disabled:cursor-default"
             >
-              <span className={cn("block h-1.5 rounded-full", i <= step ? "bg-primary" : "bg-border")} />
-              <span className={cn("mt-2 block text-xs font-semibold", i === step ? "text-foreground" : "text-muted-foreground")}>
-                {i + 1}. <span className={cn(i === step ? "inline" : "hidden sm:inline")}>{label}</span>
+              <span
+                className={cn("block h-1.5 rounded-full", i <= step ? "bg-primary" : "bg-border")}
+              />
+              <span
+                className={cn(
+                  "mt-2 block text-xs font-semibold",
+                  i === step ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
+                {i + 1}.{" "}
+                <span className={cn(i === step ? "inline" : "hidden sm:inline")}>{label}</span>
               </span>
             </button>
           </li>
@@ -283,7 +339,14 @@ function NewQuotePage() {
             <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="uf">Estado</Label>
-                <UfSelect id="uf" value={uf} onChange={(v) => { setUf(v); setSupplierIds([]); }} />
+                <UfSelect
+                  id="uf"
+                  value={uf}
+                  onChange={(v) => {
+                    setUf(v);
+                    setSupplierIds([]);
+                  }}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="city">Município</Label>
@@ -291,7 +354,10 @@ function NewQuotePage() {
                   id="city"
                   uf={uf}
                   value={city}
-                  onChange={(e) => { setCity(e.target.value); setSupplierIds([]); }}
+                  onChange={(e) => {
+                    setCity(e.target.value);
+                    setSupplierIds([]);
+                  }}
                   placeholder="Ex.: Ribeirão Preto"
                 />
               </div>
@@ -308,7 +374,10 @@ function NewQuotePage() {
               </p>
             </div>
             <div className="relative">
-              <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" aria-hidden="true" />
+              <Search
+                className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
               <Input
                 aria-label="Buscar produto"
                 className="pl-9"
@@ -326,20 +395,33 @@ function NewQuotePage() {
                   onClick={() => setCategory(c)}
                   className={cn(
                     "cursor-pointer rounded-none border px-3 py-1 text-xs font-medium",
-                    category === c ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary",
+                    category === c
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "bg-card hover:bg-secondary",
                   )}
                 >
                   {c || "Todas"}
                 </button>
               ))}
             </div>
-            <ul className="max-h-72 divide-y overflow-y-auto rounded-xl border" aria-label="Resultados do catálogo">
+            <ul
+              className="max-h-72 divide-y overflow-y-auto rounded-xl border"
+              aria-label="Resultados do catálogo"
+            >
               {results.map((p) => (
-                <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5">
+                <li
+                  key={p.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5"
+                >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">
                       {p.name}
-                      {p.manufacturer ? <span className="font-normal text-muted-foreground"> · {p.manufacturer}</span> : null}
+                      {p.manufacturer ? (
+                        <span className="font-normal text-muted-foreground">
+                          {" "}
+                          · {p.manufacturer}
+                        </span>
+                      ) : null}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {p.category}
@@ -351,7 +433,14 @@ function NewQuotePage() {
                     size="sm"
                     variant="outline"
                     aria-label={`Adicionar ${p.name}`}
-                    onClick={() => addItem({ id: p.id, name: p.name, manufacturer: p.manufacturer, unit: p.default_unit })}
+                    onClick={() =>
+                      addItem({
+                        id: p.id,
+                        name: p.name,
+                        manufacturer: p.manufacturer,
+                        unit: p.default_unit,
+                      })
+                    }
                   >
                     <Plus aria-hidden="true" />
                     Adicionar
@@ -367,7 +456,9 @@ function NewQuotePage() {
                     type="button"
                     size="sm"
                     variant="ghost"
-                    onClick={() => addItem({ id: null, name: search.trim(), manufacturer: null, unit: "L" })}
+                    onClick={() =>
+                      addItem({ id: null, name: search.trim(), manufacturer: null, unit: "L" })
+                    }
                   >
                     Adicionar assim
                   </Button>
@@ -378,7 +469,9 @@ function NewQuotePage() {
             <div>
               <h3 className="text-base font-bold">Sua lista ({items.length})</h3>
               {items.length === 0 ? (
-                <p className="mt-2 text-sm text-muted-foreground">Nenhum produto adicionado ainda.</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Nenhum produto adicionado ainda.
+                </p>
               ) : (
                 <ul className="mt-3 space-y-3">
                   {items.map((i) => (
@@ -386,7 +479,12 @@ function NewQuotePage() {
                       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                         <p className="min-w-0 font-semibold">
                           {i.product_name}
-                          {i.manufacturer ? <span className="font-normal text-muted-foreground"> · {i.manufacturer}</span> : null}
+                          {i.manufacturer ? (
+                            <span className="font-normal text-muted-foreground">
+                              {" "}
+                              · {i.manufacturer}
+                            </span>
+                          ) : null}
                         </p>
                         <Button
                           type="button"
@@ -450,18 +548,36 @@ function NewQuotePage() {
           <section className="space-y-6">
             <div>
               <h2 className="text-xl font-bold">Condições comerciais</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Em quanto tempo quer receber as respostas?</p>
-              <div className="mt-3 grid grid-cols-3 gap-3" role="group" aria-label="Prazo para respostas">
+              <p className="mt-1 text-sm text-muted-foreground">
+                Em quanto tempo quer receber as respostas?
+              </p>
+              <div
+                className="mt-3 grid grid-cols-3 gap-3"
+                role="group"
+                aria-label="Prazo para respostas"
+              >
                 {RESPONSE_HOURS.map((h) => (
-                  <button key={h} type="button" aria-pressed={hours === h} onClick={() => setHours(h)} className={choice(hours === h)}>
+                  <button
+                    key={h}
+                    type="button"
+                    aria-pressed={hours === h}
+                    onClick={() => setHours(h)}
+                    className={choice(hours === h)}
+                  >
                     {h} horas
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Como pretende pagar? Pode marcar mais de uma forma.</p>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2" role="group" aria-label="Formas de pagamento">
+              <p className="text-sm text-muted-foreground">
+                Como pretende pagar? Pode marcar mais de uma forma.
+              </p>
+              <div
+                className="mt-3 grid gap-3 sm:grid-cols-2"
+                role="group"
+                aria-label="Formas de pagamento"
+              >
                 {PAYMENT_METHODS.map((m) => {
                   const active = payments.includes(m);
                   return (
@@ -469,7 +585,9 @@ function NewQuotePage() {
                       key={m}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setPayments((list) => (active ? list.filter((x) => x !== m) : [...list, m]))}
+                      onClick={() =>
+                        setPayments((list) => (active ? list.filter((x) => x !== m) : [...list, m]))
+                      }
                       className={cn(choice(active), "flex items-center justify-between gap-2")}
                     >
                       {m}
@@ -486,11 +604,19 @@ function NewQuotePage() {
           <section className="space-y-5">
             <div>
               <h2 className="text-xl font-bold">Entrega ou retirada</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Cadastrar uma fazenda é opcional.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Cadastrar uma fazenda é opcional.
+              </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label="Como quer receber">
               {(Object.keys(DELIVERY_LABELS) as DeliveryType[]).map((t) => (
-                <button key={t} type="button" aria-pressed={deliveryType === t} onClick={() => setDeliveryType(t)} className={choice(deliveryType === t)}>
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={deliveryType === t}
+                  onClick={() => setDeliveryType(t)}
+                  className={choice(deliveryType === t)}
+                >
                   {DELIVERY_LABELS[t]}
                 </button>
               ))}
@@ -526,7 +652,12 @@ function NewQuotePage() {
                     }}
                   />
                 ) : (
-                  <Button type="button" variant="outline" size="sm" onClick={() => setAddingProperty(true)}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setAddingProperty(true)}
+                  >
                     <Plus aria-hidden="true" />
                     Cadastrar outra propriedade
                   </Button>
@@ -538,11 +669,21 @@ function NewQuotePage() {
               <div className="grid gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="address">Endereço de entrega</Label>
-                  <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Estrada, km, bairro rural" />
+                  <Input
+                    id="address"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Estrada, km, bairro rural"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="reference">Referência (opcional)</Label>
-                  <Input id="reference" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Ex.: porteira de recebimento" />
+                  <Input
+                    id="reference"
+                    value={reference}
+                    onChange={(e) => setReference(e.target.value)}
+                    placeholder="Ex.: porteira de recebimento"
+                  />
                 </div>
               </div>
             ) : null}
@@ -550,13 +691,24 @@ function NewQuotePage() {
             {deliveryType === "deposito" ? (
               <div className="space-y-1.5">
                 <Label htmlFor="depot">Depósito ou filial (opcional)</Label>
-                <Input id="depot" value={depot} onChange={(e) => setDepot(e.target.value)} placeholder="Qual unidade você prefere" />
+                <Input
+                  id="depot"
+                  value={depot}
+                  onChange={(e) => setDepot(e.target.value)}
+                  placeholder="Qual unidade você prefere"
+                />
               </div>
             ) : null}
 
             <div className="max-w-52 space-y-1.5">
               <Label htmlFor="desired-date">Data desejada</Label>
-              <Input id="desired-date" type="date" min={today} value={desiredDate} onChange={(e) => setDesiredDate(e.target.value)} />
+              <Input
+                id="desired-date"
+                type="date"
+                min={today}
+                value={desiredDate}
+                onChange={(e) => setDesiredDate(e.target.value)}
+              />
             </div>
           </section>
         ) : null}
@@ -566,7 +718,8 @@ function NewQuotePage() {
             <div>
               <h2 className="text-xl font-bold">De quem você quer receber propostas?</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Empresas que atendem {city}/{uf}. Em cada uma, a solicitação chega ao representante da região.
+                Empresas que atendem {city}/{uf}. Em cada uma, a solicitação chega ao representante
+                da região.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -575,7 +728,12 @@ function NewQuotePage() {
                 <Label htmlFor="only-fav">Só favoritos</Label>
               </div>
               {shownSuppliers.length > 1 ? (
-                <Button type="button" variant="ghost" size="sm" onClick={() => setSupplierIds(shownSuppliers.map((s) => s.id))}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSupplierIds(shownSuppliers.map((s) => s.id))}
+                >
                   Selecionar todas
                 </Button>
               ) : null}
@@ -594,13 +752,23 @@ function NewQuotePage() {
                   const active = supplierIds.includes(s.id);
                   const fav = favorites.includes(s.id);
                   return (
-                    <li key={s.id} className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border p-3", active && "border-primary bg-accent/50")}>
+                    <li
+                      key={s.id}
+                      className={cn(
+                        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border p-3",
+                        active && "border-primary bg-accent/50",
+                      )}
+                    >
                       <label className="flex min-w-0 cursor-pointer items-center gap-3">
                         <input
                           type="checkbox"
                           className="size-4 shrink-0 accent-primary"
                           checked={active}
-                          onChange={() => setSupplierIds((list) => (active ? list.filter((x) => x !== s.id) : [...list, s.id]))}
+                          onChange={() =>
+                            setSupplierIds((list) =>
+                              active ? list.filter((x) => x !== s.id) : [...list, s.id],
+                            )
+                          }
                         />
                         <span className="min-w-0">
                           <span className="block truncate font-semibold">{s.name}</span>
@@ -634,7 +802,8 @@ function NewQuotePage() {
                     <ul>
                       {items.map((i) => (
                         <li key={i.key}>
-                          {formatQty(Number(i.quantity.replace(",", ".")))} {i.unit} de {i.product_name}
+                          {formatQty(Number(i.quantity.replace(",", ".")))} {i.unit} de{" "}
+                          {i.product_name}
                           {i.accepts_similar ? "" : " (sem similares)"}
                         </li>
                       ))}
@@ -651,7 +820,9 @@ function NewQuotePage() {
                   <dt className="text-muted-foreground">Destino</dt>
                   <dd>
                     {DELIVERY_LABELS[deliveryType]}
-                    {deliveryType === "propriedade" && deliveryProperty ? `: ${deliveryProperty.name}` : ""}
+                    {deliveryType === "propriedade" && deliveryProperty
+                      ? `: ${deliveryProperty.name}`
+                      : ""}
                     {deliveryType === "endereco" ? `: ${address}` : ""}
                     {deliveryType === "deposito" && depot ? `: ${depot}` : ""}
                     <br />
@@ -660,7 +831,11 @@ function NewQuotePage() {
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Fornecedores</dt>
-                  <dd>{chosenSuppliers.length ? chosenSuppliers.map((s) => s.name).join(", ") : "Nenhum escolhido"}</dd>
+                  <dd>
+                    {chosenSuppliers.length
+                      ? chosenSuppliers.map((s) => s.name).join(", ")
+                      : "Nenhum escolhido"}
+                  </dd>
                 </div>
               </dl>
             </div>
@@ -668,7 +843,12 @@ function NewQuotePage() {
         ) : null}
 
         <div className="mt-7 flex items-center justify-between gap-3 border-t pt-5">
-          <Button type="button" variant="ghost" disabled={step === 0} onClick={() => setStep(step - 1)}>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={step === 0}
+            onClick={() => setStep(step - 1)}
+          >
             <ArrowLeft aria-hidden="true" />
             Voltar
           </Button>
@@ -703,7 +883,14 @@ function PropertyForm({
       const uid = await currentUserId();
       const { data, error } = await supabase
         .from("properties")
-        .insert({ owner_id: uid, name: name.trim(), city: city.trim(), state: uf, address: address.trim() || null, reference: reference.trim() || null })
+        .insert({
+          owner_id: uid,
+          name: name.trim(),
+          city: city.trim(),
+          state: uf,
+          address: address.trim() || null,
+          reference: reference.trim() || null,
+        })
         .select("id")
         .single();
       if (error) throw error;
@@ -727,7 +914,11 @@ function PropertyForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-3 rounded-xl border border-dashed p-4" aria-label="Cadastrar propriedade">
+    <form
+      onSubmit={handleSubmit}
+      className="grid gap-3 rounded-xl border border-dashed p-4"
+      aria-label="Cadastrar propriedade"
+    >
       <p className="text-sm font-semibold">Nova propriedade</p>
       <div className="space-y-1.5">
         <Label htmlFor="prop-name">Nome da fazenda</Label>
@@ -740,7 +931,12 @@ function PropertyForm({
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="prop-city">Município</Label>
-          <CityInput id="prop-city" uf={uf} value={city} onChange={(e) => setCity(e.target.value)} />
+          <CityInput
+            id="prop-city"
+            uf={uf}
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+          />
         </div>
       </div>
       <div className="space-y-1.5">
@@ -749,7 +945,12 @@ function PropertyForm({
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="prop-ref">Referência (opcional)</Label>
-        <Input id="prop-ref" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Ex.: porteira de recebimento" />
+        <Input
+          id="prop-ref"
+          value={reference}
+          onChange={(e) => setReference(e.target.value)}
+          placeholder="Ex.: porteira de recebimento"
+        />
       </div>
       <Button type="submit" size="sm" className="w-fit" disabled={save.isPending}>
         Salvar propriedade

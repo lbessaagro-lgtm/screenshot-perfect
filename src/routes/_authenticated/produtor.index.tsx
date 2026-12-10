@@ -1,15 +1,32 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, ClipboardList, PackageCheck, Plus } from "lucide-react";
+import { ArrowRight, ClipboardList, PackageCheck, Plus, Warehouse } from "lucide-react";
 
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import { DELIVERY_LABELS } from "@/lib/constants";
-import { formatBRL, formatDate, formatDateTime, hoursLeft } from "@/lib/format";
+import { formatBRL, formatDate, formatDateTime, formatQty, hoursLeft } from "@/lib/format";
+import { ORDER_STATUS_LABELS, aggregateReceivedStock } from "@/lib/orders";
 import { myOrdersQuery, myRequestsQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/produtor/")({
-  head: () => ({ meta: [{ title: "Painel do produtor — WeFarm" }] }),
+  head: () => ({
+    meta: [
+      { title: "Painel do produtor — WeFarm" },
+      {
+        name: "description",
+        content:
+          "Solicite cotações, compare propostas, acompanhe pedidos e consulte o estoque recebido.",
+      },
+      { property: "og:title", content: "Painel do produtor — WeFarm" },
+      {
+        property: "og:description",
+        content: "Suas cotações, propostas, pedidos e estoque de insumos em um só lugar.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(myRequestsQuery),
@@ -21,16 +38,6 @@ export const Route = createFileRoute("/_authenticated/produtor/")({
   notFoundComponent: RouteNotFound,
 });
 
-const ORDER_STATUS: Record<string, string> = {
-  confirmado: "Pedido confirmado",
-  em_separacao: "Em separação",
-  expedido: "A caminho",
-  disponivel_retirada: "Disponível para retirada",
-  entregue_parcial: "Entrega parcial",
-  entregue: "Entregue",
-  cancelado: "Cancelado",
-};
-
 function ProducerDashboard() {
   const { data: requests } = useSuspenseQuery(myRequestsQuery);
   const { data: orders } = useSuspenseQuery(myOrdersQuery);
@@ -39,10 +46,13 @@ function ProducerDashboard() {
   const open = requests.filter((r) => r.status === "aberta");
   const acceptable = (r: (typeof requests)[number]) =>
     r.status === "aberta"
-      ? r.proposals.filter((p) => p.status === "enviada" && (!p.valid_until || p.valid_until >= today)).length
+      ? r.proposals.filter(
+          (p) => p.status === "enviada" && (!p.valid_until || p.valid_until >= today),
+        ).length
       : 0;
   const acceptableTotal = open.reduce((n, r) => n + acceptable(r), 0);
   const pendingOrders = orders.filter((o) => o.status !== "entregue" && o.status !== "cancelado");
+  const stock = aggregateReceivedStock(orders);
 
   return (
     <div className="space-y-10">
@@ -51,7 +61,11 @@ function ProducerDashboard() {
         <p className="mt-2 max-w-xl text-primary-foreground/80">
           Descreva a compra uma vez e receba propostas das revendas que atendem a sua região.
         </p>
-        <Button asChild size="lg" className="mt-6 h-12 bg-lime px-6 text-base text-lime-foreground hover:bg-lime/90">
+        <Button
+          asChild
+          size="lg"
+          className="mt-6 h-12 bg-lime px-6 text-base text-lime-foreground hover:bg-lime/90"
+        >
           <Link to="/produtor/cotacao/nova">
             <Plus aria-hidden="true" />
             Solicitar cotação
@@ -112,7 +126,9 @@ function ProducerDashboard() {
                     <strong>
                       {responded.size} de {r.quote_request_suppliers.length}
                     </strong>{" "}
-                    {r.quote_request_suppliers.length === 1 ? "revenda respondeu" : "revendas responderam"}
+                    {r.quote_request_suppliers.length === 1
+                      ? "revenda respondeu"
+                      : "revendas responderam"}
                   </p>
                   <ul className="mt-2 flex flex-wrap gap-1.5">
                     {r.quote_request_suppliers.map((s) => (
@@ -130,10 +146,14 @@ function ProducerDashboard() {
                     ))}
                   </ul>
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs text-muted-foreground">Enviada em {formatDateTime(r.created_at)}</span>
+                    <span className="text-xs text-muted-foreground">
+                      Enviada em {formatDateTime(r.created_at)}
+                    </span>
                     <Button asChild size="sm" variant={canAccept > 0 ? "default" : "outline"}>
                       <Link to="/produtor/cotacao/$id" params={{ id: r.id }}>
-                        {canAccept > 0 ? `Comparar ${canAccept} ${canAccept === 1 ? "proposta" : "propostas"}` : "Ver solicitação"}
+                        {canAccept > 0
+                          ? `Comparar ${canAccept} ${canAccept === 1 ? "proposta" : "propostas"}`
+                          : "Ver solicitação"}
                         <ArrowRight aria-hidden="true" />
                       </Link>
                     </Button>
@@ -157,7 +177,10 @@ function ProducerDashboard() {
         ) : (
           <ul className="mt-4 space-y-3">
             {orders.map((o) => (
-              <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-4">
+              <li
+                key={o.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-4"
+              >
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{o.companies?.name ?? "Revenda"}</p>
                   <p className="truncate text-sm text-muted-foreground">
@@ -165,12 +188,12 @@ function ProducerDashboard() {
                     {o.desired_date ? ` · para ${formatDate(o.desired_date)}` : ""}
                   </p>
                   <p className="mt-1 text-sm">
-                    {ORDER_STATUS[o.status] ?? o.status} · {formatBRL(Number(o.total))}
+                    {ORDER_STATUS_LABELS[o.status]} · {formatBRL(Number(o.total))}
                   </p>
                 </div>
                 <Button asChild size="sm" variant="outline">
-                  <Link to="/produtor/cotacao/$id" params={{ id: o.request_id }}>
-                    Ver
+                  <Link to="/produtor/pedido/$id" params={{ id: o.id }}>
+                    Acompanhar
                   </Link>
                 </Button>
               </li>
@@ -178,6 +201,32 @@ function ProducerDashboard() {
           </ul>
         )}
       </section>
+
+      {stock.length > 0 ? (
+        <section aria-labelledby="estoque-recebido">
+          <h2 id="estoque-recebido" className="flex items-center gap-2 text-xl font-bold">
+            <Warehouse className="size-5 text-primary" aria-hidden="true" />
+            Estoque recebido
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Somente as quantidades que você confirmou como recebidas entram neste estoque.
+          </p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {stock.map((item) => (
+              <li
+                key={`${item.product_name}-${item.unit}`}
+                className="rounded-lg border bg-card p-4"
+              >
+                <p className="font-semibold">{item.product_name}</p>
+                <p className="mt-1 text-2xl font-bold text-primary">
+                  {formatQty(item.quantity)}{" "}
+                  <span className="text-base font-normal text-muted-foreground">{item.unit}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

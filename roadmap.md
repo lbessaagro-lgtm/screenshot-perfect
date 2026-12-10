@@ -1,12 +1,14 @@
 # Roadmap
 
 ## Feito nesta entrega
+
 - Criar duas contas de demonstração persistentes: produtor e empresa
 - Cotação do produtor: 5 passos, propostas, comparação e aceite (primeira entrega)
+- Acompanhamento do pedido: andamento, recebimento, entrega parcial com saldo, estoque
 
 ## Próximos
+
 - Filtro de fornecedores por distância (precisa de coordenadas de revendas e propriedades)
-- Acompanhamento do pedido: andamento, recebimento, entrega parcial com saldo, estoque
 - Hierarquia da empresa: níveis, cargos, convite por e-mail, permissões por perfil
 - Solicitação direcionada ao RTV responsável pela região (hoje toda a equipe da empresa vê)
 - Catálogo comercial, disponibilidade e preços por revenda
@@ -16,5 +18,6 @@
 - Aprovação do gestor e fila da logística, configuráveis por empresa
 
 ## Feito
+
 - Logotipo do usuário aplicado (marca, cores, ícone)
 - Catálogo de referência carregado do PDF DNAgro (30 produtos para cana)

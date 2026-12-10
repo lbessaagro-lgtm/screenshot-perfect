@@ -175,6 +175,170 @@ export type Database = {
           },
         ]
       }
+      order_items: {
+        Row: {
+          brand: string | null
+          created_at: string
+          id: string
+          is_similar: boolean
+          order_id: string
+          package: string | null
+          product_name: string
+          proposal_item_id: string
+          quantity: number
+          unit: string
+          unit_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          brand?: string | null
+          created_at?: string
+          id?: string
+          is_similar?: boolean
+          order_id: string
+          package?: string | null
+          product_name: string
+          proposal_item_id: string
+          quantity: number
+          unit: string
+          unit_price: number
+        }
+        Update: {
+          brand?: string | null
+          created_at?: string
+          id?: string
+          is_similar?: boolean
+          order_id?: string
+          package?: string | null
+          product_name?: string
+          proposal_item_id?: string
+          quantity?: number
+          unit?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_proposal_item_id_fkey"
+            columns: ["proposal_item_id"]
+            isOneToOne: true
+            referencedRelation: "proposal_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_receipt_items: {
+        Row: {
+          id: string
+          order_item_id: string
+          quantity: number
+          receipt_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          order_item_id: string
+          quantity: number
+          receipt_id: string
+        }
+        Update: {
+          id?: string
+          order_item_id?: string
+          quantity?: number
+          receipt_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_receipt_items_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_receipt_items_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "order_receipts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_receipts: {
+        Row: {
+          created_by: string
+          id: string
+          note: string | null
+          order_id: string
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_by: string
+          id?: string
+          note?: string | null
+          order_id: string
+          received_at?: string
+        }
+        Update: {
+          created_by?: string
+          id?: string
+          note?: string | null
+          order_id?: string
+          received_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_receipts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_status_history: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          order_id: string
+          status: Database["public"]["Enums"]["order_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          order_id: string
+          status: Database["public"]["Enums"]["order_status"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          order_id?: string
+          status?: Database["public"]["Enums"]["order_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_status_history_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           city: string
@@ -612,7 +776,19 @@ export type Database = {
       }
       create_quote_request: { Args: { p: Json }; Returns: string }
       owned_request_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      register_order_receipt: {
+        Args: { p_items: Json; p_note?: string; p_order_id: string }
+        Returns: string
+      }
       submit_proposal: { Args: { p: Json }; Returns: string }
+      update_order_status: {
+        Args: {
+          p_note?: string
+          p_order_id: string
+          p_status: Database["public"]["Enums"]["order_status"]
+        }
+        Returns: Database["public"]["Enums"]["order_status"]
+      }
       user_admin_company_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]

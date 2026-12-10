@@ -80,13 +80,31 @@ export const myOrdersQuery = queryOptions({
     const uid = await currentUserId();
     const { data, error } = await supabase
       .from("orders")
-      .select("*, companies(name)")
+      .select("*, companies(name), order_items(*, order_receipt_items(quantity))")
       .eq("producer_id", uid)
       .order("created_at", { ascending: false });
     if (error) throw error;
     return data;
   },
 });
+
+export const orderDetailQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["order", id],
+    queryFn: async () => {
+      if (!UUID.test(id)) throw notFound();
+      const { data, error } = await supabase
+        .from("orders")
+        .select(
+          "*, companies(id, name), quote_requests(producer_name), order_items(*), order_status_history(*), order_receipts(*, order_receipt_items(*))",
+        )
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw notFound();
+      return data;
+    },
+  });
 
 /** One request with everything the viewer may see: RLS trims proposals for companies. */
 export const requestDetailQuery = (id: string) =>

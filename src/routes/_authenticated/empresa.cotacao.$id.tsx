@@ -17,8 +17,25 @@ import { formatBRL, formatDate, formatQty, hoursLeft } from "@/lib/format";
 import { requestDetailQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/empresa/cotacao/$id")({
-  head: () => ({ meta: [{ title: "Responder cotação — WeFarm" }] }),
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(requestDetailQuery(params.id)),
+  head: () => ({
+    meta: [
+      { title: "Responder cotação — WeFarm" },
+      {
+        name: "description",
+        content:
+          "Informe produtos, quantidades, preços e condições comerciais para a cotação recebida.",
+      },
+      { property: "og:title", content: "Responder cotação — WeFarm" },
+      {
+        property: "og:description",
+        content: "Envie ou atualize a proposta comercial da sua revenda.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  loader: ({ context, params }) =>
+    context.queryClient.ensureQueryData(requestDetailQuery(params.id)),
   component: RespondPage,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -65,14 +82,19 @@ function RespondPage() {
     ),
   );
   const [freight, setFreight] = useState(existing ? String(existing.freight) : "0");
-  const [paymentMethod, setPaymentMethod] = useState(existing?.payment_method ?? request.payment_methods[0] ?? "");
+  const [paymentMethod, setPaymentMethod] = useState(
+    existing?.payment_method ?? request.payment_methods[0] ?? "",
+  );
   const [paymentTerms, setPaymentTerms] = useState(existing?.payment_terms ?? "");
-  const [deliveryDays, setDeliveryDays] = useState(existing?.delivery_days != null ? String(existing.delivery_days) : "");
+  const [deliveryDays, setDeliveryDays] = useState(
+    existing?.delivery_days != null ? String(existing.delivery_days) : "",
+  );
   const [validUntil, setValidUntil] = useState(existing?.valid_until ?? "");
   const [notes, setNotes] = useState(existing?.notes ?? "");
 
   const left = hoursLeft(request.expires_at);
-  const editable = request.status === "aberta" && left > 0 && (!existing || existing.status === "enviada");
+  const editable =
+    request.status === "aberta" && left > 0 && (!existing || existing.status === "enviada");
   const today = new Date().toLocaleDateString("en-CA");
   const setLine = (itemId: string, patch: Partial<Line>) =>
     setLines((all) => {
@@ -84,7 +106,11 @@ function RespondPage() {
     const line = lines[item.id];
     return line?.offered ? [{ item, line }] : [];
   });
-  const total = offeredLines.reduce((sum, { line }) => sum + (num(line.quantity_offered) || 0) * (num(line.unit_price) || 0), 0) + (num(freight) || 0);
+  const total =
+    offeredLines.reduce(
+      (sum, { line }) => sum + (num(line.quantity_offered) || 0) * (num(line.unit_price) || 0),
+      0,
+    ) + (num(freight) || 0);
 
   const submit = useMutation({
     mutationFn: async () => {
@@ -118,7 +144,8 @@ function RespondPage() {
       ]);
       toast.success("Proposta enviada ao produtor.");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Não foi possível enviar a proposta."),
+    onError: (e) =>
+      toast.error(e instanceof Error ? e.message : "Não foi possível enviar a proposta."),
   });
 
   function handleSubmit(e: FormEvent) {
@@ -127,7 +154,14 @@ function RespondPage() {
       toast.error("Marque ao menos um produto que você consegue fornecer.");
       return;
     }
-    if (offeredLines.some(({ line }) => !line.offered_product_name.trim() || !(num(line.quantity_offered) > 0) || !(num(line.unit_price) > 0))) {
+    if (
+      offeredLines.some(
+        ({ line }) =>
+          !line.offered_product_name.trim() ||
+          !(num(line.quantity_offered) > 0) ||
+          !(num(line.unit_price) > 0),
+      )
+    ) {
       toast.error("Informe produto, quantidade e preço de cada item ofertado.");
       return;
     }
@@ -141,7 +175,10 @@ function RespondPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <Link to="/empresa" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <Link
+          to="/empresa"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Voltar às cotações
         </Link>
@@ -150,7 +187,11 @@ function RespondPage() {
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {request.city}/{request.state} ·{" "}
-          {request.status !== "aberta" ? "encerrada" : left > 0 ? `restam ${left} h para responder` : "prazo encerrado"}
+          {request.status !== "aberta"
+            ? "encerrada"
+            : left > 0
+              ? `restam ${left} h para responder`
+              : "prazo encerrado"}
         </p>
       </div>
 
@@ -161,8 +202,18 @@ function RespondPage() {
             <dd>
               {DELIVERY_LABELS[request.delivery_type]}
               {request.delivery_name ? ` — ${request.delivery_name}` : ""}
-              {request.delivery_address ? <><br />{request.delivery_address}</> : null}
-              {request.delivery_reference ? <><br />Referência: {request.delivery_reference}</> : null}
+              {request.delivery_address ? (
+                <>
+                  <br />
+                  {request.delivery_address}
+                </>
+              ) : null}
+              {request.delivery_reference ? (
+                <>
+                  <br />
+                  Referência: {request.delivery_reference}
+                </>
+              ) : null}
             </dd>
           </div>
           <div>
@@ -175,9 +226,20 @@ function RespondPage() {
       </section>
 
       {existing && existing.status !== "enviada" ? (
-        <p className="rounded-lg bg-accent p-4 text-sm font-medium text-accent-foreground">
-          {existing.status === "aceita" ? "O produtor aceitou a sua proposta." : "O produtor escolheu outra proposta."}
-        </p>
+        <div className="rounded-lg bg-accent p-4 text-sm font-medium text-accent-foreground">
+          <p>
+            {existing.status === "aceita"
+              ? "O produtor aceitou a sua proposta."
+              : "O produtor escolheu outra proposta."}
+          </p>
+          {existing.status === "aceita" && request.orders[0] ? (
+            <Button asChild size="sm" className="mt-3">
+              <Link to="/empresa/pedido/$id" params={{ id: request.orders[0].id }}>
+                Gerenciar pedido
+              </Link>
+            </Button>
+          ) : null}
+        </div>
       ) : null}
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -187,7 +249,11 @@ function RespondPage() {
             const line = lines[item.id];
             if (!line) return null;
             return (
-              <div key={item.id} className="rounded-lg border bg-card p-5" data-testid="proposal-line">
+              <div
+                key={item.id}
+                className="rounded-lg border bg-card p-5"
+                data-testid="proposal-line"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-semibold">{item.product_name}</p>
@@ -198,7 +264,11 @@ function RespondPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Switch id={`offer-${item.id}`} checked={line.offered} onCheckedChange={(v) => setLine(item.id, { offered: v })} />
+                    <Switch
+                      id={`offer-${item.id}`}
+                      checked={line.offered}
+                      onCheckedChange={(v) => setLine(item.id, { offered: v })}
+                    />
                     <Label htmlFor={`offer-${item.id}`}>Consigo fornecer</Label>
                   </div>
                 </div>
@@ -206,27 +276,54 @@ function RespondPage() {
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <div className="space-y-1.5 sm:col-span-2">
                       <Label htmlFor={`name-${item.id}`}>Produto ofertado</Label>
-                      <Input id={`name-${item.id}`} value={line.offered_product_name} onChange={(e) => setLine(item.id, { offered_product_name: e.target.value })} />
+                      <Input
+                        id={`name-${item.id}`}
+                        value={line.offered_product_name}
+                        onChange={(e) => setLine(item.id, { offered_product_name: e.target.value })}
+                      />
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor={`brand-${item.id}`}>Marca</Label>
-                      <Input id={`brand-${item.id}`} value={line.brand} onChange={(e) => setLine(item.id, { brand: e.target.value })} />
+                      <Input
+                        id={`brand-${item.id}`}
+                        value={line.brand}
+                        onChange={(e) => setLine(item.id, { brand: e.target.value })}
+                      />
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor={`pack-${item.id}`}>Embalagem</Label>
-                      <Input id={`pack-${item.id}`} value={line.package} onChange={(e) => setLine(item.id, { package: e.target.value })} placeholder="Ex.: galão 20 L" />
+                      <Input
+                        id={`pack-${item.id}`}
+                        value={line.package}
+                        onChange={(e) => setLine(item.id, { package: e.target.value })}
+                        placeholder="Ex.: galão 20 L"
+                      />
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor={`qty-${item.id}`}>Quantidade atendida ({item.unit})</Label>
-                      <Input id={`qty-${item.id}`} inputMode="decimal" value={line.quantity_offered} onChange={(e) => setLine(item.id, { quantity_offered: e.target.value })} />
+                      <Input
+                        id={`qty-${item.id}`}
+                        inputMode="decimal"
+                        value={line.quantity_offered}
+                        onChange={(e) => setLine(item.id, { quantity_offered: e.target.value })}
+                      />
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor={`price-${item.id}`}>Preço por {item.unit} (R$)</Label>
-                      <Input id={`price-${item.id}`} inputMode="decimal" value={line.unit_price} onChange={(e) => setLine(item.id, { unit_price: e.target.value })} />
+                      <Input
+                        id={`price-${item.id}`}
+                        inputMode="decimal"
+                        value={line.unit_price}
+                        onChange={(e) => setLine(item.id, { unit_price: e.target.value })}
+                      />
                     </div>
                     {item.accepts_similar ? (
                       <div className="flex items-center gap-2 sm:col-span-2">
-                        <Switch id={`similar-${item.id}`} checked={line.is_similar} onCheckedChange={(v) => setLine(item.id, { is_similar: v })} />
+                        <Switch
+                          id={`similar-${item.id}`}
+                          checked={line.is_similar}
+                          onCheckedChange={(v) => setLine(item.id, { is_similar: v })}
+                        />
                         <Label htmlFor={`similar-${item.id}`}>É um produto similar ao pedido</Label>
                       </div>
                     ) : null}
@@ -239,11 +336,21 @@ function RespondPage() {
           <div className="grid gap-3 rounded-lg border bg-card p-5 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="freight">Frete (R$)</Label>
-              <Input id="freight" inputMode="decimal" value={freight} onChange={(e) => setFreight(e.target.value)} />
+              <Input
+                id="freight"
+                inputMode="decimal"
+                value={freight}
+                onChange={(e) => setFreight(e.target.value)}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="payment-method">Forma de pagamento</Label>
-              <select id="payment-method" className={selectClass} value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
+              <select
+                id="payment-method"
+                className={selectClass}
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+              >
                 {request.payment_methods.map((m) => (
                   <option key={m}>{m}</option>
                 ))}
@@ -251,19 +358,40 @@ function RespondPage() {
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="payment-terms">Condições de pagamento (opcional)</Label>
-              <Input id="payment-terms" value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)} placeholder="Ex.: 30/60 dias" />
+              <Input
+                id="payment-terms"
+                value={paymentTerms}
+                onChange={(e) => setPaymentTerms(e.target.value)}
+                placeholder="Ex.: 30/60 dias"
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="delivery-days">Prazo de entrega (dias)</Label>
-              <Input id="delivery-days" inputMode="numeric" value={deliveryDays} onChange={(e) => setDeliveryDays(e.target.value.replace(/\D/g, ""))} />
+              <Input
+                id="delivery-days"
+                inputMode="numeric"
+                value={deliveryDays}
+                onChange={(e) => setDeliveryDays(e.target.value.replace(/\D/g, ""))}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="valid-until">Validade da proposta</Label>
-              <Input id="valid-until" type="date" min={today} value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
+              <Input
+                id="valid-until"
+                type="date"
+                min={today}
+                value={validUntil}
+                onChange={(e) => setValidUntil(e.target.value)}
+              />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="notes">Observações (opcional)</Label>
-              <Textarea id="notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+              <Textarea
+                id="notes"
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
             </div>
           </div>
         </fieldset>

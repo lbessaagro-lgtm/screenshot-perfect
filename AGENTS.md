@@ -31,8 +31,8 @@ use the editor.
 
 ## Project rules
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate) and read data with the browser Supabase client through `queryOptions` in `src/lib/queries.ts`; RLS is the access boundary. Why: session lives in the browser, so no server functions are needed for ordinary reads.
-- Quote requests, proposals and orders are written only through the SQL functions `create_quote_request`, `submit_proposal` and `accept_proposal`; those tables have no insert/update policies. Why: each write spans several tables and must check who is acting.
+- Quote requests, proposals and orders are written only through the SQL functions `create_quote_request`, `submit_proposal`, `accept_proposal`, `update_order_status` and `register_order_receipt`; those tables have no insert/update policies. Why: each write spans several tables and must check who is acting.
 - RLS policies that cross quote tables use the SECURITY DEFINER helpers (`owned_request_ids`, `company_request_ids`, `user_company_ids`). Why: direct sub-selects between those tables recurse.
-- Comparison maths (totals, missing, partial, similar) lives in `src/lib/proposals.ts` with tests in `src/test/proposals.test.ts`. Why: one tested source for what the producer sees.
+- Comparison maths lives in `src/lib/proposals.ts`; order balances and received-stock maths live in `src/lib/orders.ts`, each with adjacent tests under `src/test/`. Why: one tested source for what the producer sees.
 - Requests and orders snapshot names and destination text instead of joining live profile/property rows. Why: history must not change when records are edited later.
 - UI copy is Brazilian Portuguese; colors come from tokens in `src/styles.css`.

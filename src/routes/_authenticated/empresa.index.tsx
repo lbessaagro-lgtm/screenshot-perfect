@@ -13,10 +13,31 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, hoursLeft } from "@/lib/format";
-import { companyAreasQuery, companyInboxQuery, currentUserId, myCompaniesQuery } from "@/lib/queries";
+import { ORDER_STATUS_LABELS } from "@/lib/orders";
+import {
+  companyAreasQuery,
+  companyInboxQuery,
+  currentUserId,
+  myCompaniesQuery,
+} from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/empresa/")({
-  head: () => ({ meta: [{ title: "Área da empresa — WeFarm" }] }),
+  head: () => ({
+    meta: [
+      { title: "Área da empresa — WeFarm" },
+      {
+        name: "description",
+        content: "Responda cotações, acompanhe propostas e gerencie os pedidos da sua revenda.",
+      },
+      { property: "og:title", content: "Área da empresa — WeFarm" },
+      {
+        property: "og:description",
+        content: "Cotações, propostas, pedidos e regiões atendidas da sua revenda.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   loader: ({ context }) => context.queryClient.ensureQueryData(myCompaniesQuery),
   component: CompanyHome,
   errorComponent: RouteError,
@@ -50,12 +71,20 @@ function CreateCompany() {
       const uid = await currentUserId();
       const { data, error } = await supabase
         .from("companies")
-        .insert({ name: name.trim(), city: city.trim(), state: uf, description: description.trim() || null, created_by: uid })
+        .insert({
+          name: name.trim(),
+          city: city.trim(),
+          state: uf,
+          description: description.trim() || null,
+          created_by: uid,
+        })
         .select("id")
         .single();
       if (error) throw error;
       // Start by serving the home city; more regions can be added right after.
-      const area = await supabase.from("company_service_areas").insert({ company_id: data.id, state: uf, city: city.trim(), rtv_user_id: uid });
+      const area = await supabase
+        .from("company_service_areas")
+        .insert({ company_id: data.id, state: uf, city: city.trim(), rtv_user_id: uid });
       if (area.error) throw area.error;
     },
     onSuccess: async () => {
@@ -78,7 +107,8 @@ function CreateCompany() {
     <div className="mx-auto max-w-xl">
       <h1 className="text-3xl font-bold">Cadastre sua empresa</h1>
       <p className="mt-2 text-muted-foreground">
-        Você será o responsável pela empresa na WeFarm e passará a receber as cotações da sua região.
+        Você será o responsável pela empresa na WeFarm e passará a receber as cotações da sua
+        região.
       </p>
       <form onSubmit={handleSubmit} className="mt-6 grid gap-4 rounded-lg border bg-card p-6">
         <div className="space-y-1.5">
@@ -92,12 +122,22 @@ function CreateCompany() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="company-city">Município da sede</Label>
-            <CityInput id="company-city" uf={uf} value={city} onChange={(e) => setCity(e.target.value)} />
+            <CityInput
+              id="company-city"
+              uf={uf}
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+            />
           </div>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="company-description">Sobre a empresa (opcional)</Label>
-          <Textarea id="company-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+          <Textarea
+            id="company-description"
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
         </div>
         <Button type="submit" className="w-fit" disabled={create.isPending}>
           Cadastrar empresa
@@ -170,28 +210,43 @@ function CompanyDashboard({
           <p className="mt-4 text-sm text-muted-foreground">Carregando…</p>
         ) : rows.length === 0 ? (
           <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-            Nenhuma cotação ainda. Elas chegam quando um produtor da sua região escolher a sua empresa.
+            Nenhuma cotação ainda. Elas chegam quando um produtor da sua região escolher a sua
+            empresa.
           </p>
         ) : (
           <ul className="mt-4 space-y-3">
             {rows.map(({ req, proposal, left, state }) => (
-              <li key={req.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-4">
+              <li
+                key={req.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-4"
+              >
                 <div className="min-w-0">
                   <p className="truncate font-semibold">
                     {req.producer_name || "Produtor"} · {req.city}/{req.state}
                   </p>
                   <p className="truncate text-sm text-muted-foreground">
-                    {req.quote_request_items.length} {req.quote_request_items.length === 1 ? "produto" : "produtos"} ·{" "}
+                    {req.quote_request_items.length}{" "}
+                    {req.quote_request_items.length === 1 ? "produto" : "produtos"} ·{" "}
                     {DELIVERY_LABELS[req.delivery_type]}
                   </p>
                   <p className="mt-1 text-sm">
                     {state}
-                    {state === "Aguardando sua resposta" || state === "Proposta enviada" ? ` · restam ${left} h` : ""}
+                    {state === "Aguardando sua resposta" || state === "Proposta enviada"
+                      ? ` · restam ${left} h`
+                      : ""}
                   </p>
                 </div>
-                <Button asChild size="sm" variant={state === "Aguardando sua resposta" ? "default" : "outline"}>
+                <Button
+                  asChild
+                  size="sm"
+                  variant={state === "Aguardando sua resposta" ? "default" : "outline"}
+                >
                   <Link to="/empresa/cotacao/$id" params={{ id: req.id }}>
-                    {state === "Aguardando sua resposta" ? "Responder" : proposal ? "Ver proposta" : "Ver"}
+                    {state === "Aguardando sua resposta"
+                      ? "Responder"
+                      : proposal
+                        ? "Ver proposta"
+                        : "Ver"}
                     <ArrowRight aria-hidden="true" />
                   </Link>
                 </Button>
@@ -208,14 +263,25 @@ function CompanyDashboard({
           </h2>
           <ul className="mt-4 space-y-3">
             {orders.map((o) => (
-              <li key={o.id} className="rounded-lg border bg-card p-4 text-sm">
-                <p className="font-semibold">
-                  {formatBRL(Number(o.total))} · {o.payment_method}
-                </p>
-                <p className="text-muted-foreground">
-                  {DELIVERY_LABELS[o.delivery_type]} · {o.city}/{o.state}
-                  {o.delivery_address ? ` · ${o.delivery_address}` : ""}
-                </p>
+              <li
+                key={o.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-4 text-sm"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold">
+                    {formatBRL(Number(o.total))} · {o.payment_method}
+                  </p>
+                  <p className="truncate text-muted-foreground">
+                    {DELIVERY_LABELS[o.delivery_type]} · {o.city}/{o.state}
+                    {o.delivery_address ? ` · ${o.delivery_address}` : ""}
+                  </p>
+                  <p className="mt-1 font-medium">{ORDER_STATUS_LABELS[o.status]}</p>
+                </div>
+                <Button asChild size="sm" variant="outline">
+                  <Link to="/empresa/pedido/$id" params={{ id: o.id }}>
+                    Gerenciar <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
               </li>
             ))}
           </ul>
@@ -232,7 +298,8 @@ function ServiceAreas({ companyId, canEdit }: { companyId: string; canEdit: bool
   const { data: areas = [] } = useQuery(companyAreasQuery(companyId));
   const [uf, setUf] = useState("");
   const [city, setCity] = useState("");
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["company", companyId, "areas"] });
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: ["company", companyId, "areas"] });
 
   const add = useMutation({
     mutationFn: async () => {
@@ -276,7 +343,10 @@ function ServiceAreas({ companyId, canEdit }: { companyId: string; canEdit: bool
       </p>
       <ul className="mt-4 flex flex-wrap gap-2">
         {areas.map((a) => (
-          <li key={a.id} className="inline-flex items-center gap-1 rounded-full border bg-card py-1 pr-1 pl-3 text-sm">
+          <li
+            key={a.id}
+            className="inline-flex items-center gap-1 rounded-full border bg-card py-1 pr-1 pl-3 text-sm"
+          >
             {a.city ? `${a.city}/${a.state}` : `Todo o estado de ${a.state}`}
             {canEdit ? (
               <Button
@@ -294,19 +364,34 @@ function ServiceAreas({ companyId, canEdit }: { companyId: string; canEdit: bool
             )}
           </li>
         ))}
-        {areas.length === 0 ? <li className="text-sm text-muted-foreground">Nenhuma região cadastrada.</li> : null}
+        {areas.length === 0 ? (
+          <li className="text-sm text-muted-foreground">Nenhuma região cadastrada.</li>
+        ) : null}
       </ul>
       {canEdit ? (
-        <form onSubmit={handleSubmit} className="mt-4 grid max-w-xl grid-cols-[6rem_minmax(0,1fr)] items-end gap-3 sm:grid-cols-[6rem_minmax(0,1fr)_auto]">
+        <form
+          onSubmit={handleSubmit}
+          className="mt-4 grid max-w-xl grid-cols-[6rem_minmax(0,1fr)] items-end gap-3 sm:grid-cols-[6rem_minmax(0,1fr)_auto]"
+        >
           <div className="space-y-1.5">
             <Label htmlFor="area-uf">Estado</Label>
             <UfSelect id="area-uf" value={uf} onChange={setUf} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="area-city">Município (vazio = estado todo)</Label>
-            <CityInput id="area-city" uf={uf} value={city} onChange={(e) => setCity(e.target.value)} />
+            <CityInput
+              id="area-city"
+              uf={uf}
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+            />
           </div>
-          <Button type="submit" variant="outline" disabled={add.isPending} className="col-span-2 w-fit sm:col-span-1">
+          <Button
+            type="submit"
+            variant="outline"
+            disabled={add.isPending}
+            className="col-span-2 w-fit sm:col-span-1"
+          >
             Adicionar região
           </Button>
         </form>

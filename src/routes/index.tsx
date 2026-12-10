@@ -164,24 +164,16 @@ function Index() {
         <section className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-5 gap-y-8 px-4 py-12 sm:gap-x-12 sm:px-6" aria-label="Por onde começar">
           {circles.map((c) => (
             <Link key={c.label} to="/auth" search={{ destino: c.destino }} className="group w-24 text-center sm:w-40">
-              <img
-                src={c.img}
-                alt=""
-                width={768}
-                height={768}
-                className="mx-auto size-24 object-contain sm:size-40"
-              />
+              <span className="mx-auto block size-24 rounded-full border-2 border-primary bg-background transition-colors group-hover:bg-secondary group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-4 sm:size-40" aria-hidden="true">
+                <span className="block size-full bg-primary mask-size-contain mask-center mask-no-repeat" style={{ maskImage: `url("${c.img}")` }} />
+              </span>
               <span className="mt-4 block font-semibold text-shortcut-foreground group-hover:underline sm:text-lg">{c.label}</span>
             </Link>
           ))}
           <a href="#como-funciona" className="group w-24 text-center sm:w-40">
-            <img
-              src={comoFuncionaIcon.url}
-              alt=""
-              width={768}
-              height={768}
-              className="mx-auto size-24 object-contain sm:size-40"
-            />
+            <span className="mx-auto block size-24 rounded-full border-2 border-primary bg-background transition-colors group-hover:bg-secondary group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-4 sm:size-40" aria-hidden="true">
+              <span className="block size-full bg-primary mask-size-contain mask-center mask-no-repeat" style={{ maskImage: `url("${comoFuncionaIcon.url}")` }} />
+            </span>
             <span className="mt-4 block font-semibold text-shortcut-foreground group-hover:underline sm:text-lg">Como funciona</span>
           </a>
         </section>

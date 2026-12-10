@@ -2,6 +2,8 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import produtorAsset from "@/assets/produtor-campo.jpg.asset.json";
+import revendaAsset from "@/assets/revenda-estoque.jpg.asset.json";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -129,16 +131,24 @@ function AuthPage() {
       : "Para pedir cotações e comparar propostas.";
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-secondary/50 px-4 py-10">
+    <div className="grid min-h-screen bg-background lg:grid-cols-2">
+      <img
+        src={destino === "empresa" ? revendaAsset.url : produtorAsset.url}
+        alt=""
+        width={1536}
+        height={1024}
+        className="hidden size-full object-cover lg:block"
+      />
+      <div className="flex flex-col items-center px-4 py-10 lg:justify-center">
       <Link to="/" aria-label="WeFarm, página inicial">
         <Logo />
       </Link>
-      <div className="mt-8 w-full max-w-md rounded-2xl border bg-card p-6 shadow-soft sm:p-8">
+      <div className="mt-8 w-full max-w-md rounded-lg border bg-card p-6 sm:p-8">
         <h1 className="text-2xl font-bold">{title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
 
         {notice ? (
-          <p role="status" className="mt-5 rounded-lg bg-accent px-4 py-3 text-sm text-accent-foreground">
+          <p role="status" className="mt-5 rounded-md bg-accent px-4 py-3 text-sm text-accent-foreground">
             {notice}
           </p>
         ) : null}
@@ -149,7 +159,7 @@ function AuthPage() {
               type="button"
               onClick={handleGoogle}
               disabled={busy}
-              className="mt-6 flex h-10 w-full cursor-pointer items-center justify-center rounded-md border text-sm font-medium disabled:opacity-60"
+              className="mt-6 flex h-10 w-full cursor-pointer items-center justify-center rounded-full border text-sm font-medium disabled:opacity-60"
               style={{ backgroundColor: "#FFFFFF", borderColor: "#747775", color: "#1F1F1F", gap: 10, padding: "0 12px" }}
             >
               <GoogleG />
@@ -211,6 +221,7 @@ function AuthPage() {
             </button>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

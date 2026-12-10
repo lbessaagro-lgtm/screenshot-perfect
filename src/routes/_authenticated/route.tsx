@@ -18,8 +18,8 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 const navLink =
-  "rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";
-const navLinkActive = { className: "bg-accent text-accent-foreground" };
+  "-mb-px border-b-[3px] border-transparent px-1 py-3 text-base font-medium text-foreground transition-colors hover:border-border";
+const navLinkActive = { className: "border-primary! text-primary" };
 
 function AppShell() {
   const { user } = Route.useRouteContext();
@@ -35,12 +35,21 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-          <Link to="/" aria-label="WeFarm, página inicial" className="shrink-0">
+      <header className="sticky top-0 z-30 bg-background">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3">
+          <Link to="/" aria-label="WeFarm, página inicial" className="w-fit">
             <Logo />
           </Link>
-          <nav className="flex items-center gap-1" aria-label="Áreas">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="hidden truncate text-sm text-muted-foreground sm:block">{user.email}</span>
+            <Button variant="ghost" size="sm" onClick={handleSignOut}>
+              <LogOut aria-hidden="true" />
+              Sair
+            </Button>
+          </div>
+        </div>
+        <div className="border-y">
+          <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4" aria-label="Áreas">
             <Link to="/produtor" className={navLink} activeProps={navLinkActive}>
               Comprar
             </Link>
@@ -48,13 +57,6 @@ function AppShell() {
               Vender
             </Link>
           </nav>
-          <div className="ml-auto flex min-w-0 items-center gap-2">
-            <span className="hidden truncate text-sm text-muted-foreground sm:block">{user.email}</span>
-            <Button variant="ghost" size="sm" onClick={handleSignOut}>
-              <LogOut aria-hidden="true" />
-              Sair
-            </Button>
-          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8">

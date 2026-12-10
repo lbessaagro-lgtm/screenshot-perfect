@@ -145,7 +145,7 @@ function RespondPage() {
           <ArrowLeft className="size-4" aria-hidden="true" />
           Voltar às cotações
         </Link>
-        <h1 className="mt-3 text-3xl font-extrabold">
+        <h1 className="mt-3 text-3xl font-bold">
           Cotação de {request.producer_name || "produtor"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -154,7 +154,7 @@ function RespondPage() {
         </p>
       </div>
 
-      <section className="rounded-2xl border bg-card p-5 text-sm">
+      <section className="rounded-lg border bg-card p-5 text-sm">
         <dl className="grid gap-4 sm:grid-cols-2">
           <div>
             <dt className="text-muted-foreground">Destino</dt>
@@ -175,7 +175,7 @@ function RespondPage() {
       </section>
 
       {existing && existing.status !== "enviada" ? (
-        <p className="rounded-2xl bg-accent p-4 text-sm font-medium text-accent-foreground">
+        <p className="rounded-lg bg-accent p-4 text-sm font-medium text-accent-foreground">
           {existing.status === "aceita" ? "O produtor aceitou a sua proposta." : "O produtor escolheu outra proposta."}
         </p>
       ) : null}
@@ -187,7 +187,7 @@ function RespondPage() {
             const line = lines[item.id];
             if (!line) return null;
             return (
-              <div key={item.id} className="rounded-2xl border bg-card p-5" data-testid="proposal-line">
+              <div key={item.id} className="rounded-lg border bg-card p-5" data-testid="proposal-line">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-semibold">{item.product_name}</p>
@@ -236,7 +236,7 @@ function RespondPage() {
             );
           })}
 
-          <div className="grid gap-3 rounded-2xl border bg-card p-5 sm:grid-cols-2">
+          <div className="grid gap-3 rounded-lg border bg-card p-5 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="freight">Frete (R$)</Label>
               <Input id="freight" inputMode="decimal" value={freight} onChange={(e) => setFreight(e.target.value)} />
@@ -268,7 +268,7 @@ function RespondPage() {
           </div>
         </fieldset>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-5">
           <p className="text-sm">
             Total da proposta: <strong className="text-lg">{formatBRL(total)}</strong>
           </p>

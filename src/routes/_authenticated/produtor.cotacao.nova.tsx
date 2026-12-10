@@ -226,7 +226,7 @@ function NewQuotePage() {
         <ArrowLeft className="size-4" aria-hidden="true" />
         Voltar ao painel
       </Link>
-      <h1 className="mt-3 text-3xl font-extrabold">Solicitar cotação</h1>
+      <h1 className="mt-3 text-3xl font-bold">Solicitar cotação</h1>
 
       <ol className="mt-6 grid grid-cols-5 gap-2" aria-label="Passos da cotação">
         {STEPS.map((label, i) => (
@@ -246,7 +246,7 @@ function NewQuotePage() {
         ))}
       </ol>
 
-      <div className="mt-6 rounded-3xl border bg-card p-5 sm:p-7">
+      <div className="mt-6 rounded-lg border bg-card p-5 sm:p-7">
         {step === 0 ? (
           <section className="space-y-5">
             <div>
@@ -625,7 +625,7 @@ function NewQuotePage() {
               </ul>
             )}
 
-            <div className="rounded-2xl bg-secondary p-5" aria-label="Resumo da solicitação">
+            <div className="rounded-lg bg-secondary p-5" aria-label="Resumo da solicitação">
               <h3 className="text-base font-bold">Confira antes de enviar</h3>
               <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 <div>

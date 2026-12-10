@@ -51,9 +51,9 @@ function ResetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-secondary/50 px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center bg-secondary px-4 py-10">
       <Logo />
-      <div className="mt-8 w-full max-w-md rounded-2xl border bg-card p-6 shadow-soft sm:p-8">
+      <div className="mt-8 w-full max-w-md rounded-lg border bg-card p-6 sm:p-8">
         <h1 className="text-2xl font-bold">Criar nova senha</h1>
         {ready === "invalid" ? (
           <p className="mt-3 text-sm text-muted-foreground">

@@ -46,8 +46,8 @@ function ProducerDashboard() {
 
   return (
     <div className="space-y-10">
-      <section className="bg-forest-gradient rounded-3xl p-6 text-primary-foreground sm:p-9">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">O que você precisa comprar?</h1>
+      <section className="bg-forest-gradient rounded-lg p-6 text-primary-foreground sm:p-9">
+        <h1 className="text-3xl font-bold sm:text-4xl">O que você precisa comprar?</h1>
         <p className="mt-2 max-w-xl text-primary-foreground/80">
           Descreva a compra uma vez e receba propostas das revendas que atendem a sua região.
         </p>
@@ -63,7 +63,7 @@ function ProducerDashboard() {
             { label: "Propostas que você pode aceitar", value: acceptableTotal },
             { label: "Pedidos com entrega ou retirada pendente", value: pendingOrders.length },
           ].map((s) => (
-            <div key={s.label} className="rounded-2xl bg-primary-foreground/10 px-4 py-3">
+            <div key={s.label} className="rounded-lg bg-primary-foreground/10 px-4 py-3">
               <dd className="text-2xl font-bold">{s.value}</dd>
               <dt className="text-sm text-primary-foreground/80">{s.label}</dt>
             </div>
@@ -77,7 +77,7 @@ function ProducerDashboard() {
           Suas solicitações
         </h2>
         {requests.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
+          <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
             Você ainda não pediu nenhuma cotação. Comece pelo botão acima.
           </p>
         ) : (
@@ -87,7 +87,7 @@ function ProducerDashboard() {
               const left = hoursLeft(r.expires_at);
               const canAccept = acceptable(r);
               return (
-                <li key={r.id} className="rounded-2xl border bg-card p-5">
+                <li key={r.id} className="rounded-lg border bg-card p-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold">
@@ -151,13 +151,13 @@ function ProducerDashboard() {
           Pedidos
         </h2>
         {orders.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
+          <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
             Os pedidos aparecem aqui depois que você aceitar uma proposta.
           </p>
         ) : (
           <ul className="mt-4 space-y-3">
             {orders.map((o) => (
-              <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card p-4">
+              <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-4">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{o.companies?.name ?? "Revenda"}</p>
                   <p className="truncate text-sm text-muted-foreground">

@@ -123,7 +123,7 @@ function QuoteDetailPage() {
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-extrabold">
+            <h1 className="text-3xl font-bold">
               Cotação em {request.city}/{request.state}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -141,7 +141,7 @@ function QuoteDetailPage() {
       </div>
 
       {order ? (
-        <section className="rounded-2xl border border-primary bg-accent/60 p-5" aria-label="Pedido confirmado">
+        <section className="rounded-lg border border-primary bg-accent/60 p-5" aria-label="Pedido confirmado">
           <h2 className="flex items-center gap-2 text-lg font-bold">
             <CircleCheck className="size-5 text-primary" aria-hidden="true" />
             Pedido confirmado
@@ -155,7 +155,7 @@ function QuoteDetailPage() {
       ) : null}
 
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border bg-card p-5">
+        <div className="rounded-lg border bg-card p-5">
           <h2 className="text-base font-bold">Fornecedores escolhidos</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {responded.size} de {request.quote_request_suppliers.length} responderam
@@ -171,7 +171,7 @@ function QuoteDetailPage() {
             ))}
           </ul>
         </div>
-        <div className="rounded-2xl border bg-card p-5">
+        <div className="rounded-lg border bg-card p-5">
           <h2 className="text-base font-bold">Destino</h2>
           <p className="mt-2 text-sm text-muted-foreground">{destination}</p>
         </div>
@@ -208,7 +208,7 @@ function QuoteDetailPage() {
         </div>
 
         {proposals.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
+          <div className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
             <p>Nenhuma revenda respondeu ainda. As propostas aparecem aqui assim que chegarem.</p>
             <ul className="mt-3 list-disc pl-5">
               {items.map((i) => (
@@ -219,7 +219,7 @@ function QuoteDetailPage() {
             </ul>
           </div>
         ) : view === "inteira" ? (
-          <div className="mt-4 overflow-x-auto rounded-2xl border bg-card">
+          <div className="mt-4 overflow-x-auto rounded-lg border bg-card">
             <table className="w-full min-w-[640px] border-collapse text-sm">
               <thead>
                 <tr className="border-b align-top">
@@ -368,7 +368,7 @@ function QuoteDetailPage() {
                 .map((p) => ({ p, offer: p.proposal_items.find((pi) => pi.request_item_id === focusItem.id) }))
                 .sort((a, b) => Number(a.offer?.unit_price ?? Infinity) - Number(b.offer?.unit_price ?? Infinity))
                 .map(({ p, offer }, index) => (
-                  <li key={p.id} className="rounded-2xl border bg-card p-4 text-sm">
+                  <li key={p.id} className="rounded-lg border bg-card p-4 text-sm">
                     <p className="font-bold">{p.companies?.name ?? "Revenda"}</p>
                     {offer ? (
                       <>

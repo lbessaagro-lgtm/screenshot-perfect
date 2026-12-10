@@ -76,11 +76,11 @@ function CreateCompany() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <h1 className="text-3xl font-extrabold">Cadastre sua empresa</h1>
+      <h1 className="text-3xl font-bold">Cadastre sua empresa</h1>
       <p className="mt-2 text-muted-foreground">
         Você será o responsável pela empresa na WeFarm e passará a receber as cotações da sua região.
       </p>
-      <form onSubmit={handleSubmit} className="mt-6 grid gap-4 rounded-3xl border bg-card p-6">
+      <form onSubmit={handleSubmit} className="mt-6 grid gap-4 rounded-lg border bg-card p-6">
         <div className="space-y-1.5">
           <Label htmlFor="company-name">Nome da empresa</Label>
           <Input id="company-name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -143,18 +143,18 @@ function CompanyDashboard({
 
   return (
     <div className="space-y-10">
-      <section className="bg-forest-gradient rounded-3xl p-6 text-primary-foreground sm:p-9">
+      <section className="bg-forest-gradient rounded-lg p-6 text-primary-foreground sm:p-9">
         <p className="text-sm text-primary-foreground/80">
           {ROLE_LABELS[role] ?? role} · {company.city}/{company.state}
         </p>
-        <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{company.name}</h1>
+        <h1 className="mt-1 text-3xl font-bold sm:text-4xl">{company.name}</h1>
         <dl className="mt-6 grid gap-3 sm:grid-cols-3">
           {[
             { label: "Cotações aguardando resposta", value: waiting },
             { label: "Propostas enviadas", value: proposals.length },
             { label: "Pedidos recebidos", value: orders.length },
           ].map((s) => (
-            <div key={s.label} className="rounded-2xl bg-primary-foreground/10 px-4 py-3">
+            <div key={s.label} className="rounded-lg bg-primary-foreground/10 px-4 py-3">
               <dd className="text-2xl font-bold">{s.value}</dd>
               <dt className="text-sm text-primary-foreground/80">{s.label}</dt>
             </div>
@@ -169,13 +169,13 @@ function CompanyDashboard({
         {inboxQuery.isLoading ? (
           <p className="mt-4 text-sm text-muted-foreground">Carregando…</p>
         ) : rows.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
+          <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
             Nenhuma cotação ainda. Elas chegam quando um produtor da sua região escolher a sua empresa.
           </p>
         ) : (
           <ul className="mt-4 space-y-3">
             {rows.map(({ req, proposal, left, state }) => (
-              <li key={req.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card p-4">
+              <li key={req.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-4">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">
                     {req.producer_name || "Produtor"} · {req.city}/{req.state}
@@ -208,7 +208,7 @@ function CompanyDashboard({
           </h2>
           <ul className="mt-4 space-y-3">
             {orders.map((o) => (
-              <li key={o.id} className="rounded-2xl border bg-card p-4 text-sm">
+              <li key={o.id} className="rounded-lg border bg-card p-4 text-sm">
                 <p className="font-semibold">
                   {formatBRL(Number(o.total))} · {o.payment_method}
                 </p>

@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
-      <img src={markAsset.url} alt="" width={343} height={256} className="h-9 w-auto" />
-      <img src={wordmarkAsset.url} alt="WeFarm" width={412} height={120} className="h-6 w-auto" />
+      <img src={markAsset.url} alt="" width={343} height={256} className="h-11 w-auto" />
+      <img src={wordmarkAsset.url} alt="WeFarm" width={412} height={120} className="h-7 w-auto" />
     </span>
   );
 }

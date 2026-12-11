@@ -168,10 +168,12 @@ export type Database = {
           company_id: string
           created_at: string
           display_name: string
+          ends_on: string | null
           id: string
           leader_member_id: string | null
           level_id: string | null
           role: Database["public"]["Enums"]["company_role"]
+          starts_on: string
           title: string | null
           user_id: string
         }
@@ -180,10 +182,12 @@ export type Database = {
           company_id: string
           created_at?: string
           display_name?: string
+          ends_on?: string | null
           id?: string
           leader_member_id?: string | null
           level_id?: string | null
           role: Database["public"]["Enums"]["company_role"]
+          starts_on?: string
           title?: string | null
           user_id: string
         }
@@ -191,10 +195,12 @@ export type Database = {
           company_id?: string
           created_at?: string
           display_name?: string
+          ends_on?: string | null
           id?: string
           leader_member_id?: string | null
           level_id?: string | null
           role?: Database["public"]["Enums"]["company_role"]
+          starts_on?: string
           title?: string | null
           user_id?: string
         }
@@ -1043,6 +1049,10 @@ export type Database = {
       register_order_receipt: {
         Args: { p_items: Json; p_note?: string; p_order_id: string }
         Returns: string
+      }
+      set_company_member_period: {
+        Args: { p_ends_on?: string; p_member_id: string; p_starts_on: string }
+        Returns: undefined
       }
       set_company_role_permission: {
         Args: {

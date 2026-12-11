@@ -131,10 +131,13 @@ export const myCompaniesQuery = queryOptions({
   queryKey: ["companies", "mine"],
   queryFn: async () => {
     const uid = await currentUserId();
+    const today = new Date().toISOString().slice(0, 10);
     const { data, error } = await supabase
       .from("company_members")
       .select("role, title, companies(*)")
       .eq("user_id", uid)
+      .lte("starts_on", today)
+      .or(`ends_on.is.null,ends_on.gte.${today}`)
       .order("created_at");
     if (error) throw error;
     return data;

@@ -37,6 +37,24 @@ export function invitationStatus(invite: { status: string; expires_at: string },
     ? "expirado"
     : invite.status;
 }
+
+export const currentDateInput = () => new Date().toISOString().slice(0, 10);
+const dateInput = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Informe uma data válida.");
+export const membershipPeriodSchema = z
+  .object({ starts_on: dateInput, ends_on: z.union([z.literal(""), dateInput]) })
+  .refine((period) => !period.ends_on || period.ends_on >= period.starts_on, {
+    message: "A data final deve ser igual ou posterior à data inicial.",
+    path: ["ends_on"],
+  });
+
+export function membershipStatus(
+  member: { starts_on: string; ends_on: string | null },
+  today = currentDateInput(),
+) {
+  if (member.starts_on > today) return "agendado";
+  if (member.ends_on && member.ends_on < today) return "encerrado";
+  return "ativo";
+}
 export function canChangeMemberRole(
   role: string,
   nextRole: string | null,

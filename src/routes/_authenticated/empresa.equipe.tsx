@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { leaderOptions } from "@/lib/hierarchy";
 import {
   companyInvitationsQuery,
@@ -36,6 +36,8 @@ import {
   canManageTeam,
   invitationSchema,
   invitationStatus,
+  membershipPeriodSchema,
+  membershipStatus,
   TEAM_ROLES,
   TEAM_ROLE_LABELS,
   teamErrorMessage,
@@ -85,6 +87,15 @@ export const Route = createFileRoute("/_authenticated/empresa/equipe")({
 type Member = Database["public"]["Tables"]["company_members"]["Row"];
 type Invitation = Database["public"]["Tables"]["company_invitations"]["Row"];
 type Role = Database["public"]["Enums"]["company_role"];
+
+function memberPeriodLabel(member: Member) {
+  const status = membershipStatus(member);
+  if (status === "agendado") return `Vínculo agendado · começa em ${formatDate(member.starts_on)}`;
+  if (status === "encerrado") return `Vínculo encerrado em ${formatDate(member.ends_on)}`;
+  return `Vínculo ativo desde ${formatDate(member.starts_on)} · ${
+    member.ends_on ? `até ${formatDate(member.ends_on)}` : "sem data de encerramento"
+  }`;
+}
 
 function TeamPage() {
   const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
@@ -261,6 +272,7 @@ function CompanyTeam({
                     Responde a {memberName(leader)}
                   </p>
                 ))}
+              <p className="mt-1 text-sm text-muted-foreground">{memberPeriodLabel(member)}</p>
             </div>
             {canEdit ? (
               <div className="flex gap-2">
@@ -458,18 +470,31 @@ function TeamForm({
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>(member?.role ?? "representante");
   const [title, setTitle] = useState(member?.title ?? "");
+  const [startsOn, setStartsOn] = useState(member?.starts_on ?? "");
+  const [endsOn, setEndsOn] = useState(member?.ends_on ?? "");
   const [levelId, setLevelId] = useState(member?.level_id ?? "");
   const [leaderId, setLeaderId] = useState(member?.leader_member_id ?? "");
   const leaders = member ? leaderOptions(members, member) : [];
   const save = useMutation({
     mutationFn: async () => {
       if (member) {
+        const period = membershipPeriodSchema.safeParse({ starts_on: startsOn, ends_on: endsOn });
+        if (!period.success)
+          throw new Error(period.error.issues[0]?.message ?? "Revise o período do vínculo.");
         const { error } = await supabase.rpc("manage_company_member", {
           p_member_id: member.id,
           p_role: role,
           p_title: title.trim(),
         });
         if (error) throw error;
+        if (member.starts_on !== startsOn || (member.ends_on ?? "") !== endsOn) {
+          const periodResult = await supabase.rpc("set_company_member_period", {
+            p_member_id: member.id,
+            p_starts_on: startsOn,
+            ...(endsOn ? { p_ends_on: endsOn } : {}),
+          });
+          if (periodResult.error) throw periodResult.error;
+        }
         if ((member.level_id ?? "") !== levelId || (member.leader_member_id ?? "") !== leaderId) {
           const hierarchy = await supabase.rpc("set_member_hierarchy", {
             p_member_id: member.id,
@@ -553,6 +578,35 @@ function TeamForm({
       </div>
       {member ? (
         <>
+          <fieldset className="space-y-3 border-t pt-4">
+            <legend className="pr-2 font-semibold">Período do vínculo</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="member-starts">Início</Label>
+                <Input
+                  id="member-starts"
+                  type="date"
+                  required
+                  value={startsOn}
+                  onChange={(event) => setStartsOn(event.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="member-ends">Fim (opcional)</Label>
+                <Input
+                  id="member-ends"
+                  type="date"
+                  min={startsOn || undefined}
+                  value={endsOn}
+                  onChange={(event) => setEndsOn(event.target.value)}
+                />
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Fora desse período, a pessoa não acessa os dados da empresa. Deixe o fim em branco
+              para um vínculo sem prazo.
+            </p>
+          </fieldset>
           <div className="space-y-2">
             <Label htmlFor="member-level">Nível (opcional)</Label>
             <select

@@ -11,10 +11,10 @@
 - Equipe da revenda: convites vinculados ao e-mail com link compartilhável, aceite, cargos e perfis iniciais
 - Responsáveis por região, direcionamento de novas cotações e redirecionamento pela gestão com acesso restrito ao RTV
 - Hierarquia da revenda: níveis livres, quem responde a quem e permissões por perfil (catálogo, andamento dos pedidos, regiões)
+- Vínculos por período determinado e permissão configurável para acompanhar todas as cotações
 
 ## Próximos
 
-- Vínculos por período determinado e permissão configurável para acompanhar todas as cotações
 - Envio automático dos convites por e-mail (convite compartilhável já disponível)
 - Carteira de clientes e territórios do RTV
 - Visitas de campo: agenda, checklist, relatório com fotos, visão do gestor

@@ -4,6 +4,7 @@ export const PERMISSIONS = [
   { key: "catalogo", label: "Gerenciar catálogo e preços" },
   { key: "pedidos", label: "Atualizar o andamento dos pedidos" },
   { key: "regioes", label: "Gerenciar regiões e responsáveis" },
+  { key: "cotacoes", label: "Acompanhar todas as cotações da empresa" },
 ] as const;
 export type PermissionKey = (typeof PERMISSIONS)[number]["key"];
 export const CONFIGURABLE_ROLES = ["gestor", "representante", "logistica"] as const;
@@ -12,7 +13,7 @@ export type PermissionRow = { role: string; permission: string; allowed: boolean
 
 /** What each profile may do while the company has not changed anything. */
 export function defaultPermission(role: string, permission: PermissionKey) {
-  if (permission === "catalogo") return role === "gestor";
+  if (permission === "catalogo" || permission === "cotacoes") return role === "gestor";
   if (permission === "pedidos") return CONFIGURABLE_ROLES.some((item) => item === role);
   return false;
 }

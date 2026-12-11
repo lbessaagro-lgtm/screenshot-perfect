@@ -19,7 +19,7 @@ import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, hoursLeft } from "@/lib/format";
 import { anyRoleAllows } from "@/lib/hierarchy";
 import { ORDER_STATUS_LABELS } from "@/lib/orders";
-import { canAssignQuotes } from "@/lib/territories";
+import { canAssignQuotes, canRespondAssignedQuote } from "@/lib/territories";
 import {
   companyAreasQuery,
   companyInboxQuery,
@@ -64,6 +64,7 @@ export const Route = createFileRoute("/_authenticated/empresa/")({
           : [],
       ),
     );
+    return { userId: await currentUserId() };
   },
   component: CompanyHome,
   errorComponent: RouteError,
@@ -79,6 +80,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 function CompanyHome() {
+  const { userId } = Route.useLoaderData();
   const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
   const membership = [...memberships]
     .sort(
@@ -94,6 +96,7 @@ function CompanyHome() {
         <CompanyDashboard
           company={membership.companies}
           role={membership.role}
+          userId={userId}
           roles={memberships
             .filter((other) => other.companies?.id === membership.companies?.id)
             .map((other) => other.role)}
@@ -196,6 +199,7 @@ function CreateCompany() {
 function CompanyDashboard({
   company,
   role,
+  userId,
   roles,
 }: {
   company: {
@@ -207,22 +211,25 @@ function CompanyDashboard({
     longitude: number | null;
   };
   role: string;
+  userId: string;
   roles: string[];
 }) {
   const inboxQuery = useQuery(companyInboxQuery(company.id));
   const inbox = inboxQuery.data?.inbox ?? [];
   const proposals = inboxQuery.data?.proposals ?? [];
   const orders = inboxQuery.data?.orders ?? [];
-  const isAdmin = role === "administrador";
-  const canAssign = canAssignQuotes([role]);
+  const isAdmin = roles.includes("administrador");
+  const canAssign = canAssignQuotes(roles);
   const { data: team } = useSuspenseQuery(companyTeamQuery(company.id));
   const { data: permissions } = useSuspenseQuery(companyPermissionsQuery(company.id));
+  const canViewAllQuotes = anyRoleAllows(permissions, roles, "cotacoes");
 
   const rows = inbox.flatMap((row) => {
     const req = row.quote_requests;
     if (!req) return [];
     const proposal = proposals.find((p) => p.request_id === req.id);
     const left = hoursLeft(req.expires_at);
+    const canRespond = canRespondAssignedQuote(roles, userId, row.assigned_rtv_id);
     const state =
       proposal?.status === "aceita"
         ? "Sua proposta foi aceita"
@@ -233,7 +240,9 @@ function CompanyDashboard({
             : proposal
               ? "Proposta enviada"
               : left > 0
-                ? "Aguardando sua resposta"
+                ? canRespond
+                  ? "Aguardando sua resposta"
+                  : "Aguardando o responsável"
                 : "Prazo encerrado";
     return [{ req, proposal, left, state, assignedId: row.assigned_rtv_id }];
   });
@@ -286,9 +295,11 @@ function CompanyDashboard({
           <p className="mt-4 text-sm text-muted-foreground">Carregando…</p>
         ) : rows.length === 0 ? (
           <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-            {role === "representante"
+            {!canViewAllQuotes && roles.includes("representante")
               ? "Nenhuma cotação direcionada a você. A gestão define os responsáveis por região."
-              : "Nenhuma cotação disponível. Elas chegam quando um produtor da região escolher sua empresa."}
+              : !canViewAllQuotes && roles.includes("logistica")
+                ? "Nenhuma cotação com pedido aceito. Para acompanhar todas, peça essa permissão ao administrador."
+                : "Nenhuma cotação disponível. Elas chegam quando um produtor da região escolher sua empresa."}
           </p>
         ) : (
           <ul className="mt-4 space-y-3">

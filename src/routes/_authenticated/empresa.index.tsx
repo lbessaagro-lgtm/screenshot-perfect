@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, CalendarCheck, ContactRound, Package, Users } from "lucide-react";
+import { ArrowRight, CalendarCheck, ContactRound, Package, Truck, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -18,7 +18,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, hoursLeft } from "@/lib/format";
 import { anyRoleAllows } from "@/lib/hierarchy";
-import { ORDER_STATUS_LABELS } from "@/lib/orders";
+import { awaitsApproval, orderSituationLabel } from "@/lib/orders";
+import { proposalApprovalLabel } from "@/lib/proposals";
 import { canAssignQuotes, canRespondAssignedQuote, isCommercialRole } from "@/lib/territories";
 import {
   companyAreasQuery,
@@ -223,6 +224,7 @@ function CompanyDashboard({
   const { data: team } = useSuspenseQuery(companyTeamQuery(company.id));
   const { data: permissions } = useSuspenseQuery(companyPermissionsQuery(company.id));
   const canViewAllQuotes = anyRoleAllows(permissions, roles, "cotacoes");
+  const canApprove = anyRoleAllows(permissions, roles, "aprovacoes");
 
   const rows = inbox.flatMap((row) => {
     const req = row.quote_requests;
@@ -238,7 +240,7 @@ function CompanyDashboard({
           : req.status !== "aberta"
             ? "Encerrada"
             : proposal
-              ? "Proposta enviada"
+              ? proposalApprovalLabel(proposal.approval_status)
               : left > 0
                 ? canRespond
                   ? "Aguardando sua resposta"
@@ -255,10 +257,20 @@ function CompanyDashboard({
           {ROLE_LABELS[role] ?? role} · {company.city}/{company.state}
         </p>
         <h1 className="mt-1 text-3xl font-bold sm:text-4xl">{company.name}</h1>
-        <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+        <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { label: "Cotações aguardando resposta", value: waiting },
             { label: "Propostas enviadas", value: proposals.length },
+            ...(canApprove
+              ? [
+                  {
+                    label: "Propostas aguardando aprovação",
+                    value: proposals.filter(
+                      (p) => p.status === "enviada" && p.approval_status === "pendente",
+                    ).length,
+                  },
+                ]
+              : []),
             { label: "Pedidos recebidos", value: orders.length },
           ].map((s) => (
             <div key={s.label} className="rounded-lg bg-primary-foreground/10 px-4 py-3">
@@ -309,6 +321,22 @@ function CompanyDashboard({
           </Button>
         </div>
       ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
+        <div>
+          <h2 className="text-xl font-bold">Pedidos e logística</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {orders.filter(awaitsApproval).length > 0
+              ? `${orders.filter(awaitsApproval).length} aguardando aprovação da gestão.`
+              : "Aprovações da gestão e fila de separação e envio."}
+          </p>
+        </div>
+        <Button asChild variant="outline">
+          <Link to="/empresa/pedidos">
+            <Truck aria-hidden="true" /> Abrir pedidos
+          </Link>
+        </Button>
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
         <h2 className="text-xl font-bold">Equipe da revenda</h2>
@@ -367,14 +395,21 @@ function CompanyDashboard({
                 <Button
                   asChild
                   size="sm"
-                  variant={state === "Aguardando sua resposta" ? "default" : "outline"}
+                  variant={
+                    state === "Aguardando sua resposta" ||
+                    (canApprove && state === "Proposta aguardando aprovação")
+                      ? "default"
+                      : "outline"
+                  }
                 >
                   <Link to="/empresa/cotacao/$id" params={{ id: req.id }}>
                     {state === "Aguardando sua resposta"
                       ? "Responder"
-                      : proposal
-                        ? "Ver proposta"
-                        : "Ver"}
+                      : canApprove && state === "Proposta aguardando aprovação"
+                        ? "Analisar"
+                        : proposal
+                          ? "Ver proposta"
+                          : "Ver"}
                     <ArrowRight aria-hidden="true" />
                   </Link>
                 </Button>
@@ -403,7 +438,7 @@ function CompanyDashboard({
                     {DELIVERY_LABELS[o.delivery_type]} · {o.city}/{o.state}
                     {o.delivery_address ? ` · ${o.delivery_address}` : ""}
                   </p>
-                  <p className="mt-1 font-medium">{ORDER_STATUS_LABELS[o.status]}</p>
+                  <p className="mt-1 font-medium">{orderSituationLabel(o)}</p>
                 </div>
                 <Button asChild size="sm" variant="outline">
                   <Link to="/empresa/pedido/$id" params={{ id: o.id }}>

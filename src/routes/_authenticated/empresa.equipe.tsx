@@ -4,6 +4,7 @@ import { ArrowLeft, Copy, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { PendingInvitations } from "@/components/company/PendingInvitations";
+import { PriceAutonomy } from "@/components/company/PriceAutonomy";
 import { RolePermissions } from "@/components/company/RolePermissions";
 import { TeamLevels } from "@/components/company/TeamLevels";
 import { TeamStructure } from "@/components/company/TeamStructure";
@@ -306,6 +307,7 @@ function CompanyTeam({
       <TeamStructure members={members} levels={levels} />
       <TeamLevels companyId={companyId} canEdit={canEdit} />
       <RolePermissions companyId={companyId} canEdit={canEdit} />
+      <PriceAutonomy companyId={companyId} />
       {canEdit ? (
         <section className="pt-4" aria-labelledby="team-invitations">
           <h2 id="team-invitations" className="text-xl font-bold">

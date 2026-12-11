@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   aggregateReceivedStock,
+  approvalDecisionError,
+  awaitsApproval,
+  orderSituationLabel,
+  splitOrderQueues,
   calculateOrderProgress,
   canRegisterReceipt,
   nextCompanyStatuses,
@@ -89,5 +93,55 @@ describe("received stock", () => {
     expect(
       aggregateReceivedStock([{ order_items: [{ ...item, order_receipt_items: [] }] }]),
     ).toEqual([]);
+  });
+});
+
+describe("aprovação da gestão e fila da logística", () => {
+  const order = (
+    id: string,
+    status: Parameters<typeof canRegisterReceipt>[0],
+    approval_status: string,
+    desired_date: string | null = null,
+    created_at = "2026-12-01T10:00:00Z",
+  ) => ({ id, status, approval_status, desired_date, created_at });
+
+  it("pedido pendente de aprovação não entra na fila da logística", () => {
+    const queues = splitOrderQueues([
+      order("pendente", "confirmado", "pendente"),
+      order("aprovado", "confirmado", "aprovado"),
+      order("livre", "confirmado", "nao_exigida"),
+    ]);
+    expect(queues.approval.map((item) => item.id)).toEqual(["pendente"]);
+    expect(queues.logistics.map((item) => item.id).sort()).toEqual(["aprovado", "livre"]);
+    expect(awaitsApproval(order("x", "confirmado", "pendente"))).toBe(true);
+    expect(awaitsApproval(order("x", "confirmado", "aprovado"))).toBe(false);
+  });
+
+  it("a fila da logística segue a data desejada mais próxima; sem data fica por último", () => {
+    const queues = splitOrderQueues([
+      order("sem-data", "confirmado", "nao_exigida", null),
+      order("dia-20", "em_separacao", "aprovado", "2026-12-20"),
+      order("dia-12", "entregue_parcial", "nao_exigida", "2026-12-12"),
+      order("enviado", "expedido", "aprovado", "2026-12-05"),
+      order("recebido", "entregue", "aprovado", "2026-12-01"),
+    ]);
+    expect(queues.logistics.map((item) => item.id)).toEqual(["dia-12", "dia-20", "sem-data"]);
+    expect(queues.sent.map((item) => item.id)).toEqual(["enviado"]);
+    expect(queues.closed.map((item) => item.id)).toEqual(["recebido"]);
+  });
+
+  it("recusar exige motivo; aprovar aceita observação vazia de até 500 caracteres", () => {
+    expect(approvalDecisionError(true, "")).toBeNull();
+    expect(approvalDecisionError(false, "  ")).toBe("Informe o motivo da recusa.");
+    expect(approvalDecisionError(false, "Sem limite de crédito")).toBeNull();
+    expect(approvalDecisionError(true, "a".repeat(501))).not.toBeNull();
+  });
+
+  it("mostra a situação da aprovação no lugar do andamento", () => {
+    expect(orderSituationLabel(order("x", "confirmado", "pendente"))).toBe(
+      "Aguardando aprovação da gestão",
+    );
+    expect(orderSituationLabel(order("x", "cancelado", "recusado"))).toBe("Recusado pela gestão");
+    expect(orderSituationLabel(order("x", "confirmado", "aprovado"))).toBe("Pedido confirmado");
   });
 });

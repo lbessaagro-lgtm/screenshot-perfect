@@ -14,9 +14,13 @@ import type { Database } from "@/integrations/supabase/types";
 import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, formatDate, formatDateTime, formatQty } from "@/lib/format";
 import {
+  APPROVAL_NOTE_LIMIT,
   ORDER_STATUS_LABELS,
+  approvalDecisionError,
+  awaitsApproval,
   calculateOrderProgress,
   canRegisterReceipt,
+  orderSituationLabel,
   nextCompanyStatuses,
   type OrderStatus,
 } from "@/lib/orders";
@@ -42,11 +46,14 @@ export function OrderDetails({
   order,
   audience,
   canManage = false,
+  canApprove = false,
 }: {
   order: OrderDetail;
   audience: "produtor" | "empresa";
   canManage?: boolean;
+  canApprove?: boolean;
 }) {
+  const pendingApproval = awaitsApproval(order);
   const progress = calculateOrderProgress(order.order_items, order.order_receipts);
   const history = [...order.order_status_history].sort((a, b) =>
     b.created_at.localeCompare(a.created_at),
@@ -84,7 +91,7 @@ export function OrderDetails({
             </p>
           </div>
           <span className="bg-secondary px-3 py-1.5 text-sm font-semibold text-secondary-foreground">
-            {ORDER_STATUS_LABELS[order.status]}
+            {orderSituationLabel(order)}
           </span>
         </div>
       </div>
@@ -152,7 +159,29 @@ export function OrderDetails({
         </div>
       </section>
 
-      {audience === "empresa" && canManage ? (
+      {pendingApproval && audience === "empresa" && canApprove ? (
+        <ApprovalForm order={order} />
+      ) : null}
+      {pendingApproval && !(audience === "empresa" && canApprove) ? (
+        <p className="border bg-secondary p-4 text-sm text-secondary-foreground">
+          {audience === "produtor"
+            ? "A revenda está conferindo o pedido. Assim que a gestão aprovar, ele segue para a separação."
+            : "Este pedido aguarda a aprovação da gestão antes de seguir para a logística."}
+        </p>
+      ) : null}
+      {order.approval_status === "aprovado" && order.approval_decided_at ? (
+        <p className="text-sm text-muted-foreground">
+          Aprovado pela gestão em {formatDateTime(order.approval_decided_at)}.
+        </p>
+      ) : null}
+      {order.approval_status === "recusado" ? (
+        <p className="border border-destructive p-4 text-sm">
+          <strong>Pedido recusado pela gestão da revenda.</strong>
+          {order.approval_note ? ` Motivo: ${order.approval_note}` : ""}
+        </p>
+      ) : null}
+
+      {audience === "empresa" && canManage && !pendingApproval ? (
         <CompanyStatusForm key={`${order.id}-${order.status}`} order={order} />
       ) : null}
 
@@ -246,6 +275,7 @@ export function OrderDetails({
       ) : null}
 
       {audience === "produtor" &&
+      !pendingApproval &&
       (order.status === "confirmado" || order.status === "em_separacao") ? (
         <p className="border bg-secondary p-4 text-sm text-secondary-foreground">
           Quando a revenda informar o envio ou liberar a retirada, você poderá registrar aqui as
@@ -370,6 +400,83 @@ function OrderProgress({
         );
       })}
     </ol>
+  );
+}
+
+function ApprovalForm({ order }: { order: OrderDetail }) {
+  const queryClient = useQueryClient();
+  const [note, setNote] = useState("");
+  const decide = useMutation({
+    mutationFn: async (approve: boolean) => {
+      const { error } = await supabase.rpc("decide_order_approval", {
+        p_order_id: order.id,
+        p_approve: approve,
+        p_note: note.trim(),
+      });
+      if (error) throw error;
+      return approve;
+    },
+    onSuccess: async (approve) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["order", order.id] }),
+        queryClient.invalidateQueries({ queryKey: ["company", order.company_id] }),
+        queryClient.invalidateQueries({ queryKey: ["orders"] }),
+      ]);
+      toast.success(
+        approve ? "Pedido aprovado e enviado para a logística." : "Pedido recusado e cancelado.",
+      );
+    },
+    onError: (error) =>
+      toast.error(
+        error &&
+          typeof error === "object" &&
+          "message" in error &&
+          typeof error.message === "string"
+          ? error.message
+          : "Não foi possível registrar a decisão.",
+      ),
+  });
+  function submit(approve: boolean) {
+    const problem = approvalDecisionError(approve, note);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
+    decide.mutate(approve);
+  }
+  return (
+    <section className="border border-primary bg-accent/50 p-5" aria-labelledby="aprovar-pedido">
+      <h2 id="aprovar-pedido" className="text-lg font-bold">
+        Aprovação da gestão
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Ao aprovar, o pedido entra na fila da logística. Ao recusar, ele é cancelado e o produtor vê
+        o motivo.
+      </p>
+      <div className="mt-4 space-y-1.5">
+        <Label htmlFor="approval-note">Observação (obrigatória para recusar)</Label>
+        <Textarea
+          id="approval-note"
+          rows={2}
+          maxLength={APPROVAL_NOTE_LIMIT}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+        />
+      </div>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button type="button" disabled={decide.isPending} onClick={() => submit(true)}>
+          <Check aria-hidden="true" /> Aprovar pedido
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={decide.isPending}
+          onClick={() => submit(false)}
+        >
+          Recusar pedido
+        </Button>
+      </div>
+    </section>
   );
 }
 

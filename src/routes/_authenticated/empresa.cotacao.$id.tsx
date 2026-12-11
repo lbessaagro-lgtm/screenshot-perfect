@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -14,7 +14,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, formatDate, formatQty, hoursLeft } from "@/lib/format";
-import { currentUserId, myCompaniesQuery, requestDetailQuery } from "@/lib/queries";
+import { anyRoleAllows } from "@/lib/hierarchy";
+import { APPROVAL_NOTE_LIMIT, approvalDecisionError } from "@/lib/orders";
+import {
+  companyPermissionsQuery,
+  currentUserId,
+  myCompaniesQuery,
+  requestDetailQuery,
+} from "@/lib/queries";
 import { canRespondAssignedQuote } from "@/lib/territories";
 import { teamErrorMessage } from "@/lib/team";
 
@@ -69,13 +76,15 @@ function RespondPage() {
   // RLS shows a company only its own supplier row and its own proposal.
   const companyId = request.quote_request_suppliers[0]?.company_id;
   const assignedId = request.quote_request_suppliers[0]?.assigned_rtv_id ?? null;
-  const canRespond = canRespondAssignedQuote(
-    memberships
-      .filter((membership) => membership.companies?.id === companyId)
-      .map((membership) => membership.role),
-    userId,
-    assignedId,
-  );
+  const roles = memberships
+    .filter((membership) => membership.companies?.id === companyId)
+    .map((membership) => membership.role);
+  const canRespond = canRespondAssignedQuote(roles, userId, assignedId);
+  const permissions = useQuery({
+    ...companyPermissionsQuery(companyId ?? ""),
+    enabled: Boolean(companyId),
+  });
+  const canApprove = anyRoleAllows(permissions.data ?? [], roles, "aprovacoes");
   const existing = request.proposals.find((p) => p.company_id === companyId);
   const items = [...request.quote_request_items].sort((a, b) => a.position - b.position);
 
@@ -134,7 +143,7 @@ function RespondPage() {
 
   const submit = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("submit_proposal", {
+      const { data: proposalId, error } = await supabase.rpc("submit_proposal", {
         p: {
           request_id: request.id,
           company_id: companyId ?? "",
@@ -156,13 +165,21 @@ function RespondPage() {
         },
       });
       if (error) throw error;
+      const saved = await supabase
+        .from("proposals")
+        .select("approval_status")
+        .eq("id", proposalId)
+        .maybeSingle();
+      return saved.data?.approval_status === "pendente";
     },
-    onSuccess: async () => {
+    onSuccess: async (pending) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["request", id] }),
         queryClient.invalidateQueries({ queryKey: ["company"] }),
       ]);
-      toast.success("Proposta enviada ao produtor.");
+      toast.success(
+        pending ? "Proposta enviada para a aprovação da gestão." : "Proposta enviada ao produtor.",
+      );
     },
     onError: (e) => toast.error(teamErrorMessage(e, "Não foi possível enviar a proposta.")),
   });
@@ -243,6 +260,28 @@ function RespondPage() {
           </div>
         </dl>
       </section>
+
+      {existing?.status === "enviada" && existing.approval_status === "pendente" ? (
+        canApprove ? (
+          <ProposalApproval proposalId={existing.id} requestId={id} />
+        ) : (
+          <p className="border bg-secondary p-4 text-sm text-secondary-foreground">
+            Esta proposta aguarda a aprovação da gestão. O produtor só vai vê-la depois de aprovada.
+          </p>
+        )
+      ) : null}
+      {existing?.status === "enviada" && existing.approval_status === "recusada" ? (
+        <p className="border border-destructive p-4 text-sm">
+          <strong>Proposta recusada pela gestão.</strong>
+          {existing.approval_note ? ` Motivo: ${existing.approval_note}` : ""} Ajuste os valores e
+          envie novamente; o produtor ainda não viu esta proposta.
+        </p>
+      ) : null}
+      {existing?.status === "enviada" && existing.approval_status === "aprovada" ? (
+        <p className="text-sm text-muted-foreground">
+          Proposta aprovada pela gestão e visível para o produtor.
+        </p>
+      ) : null}
 
       {existing && existing.status !== "enviada" ? (
         <div className="rounded-lg bg-accent p-4 text-sm font-medium text-accent-foreground">
@@ -427,5 +466,75 @@ function RespondPage() {
         </div>
       </form>
     </div>
+  );
+}
+
+function ProposalApproval({ proposalId, requestId }: { proposalId: string; requestId: string }) {
+  const queryClient = useQueryClient();
+  const [note, setNote] = useState("");
+  const decide = useMutation({
+    mutationFn: async (approve: boolean) => {
+      const { error } = await supabase.rpc("decide_proposal_approval", {
+        p_proposal_id: proposalId,
+        p_approve: approve,
+        p_note: note.trim(),
+      });
+      if (error) throw error;
+      return approve;
+    },
+    onSuccess: async (approve) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["request", requestId] }),
+        queryClient.invalidateQueries({ queryKey: ["company"] }),
+      ]);
+      setNote("");
+      toast.success(
+        approve ? "Proposta aprovada e enviada ao produtor." : "Proposta devolvida para ajuste.",
+      );
+    },
+    onError: (error) =>
+      toast.error(teamErrorMessage(error, "Não foi possível registrar a decisão.")),
+  });
+  function submit(approve: boolean) {
+    const problem = approvalDecisionError(approve, note);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
+    decide.mutate(approve);
+  }
+  return (
+    <section className="border border-primary bg-accent/50 p-5" aria-labelledby="aprovar-proposta">
+      <h2 id="aprovar-proposta" className="text-lg font-bold">
+        Aprovação da gestão
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Confira os preços e as condições abaixo. O produtor só vê esta proposta depois de aprovada;
+        ao recusar, ela volta para o responsável ajustar.
+      </p>
+      <div className="mt-4 space-y-1.5">
+        <Label htmlFor="proposal-approval-note">Observação (obrigatória para recusar)</Label>
+        <Textarea
+          id="proposal-approval-note"
+          rows={2}
+          maxLength={APPROVAL_NOTE_LIMIT}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+        />
+      </div>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button type="button" disabled={decide.isPending} onClick={() => submit(true)}>
+          Aprovar proposta
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={decide.isPending}
+          onClick={() => submit(false)}
+        >
+          Recusar proposta
+        </Button>
+      </div>
+    </section>
   );
 }

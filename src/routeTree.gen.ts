@@ -17,6 +17,7 @@ import { Route as AuthenticatedEmpresaIndexRouteImport } from './routes/_authent
 import { Route as AuthenticatedEmpresaCatalogoRouteImport } from './routes/_authenticated/empresa.catalogo'
 import { Route as AuthenticatedEmpresaClientesRouteImport } from './routes/_authenticated/empresa.clientes'
 import { Route as AuthenticatedEmpresaEquipeRouteImport } from './routes/_authenticated/empresa.equipe'
+import { Route as AuthenticatedEmpresaPedidosRouteImport } from './routes/_authenticated/empresa.pedidos'
 import { Route as AuthenticatedEmpresaVisitasRouteImport } from './routes/_authenticated/empresa.visitas'
 import { Route as AuthenticatedProdutorIndexRouteImport } from './routes/_authenticated/produtor.index'
 import { Route as AuthenticatedProdutorPropriedadesRouteImport } from './routes/_authenticated/produtor.propriedades'
@@ -68,6 +69,12 @@ const AuthenticatedEmpresaEquipeRoute =
   AuthenticatedEmpresaEquipeRouteImport.update({
     id: '/empresa/equipe',
     path: '/empresa/equipe',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEmpresaPedidosRoute =
+  AuthenticatedEmpresaPedidosRouteImport.update({
+    id: '/empresa/pedidos',
+    path: '/empresa/pedidos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedEmpresaVisitasRoute =
@@ -132,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/empresa/clientes': typeof AuthenticatedEmpresaClientesRoute
   '/empresa/equipe': typeof AuthenticatedEmpresaEquipeRoute
+  '/empresa/pedidos': typeof AuthenticatedEmpresaPedidosRoute
   '/empresa/visitas': typeof AuthenticatedEmpresaVisitasRoute
   '/produtor/propriedades': typeof AuthenticatedProdutorPropriedadesRoute
   '/empresa/': typeof AuthenticatedEmpresaIndexRoute
@@ -150,6 +158,7 @@ export interface FileRoutesByTo {
   '/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/empresa/clientes': typeof AuthenticatedEmpresaClientesRoute
   '/empresa/equipe': typeof AuthenticatedEmpresaEquipeRoute
+  '/empresa/pedidos': typeof AuthenticatedEmpresaPedidosRoute
   '/empresa/visitas': typeof AuthenticatedEmpresaVisitasRoute
   '/produtor/propriedades': typeof AuthenticatedProdutorPropriedadesRoute
   '/empresa': typeof AuthenticatedEmpresaIndexRoute
@@ -170,6 +179,7 @@ export interface FileRoutesById {
   '/_authenticated/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/_authenticated/empresa/clientes': typeof AuthenticatedEmpresaClientesRoute
   '/_authenticated/empresa/equipe': typeof AuthenticatedEmpresaEquipeRoute
+  '/_authenticated/empresa/pedidos': typeof AuthenticatedEmpresaPedidosRoute
   '/_authenticated/empresa/visitas': typeof AuthenticatedEmpresaVisitasRoute
   '/_authenticated/produtor/propriedades': typeof AuthenticatedProdutorPropriedadesRoute
   '/_authenticated/empresa/': typeof AuthenticatedEmpresaIndexRoute
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/empresa/catalogo'
     | '/empresa/clientes'
     | '/empresa/equipe'
+    | '/empresa/pedidos'
     | '/empresa/visitas'
     | '/produtor/propriedades'
     | '/empresa/'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/empresa/catalogo'
     | '/empresa/clientes'
     | '/empresa/equipe'
+    | '/empresa/pedidos'
     | '/empresa/visitas'
     | '/produtor/propriedades'
     | '/empresa'
@@ -227,6 +239,7 @@ export interface FileRouteTypes {
     | '/_authenticated/empresa/catalogo'
     | '/_authenticated/empresa/clientes'
     | '/_authenticated/empresa/equipe'
+    | '/_authenticated/empresa/pedidos'
     | '/_authenticated/empresa/visitas'
     | '/_authenticated/produtor/propriedades'
     | '/_authenticated/empresa/'
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEmpresaEquipeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/empresa/pedidos': {
+      id: '/_authenticated/empresa/pedidos'
+      path: '/empresa/pedidos'
+      fullPath: '/empresa/pedidos'
+      preLoaderRoute: typeof AuthenticatedEmpresaPedidosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/empresa/visitas': {
       id: '/_authenticated/empresa/visitas'
       path: '/empresa/visitas'
@@ -374,6 +394,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEmpresaCatalogoRoute: typeof AuthenticatedEmpresaCatalogoRoute
   AuthenticatedEmpresaClientesRoute: typeof AuthenticatedEmpresaClientesRoute
   AuthenticatedEmpresaEquipeRoute: typeof AuthenticatedEmpresaEquipeRoute
+  AuthenticatedEmpresaPedidosRoute: typeof AuthenticatedEmpresaPedidosRoute
   AuthenticatedEmpresaVisitasRoute: typeof AuthenticatedEmpresaVisitasRoute
   AuthenticatedProdutorPropriedadesRoute: typeof AuthenticatedProdutorPropriedadesRoute
   AuthenticatedEmpresaIndexRoute: typeof AuthenticatedEmpresaIndexRoute
@@ -390,6 +411,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEmpresaCatalogoRoute: AuthenticatedEmpresaCatalogoRoute,
   AuthenticatedEmpresaClientesRoute: AuthenticatedEmpresaClientesRoute,
   AuthenticatedEmpresaEquipeRoute: AuthenticatedEmpresaEquipeRoute,
+  AuthenticatedEmpresaPedidosRoute: AuthenticatedEmpresaPedidosRoute,
   AuthenticatedEmpresaVisitasRoute: AuthenticatedEmpresaVisitasRoute,
   AuthenticatedProdutorPropriedadesRoute:
     AuthenticatedProdutorPropriedadesRoute,

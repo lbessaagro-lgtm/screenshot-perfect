@@ -1,5 +1,7 @@
 // Comparison rules for proposals answering the same quote request.
 
+import { roleAllows, type PermissionRow } from "@/lib/hierarchy";
+
 export type RequestedItem = { id: string; quantity: number };
 
 export type OfferedItem = {
@@ -74,4 +76,34 @@ export function rankOffers(requested: RequestedItem[], offers: Offer[]): Ranking
     lowestTotalId: cheapest(summaries)?.id ?? null,
     lowestCompleteId: cheapest(summaries.filter((s) => s.complete))?.id ?? null,
   };
+}
+
+// ---- Price autonomy and management approval ----
+
+export type AutonomyLink = { role: string; price_autonomy: boolean };
+
+/** Whoever approves proposals never needs approval; the others follow the choice made for them. */
+export function alwaysHasPriceAutonomy(permissions: readonly PermissionRow[], role: string) {
+  return roleAllows(permissions, role, "aprovacoes");
+}
+
+/** A person sends prices straight to the producer when any of their links has autonomy. */
+export function hasPriceAutonomy(
+  permissions: readonly PermissionRow[],
+  links: readonly AutonomyLink[],
+) {
+  return links.some(
+    (link) => link.price_autonomy || alwaysHasPriceAutonomy(permissions, link.role),
+  );
+}
+
+/** The producer sees a proposal only when it needed no approval or management approved it. */
+export function proposalReleased(approvalStatus: string) {
+  return approvalStatus === "nao_exigida" || approvalStatus === "aprovada";
+}
+
+export function proposalApprovalLabel(approvalStatus: string) {
+  if (approvalStatus === "pendente") return "Proposta aguardando aprovação";
+  if (approvalStatus === "recusada") return "Proposta recusada pela gestão";
+  return "Proposta enviada";
 }

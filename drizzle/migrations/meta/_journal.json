@@ -99,6 +99,20 @@
       "when": 1797013152685,
       "tag": "0013_wefarm_visitas_de_campo",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797013745453,
+      "tag": "0014_wefarm_aprovacao_pedidos_logistica",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797014013069,
+      "tag": "0015_wefarm_autonomia_precos_propostas",
+      "breakpoints": true
     }
   ]
 }

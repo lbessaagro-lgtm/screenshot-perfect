@@ -33,6 +33,68 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   cancelado: "Cancelado",
 };
 
+export type ApprovalStatus = "nao_exigida" | "pendente" | "aprovado" | "recusado";
+export const APPROVAL_NOTE_LIMIT = 500;
+
+export type QueueOrder = {
+  status: OrderStatus;
+  approval_status: string;
+  desired_date: string | null;
+  created_at: string;
+};
+
+/** An accepted order stays out of logistics until management decides on it. */
+export function awaitsApproval(order: Pick<QueueOrder, "status" | "approval_status">) {
+  return order.status === "confirmado" && order.approval_status === "pendente";
+}
+
+/** What the page shows as the order's situation, approval included. */
+export function orderSituationLabel(order: Pick<QueueOrder, "status" | "approval_status">) {
+  if (awaitsApproval(order)) return "Aguardando aprovação da gestão";
+  if (order.status === "cancelado" && order.approval_status === "recusado")
+    return "Recusado pela gestão";
+  return ORDER_STATUS_LABELS[order.status];
+}
+
+/** Refusing needs a reason; approving may carry an optional note. Returns the error, if any. */
+export function approvalDecisionError(approve: boolean, note: string) {
+  const text = note.trim();
+  if (text.length > APPROVAL_NOTE_LIMIT) return "A observação deve ter até 500 caracteres.";
+  if (!approve && !text) return "Informe o motivo da recusa.";
+  return null;
+}
+
+/**
+ * Approval: pending decisions, oldest first. Logistics: released orders still to separate or
+ * with a balance to send, earliest desired date first. Sent: waiting for the producer's receipt.
+ */
+export function splitOrderQueues<T extends QueueOrder>(orders: readonly T[]) {
+  const created = (order: T) => order.created_at;
+  const approval = orders
+    .filter(awaitsApproval)
+    .sort((a, b) => created(a).localeCompare(created(b)));
+  const logistics = orders
+    .filter(
+      (order) =>
+        !awaitsApproval(order) &&
+        (order.status === "confirmado" ||
+          order.status === "em_separacao" ||
+          order.status === "entregue_parcial"),
+    )
+    .sort(
+      (a, b) =>
+        (a.desired_date ?? "9999").localeCompare(b.desired_date ?? "9999") ||
+        created(a).localeCompare(created(b)),
+    );
+  const sent = orders
+    .filter((order) => order.status === "expedido" || order.status === "disponivel_retirada")
+    .sort((a, b) => created(a).localeCompare(created(b)));
+  const closed = orders
+    .filter((order) => order.status === "entregue" || order.status === "cancelado")
+    .sort((a, b) => created(b).localeCompare(created(a)));
+  return { approval, logistics, sent, closed };
+}
+
 export function canRegisterReceipt(status: OrderStatus) {
   return status === "expedido" || status === "disponivel_retirada" || status === "entregue_parcial";
 }

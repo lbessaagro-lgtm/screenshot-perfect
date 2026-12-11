@@ -6,7 +6,7 @@ import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, formatDate, formatDateTime, formatQty, hoursLeft } from "@/lib/format";
-import { ORDER_STATUS_LABELS, aggregateReceivedStock } from "@/lib/orders";
+import { aggregateReceivedStock, orderSituationLabel } from "@/lib/orders";
 import { myOrdersQuery, myRequestsQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/produtor/")({
@@ -204,7 +204,7 @@ function ProducerDashboard() {
                     {o.desired_date ? ` · para ${formatDate(o.desired_date)}` : ""}
                   </p>
                   <p className="mt-1 text-sm">
-                    {ORDER_STATUS_LABELS[o.status]} · {formatBRL(Number(o.total))}
+                    {orderSituationLabel(o)} · {formatBRL(Number(o.total))}
                   </p>
                 </div>
                 <Button asChild size="sm" variant="outline">

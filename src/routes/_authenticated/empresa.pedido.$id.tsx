@@ -41,12 +41,15 @@ function CompanyOrderPage() {
   const { data: order } = useSuspenseQuery(orderDetailQuery(id));
   const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
   const { data: permissions } = useSuspenseQuery(companyPermissionsQuery(order.company_id));
-  const canManage = anyRoleAllows(
-    permissions,
-    memberships
-      .filter((membership) => membership.companies?.id === order.company_id)
-      .map((membership) => membership.role),
-    "pedidos",
+  const roles = memberships
+    .filter((membership) => membership.companies?.id === order.company_id)
+    .map((membership) => membership.role);
+  return (
+    <OrderDetails
+      order={order}
+      audience="empresa"
+      canManage={anyRoleAllows(permissions, roles, "pedidos")}
+      canApprove={anyRoleAllows(permissions, roles, "aprovacoes")}
+    />
   );
-  return <OrderDetails order={order} audience="empresa" canManage={canManage} />;
 }

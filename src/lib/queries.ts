@@ -325,6 +325,21 @@ export const companyAreasQuery = (companyId: string) =>
     },
   });
 
+export const companyOrdersQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["company", companyId, "orders"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*, quote_requests(producer_name), order_items(id, product_name, quantity, unit)")
+        .eq("company_id", companyId)
+        .order("created_at", { ascending: false })
+        .limit(500);
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export const companyInboxQuery = (companyId: string) =>
   queryOptions({
     queryKey: ["company", companyId, "inbox"],
@@ -337,7 +352,10 @@ export const companyInboxQuery = (companyId: string) =>
           )
           .eq("company_id", companyId)
           .order("created_at", { ascending: false }),
-        supabase.from("proposals").select("id, request_id, status").eq("company_id", companyId),
+        supabase
+          .from("proposals")
+          .select("id, request_id, status, approval_status")
+          .eq("company_id", companyId),
         supabase
           .from("orders")
           .select("*")

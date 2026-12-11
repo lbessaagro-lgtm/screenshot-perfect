@@ -13,7 +13,12 @@ describe("proposal comparison", () => {
       id: "a",
       freight: 350,
       items: [
-        { request_item_id: "glifosato", quantity_offered: 200, unit_price: 32.5, is_similar: false },
+        {
+          request_item_id: "glifosato",
+          quantity_offered: 200,
+          unit_price: 32.5,
+          is_similar: false,
+        },
         { request_item_id: "ureia", quantity_offered: 10, unit_price: 3100, is_similar: false },
       ],
     });
@@ -27,13 +32,25 @@ describe("proposal comparison", () => {
       {
         id: "cheap-but-incomplete",
         freight: 0,
-        items: [{ request_item_id: "glifosato", quantity_offered: 200, unit_price: 30, is_similar: false }],
+        items: [
+          {
+            request_item_id: "glifosato",
+            quantity_offered: 200,
+            unit_price: 30,
+            is_similar: false,
+          },
+        ],
       },
       {
         id: "full",
         freight: 500,
         items: [
-          { request_item_id: "glifosato", quantity_offered: 200, unit_price: 33, is_similar: false },
+          {
+            request_item_id: "glifosato",
+            quantity_offered: 200,
+            unit_price: 33,
+            is_similar: false,
+          },
           { request_item_id: "ureia", quantity_offered: 10, unit_price: 3000, is_similar: false },
         ],
       },
@@ -57,5 +74,36 @@ describe("proposal comparison", () => {
     expect(s.partialItemIds).toEqual(["glifosato"]);
     expect(s.similarItemIds).toEqual(["glifosato"]);
     expect(s.complete).toBe(false);
+  });
+});
+
+import {
+  alwaysHasPriceAutonomy,
+  hasPriceAutonomy,
+  proposalApprovalLabel,
+  proposalReleased,
+} from "@/lib/proposals";
+
+describe("autonomia de preços", () => {
+  it("quem tem autonomia envia direto; quem não tem precisa de aprovação", () => {
+    expect(hasPriceAutonomy([], [{ role: "representante", price_autonomy: true }])).toBe(true);
+    expect(hasPriceAutonomy([], [{ role: "representante", price_autonomy: false }])).toBe(false);
+  });
+
+  it("administrador e quem aprova propostas sempre têm autonomia", () => {
+    expect(hasPriceAutonomy([], [{ role: "administrador", price_autonomy: false }])).toBe(true);
+    expect(hasPriceAutonomy([], [{ role: "gestor", price_autonomy: false }])).toBe(true);
+    expect(alwaysHasPriceAutonomy([], "representante")).toBe(false);
+    const semAprovacao = [{ role: "gestor", permission: "aprovacoes", allowed: false }];
+    expect(hasPriceAutonomy(semAprovacao, [{ role: "gestor", price_autonomy: false }])).toBe(false);
+  });
+
+  it("o produtor só vê proposta sem exigência de aprovação ou já aprovada", () => {
+    expect(proposalReleased("nao_exigida")).toBe(true);
+    expect(proposalReleased("aprovada")).toBe(true);
+    expect(proposalReleased("pendente")).toBe(false);
+    expect(proposalReleased("recusada")).toBe(false);
+    expect(proposalApprovalLabel("pendente")).toBe("Proposta aguardando aprovação");
+    expect(proposalApprovalLabel("recusada")).toBe("Proposta recusada pela gestão");
   });
 });

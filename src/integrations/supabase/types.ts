@@ -55,6 +55,7 @@ export type Database = {
           latitude: number | null
           longitude: number | null
           name: string
+          requires_order_approval: boolean
           state: string
         }
         ComputedFields: never
@@ -67,6 +68,7 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           name: string
+          requires_order_approval?: boolean
           state: string
         }
         Update: {
@@ -78,6 +80,7 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           name?: string
+          requires_order_approval?: boolean
           state?: string
         }
         Relationships: []
@@ -214,6 +217,7 @@ export type Database = {
           id: string
           leader_member_id: string | null
           level_id: string | null
+          price_autonomy: boolean
           role: Database["public"]["Enums"]["company_role"]
           starts_on: string
           title: string | null
@@ -228,6 +232,7 @@ export type Database = {
           id?: string
           leader_member_id?: string | null
           level_id?: string | null
+          price_autonomy?: boolean
           role: Database["public"]["Enums"]["company_role"]
           starts_on?: string
           title?: string | null
@@ -241,6 +246,7 @@ export type Database = {
           id?: string
           leader_member_id?: string | null
           level_id?: string | null
+          price_autonomy?: boolean
           role?: Database["public"]["Enums"]["company_role"]
           starts_on?: string
           title?: string | null
@@ -765,6 +771,10 @@ export type Database = {
       }
       orders: {
         Row: {
+          approval_decided_at: string | null
+          approval_decided_by: string | null
+          approval_note: string | null
+          approval_status: string
           city: string
           company_id: string
           created_at: string
@@ -785,6 +795,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          approval_decided_at?: string | null
+          approval_decided_by?: string | null
+          approval_note?: string | null
+          approval_status?: string
           city: string
           company_id: string
           created_at?: string
@@ -804,6 +818,10 @@ export type Database = {
           total: number
         }
         Update: {
+          approval_decided_at?: string | null
+          approval_decided_by?: string | null
+          approval_note?: string | null
+          approval_status?: string
           city?: string
           company_id?: string
           created_at?: string
@@ -971,6 +989,10 @@ export type Database = {
       }
       proposals: {
         Row: {
+          approval_decided_at: string | null
+          approval_decided_by: string | null
+          approval_note: string | null
+          approval_status: string
           company_id: string
           created_at: string
           delivery_days: number | null
@@ -988,6 +1010,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          approval_decided_at?: string | null
+          approval_decided_by?: string | null
+          approval_note?: string | null
+          approval_status?: string
           company_id: string
           created_at?: string
           delivery_days?: number | null
@@ -1004,6 +1030,10 @@ export type Database = {
           valid_until?: string | null
         }
         Update: {
+          approval_decided_at?: string | null
+          approval_decided_by?: string | null
+          approval_note?: string | null
+          approval_status?: string
           company_id?: string
           created_at?: string
           delivery_days?: number | null
@@ -1273,6 +1303,14 @@ export type Database = {
         Returns: boolean
       }
       create_quote_request: { Args: { p: Json }; Returns: string }
+      decide_order_approval: {
+        Args: { p_approve: boolean; p_note?: string; p_order_id: string }
+        Returns: string
+      }
+      decide_proposal_approval: {
+        Args: { p_approve: boolean; p_note?: string; p_proposal_id: string }
+        Returns: string
+      }
       invite_company_member: {
         Args: {
           p_company_id: string
@@ -1302,6 +1340,10 @@ export type Database = {
         }[]
       }
       owned_request_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      proposal_needs_approval: {
+        Args: { p_company: string; p_user: string }
+        Returns: boolean
+      }
       readable_company_supplier_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -1364,6 +1406,10 @@ export type Database = {
           p_level_id?: string
           p_member_id: string
         }
+        Returns: undefined
+      }
+      set_member_price_autonomy: {
+        Args: { p_autonomy: boolean; p_member_id: string }
         Returns: undefined
       }
       submit_proposal: { Args: { p: Json }; Returns: string }

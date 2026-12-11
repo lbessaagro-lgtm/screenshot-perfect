@@ -16,6 +16,7 @@
 - Visitas de campo: agenda, checklist da empresa, anotações, até 12 fotos, conclusão pelo RTV e visão da gestão
 - Aprovação da gestão antes da logística (regra por revenda, permissão própria) e tela de pedidos com fila da logística
 - Autonomia de preços por pessoa: a gestão escolhe quem envia propostas direto e quem precisa de aprovação antes de o produtor ver
+- Conta e segurança de acesso: troca de senha com senha atual, confirmação da nova senha e recuperação separada por link de e-mail
 
 ## Próximos
 

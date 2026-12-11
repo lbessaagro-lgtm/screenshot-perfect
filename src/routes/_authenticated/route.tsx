@@ -58,6 +58,9 @@ function AppShell() {
             <Link to="/empresa" className={navLink} activeProps={navLinkActive}>
               Vender
             </Link>
+            <Link to="/conta" className={navLink} activeProps={navLinkActive}>
+              Conta
+            </Link>
           </nav>
         </div>
       </header>

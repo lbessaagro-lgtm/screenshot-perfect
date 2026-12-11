@@ -1,17 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { canManageCatalog, companyProductSchema } from "@/lib/company-catalog";
+import { companyProductSchema } from "@/lib/company-catalog";
 
-describe("Gestão do catálogo da própria revenda", () => {
-  it("permite administrador e gestor", () => {
-    expect(canManageCatalog("administrador")).toBe(true);
-    expect(canManageCatalog("gestor")).toBe(true);
-  });
-  it("não permite representante, cliente ou logística editar", () => {
-    for (const role of ["representante", "cliente", "logistica", "outro"]) {
-      expect(canManageCatalog(role)).toBe(false);
-    }
-  });
-});
 const product = {
   name: "dna Cana Nutri",
   brand: "DNAgro",

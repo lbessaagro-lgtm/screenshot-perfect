@@ -4,6 +4,9 @@ import { ArrowLeft, Copy, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { PendingInvitations } from "@/components/company/PendingInvitations";
+import { RolePermissions } from "@/components/company/RolePermissions";
+import { TeamLevels } from "@/components/company/TeamLevels";
+import { TeamStructure } from "@/components/company/TeamStructure";
 import { selectClass } from "@/components/fields";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
@@ -19,8 +22,11 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { formatDateTime } from "@/lib/format";
+import { leaderOptions } from "@/lib/hierarchy";
 import {
   companyInvitationsQuery,
+  companyLevelsQuery,
+  companyPermissionsQuery,
   companyTeamQuery,
   myCompaniesQuery,
   pendingInvitationsQuery,
@@ -66,6 +72,8 @@ export const Route = createFileRoute("/_authenticated/empresa/equipe")({
       ids.flatMap((id) => [
         context.queryClient.ensureQueryData(companyTeamQuery(id)),
         context.queryClient.ensureQueryData(companyInvitationsQuery(id)),
+        context.queryClient.ensureQueryData(companyLevelsQuery(id)),
+        context.queryClient.ensureQueryData(companyPermissionsQuery(id)),
       ]),
     );
   },
@@ -147,6 +155,9 @@ function CompanyTeam({
   const client = useQueryClient();
   const { data: members } = useSuspenseQuery(companyTeamQuery(companyId));
   const { data: invitations } = useSuspenseQuery(companyInvitationsQuery(companyId));
+  const { data: levels } = useSuspenseQuery(companyLevelsQuery(companyId));
+  const memberName = (member: Member) =>
+    member.display_name || member.title || "Integrante da equipe";
   const [inviting, setInviting] = useState(false);
   const [editing, setEditing] = useState<Member | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);
@@ -235,9 +246,21 @@ function CompanyTeam({
                 {member.display_name || member.title || "Integrante da equipe"}
               </h2>
               <p className="mt-1 break-words text-sm text-muted-foreground">
-                {TEAM_ROLE_LABELS[member.role]}
-                {member.title ? ` · ${member.title}` : ""}
+                {[
+                  TEAM_ROLE_LABELS[member.role],
+                  member.title,
+                  levels.find((level) => level.id === member.level_id)?.name,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
+              {members
+                .filter((leader) => leader.id === member.leader_member_id)
+                .map((leader) => (
+                  <p key={leader.id} className="mt-1 break-words text-sm text-muted-foreground">
+                    Responde a {memberName(leader)}
+                  </p>
+                ))}
             </div>
             {canEdit ? (
               <div className="flex gap-2">
@@ -268,6 +291,9 @@ function CompanyTeam({
       {!filtered.length ? (
         <p className="py-8 text-muted-foreground">Nenhum integrante encontrado.</p>
       ) : null}
+      <TeamStructure members={members} levels={levels} />
+      <TeamLevels companyId={companyId} canEdit={canEdit} />
+      <RolePermissions companyId={companyId} canEdit={canEdit} />
       {canEdit ? (
         <section className="pt-4" aria-labelledby="team-invitations">
           <h2 id="team-invitations" className="text-xl font-bold">
@@ -356,6 +382,8 @@ function CompanyTeam({
               key={editing?.id ?? "new"}
               companyId={companyId}
               member={editing}
+              members={members}
+              levels={levels}
               administratorCount={administratorCount}
               onSaved={async () => {
                 setInviting(false);
@@ -415,17 +443,24 @@ function CompanyTeam({
 function TeamForm({
   companyId,
   member,
+  members,
+  levels,
   administratorCount,
   onSaved,
 }: {
   companyId: string;
   member: Member | null;
+  members: Member[];
+  levels: { id: string; name: string }[];
   administratorCount: number;
   onSaved: () => Promise<void>;
 }) {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>(member?.role ?? "representante");
   const [title, setTitle] = useState(member?.title ?? "");
+  const [levelId, setLevelId] = useState(member?.level_id ?? "");
+  const [leaderId, setLeaderId] = useState(member?.leader_member_id ?? "");
+  const leaders = member ? leaderOptions(members, member) : [];
   const save = useMutation({
     mutationFn: async () => {
       if (member) {
@@ -435,6 +470,14 @@ function TeamForm({
           p_title: title.trim(),
         });
         if (error) throw error;
+        if ((member.level_id ?? "") !== levelId || (member.leader_member_id ?? "") !== leaderId) {
+          const hierarchy = await supabase.rpc("set_member_hierarchy", {
+            p_member_id: member.id,
+            ...(levelId ? { p_level_id: levelId } : {}),
+            ...(leaderId ? { p_leader_member_id: leaderId } : {}),
+          });
+          if (hierarchy.error) throw hierarchy.error;
+        }
       } else {
         const result = invitationSchema.safeParse({ email, role, title });
         if (!result.success)
@@ -508,6 +551,43 @@ function TeamForm({
           onChange={(event) => setTitle(event.target.value)}
         />
       </div>
+      {member ? (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor="member-level">Nível (opcional)</Label>
+            <select
+              id="member-level"
+              className={selectClass}
+              value={levelId}
+              onChange={(event) => setLevelId(event.target.value)}
+            >
+              <option value="">Sem nível</option>
+              {levels.map((level) => (
+                <option key={level.id} value={level.id}>
+                  {level.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="member-leader">Responde a (opcional)</Label>
+            <select
+              id="member-leader"
+              className={selectClass}
+              value={leaderId}
+              onChange={(event) => setLeaderId(event.target.value)}
+            >
+              <option value="">Ninguém</option>
+              {leaders.map((leader) => (
+                <option key={leader.id} value={leader.id}>
+                  {leader.display_name || leader.title || "Integrante da equipe"} ·{" "}
+                  {TEAM_ROLE_LABELS[leader.role]}
+                </option>
+              ))}
+            </select>
+          </div>
+        </>
+      ) : null}
       <Button type="submit" disabled={save.isPending}>
         {member ? "Salvar vínculo" : "Criar convite"}
       </Button>

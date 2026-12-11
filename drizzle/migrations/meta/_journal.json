@@ -64,6 +64,13 @@
       "when": 1796932772647,
       "tag": "0008_wefarm_rtv_por_regiao",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796999923217,
+      "tag": "0009_wefarm_hierarquia_permissoes",
+      "breakpoints": true
     }
   ]
 }

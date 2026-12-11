@@ -41,7 +41,9 @@ function AppShell() {
             <Logo />
           </Link>
           <div className="flex min-w-0 items-center gap-2">
-            <span className="hidden truncate text-sm text-muted-foreground sm:block">{user.email}</span>
+            <span className="hidden truncate text-sm text-muted-foreground sm:block">
+              {user.email}
+            </span>
             <Button variant="ghost" size="sm" onClick={handleSignOut}>
               <LogOut aria-hidden="true" />
               Sair

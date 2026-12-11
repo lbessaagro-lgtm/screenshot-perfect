@@ -17,9 +17,14 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { canManageCatalog } from "@/lib/company-catalog";
+import { anyRoleAllows } from "@/lib/hierarchy";
 import { formatBRL } from "@/lib/format";
-import { catalogQuery, companyCatalogQuery, myCompaniesQuery } from "@/lib/queries";
+import {
+  catalogQuery,
+  companyCatalogQuery,
+  companyPermissionsQuery,
+  myCompaniesQuery,
+} from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/empresa/catalogo")({
   head: () => ({
@@ -44,7 +49,10 @@ export const Route = createFileRoute("/_authenticated/empresa/catalogo")({
     await Promise.all(
       memberships.flatMap((m) =>
         m.companies
-          ? [context.queryClient.ensureQueryData(companyCatalogQuery(m.companies.id))]
+          ? [
+              context.queryClient.ensureQueryData(companyCatalogQuery(m.companies.id)),
+              context.queryClient.ensureQueryData(companyPermissionsQuery(m.companies.id)),
+            ]
           : [],
       ),
     );
@@ -69,9 +77,6 @@ function CatalogPage() {
         </Button>
       </div>
     );
-  const canEdit = memberships.some(
-    (m) => m.companies?.id === company.id && canManageCatalog(m.role),
-  );
   return (
     <div className="space-y-6">
       <Link to="/empresa" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
@@ -99,7 +104,7 @@ function CatalogPage() {
         key={company.id}
         companyId={company.id}
         companyName={company.name}
-        canEdit={canEdit}
+        roles={memberships.filter((m) => m.companies?.id === company.id).map((m) => m.role)}
       />
     </div>
   );
@@ -107,13 +112,15 @@ function CatalogPage() {
 function CompanyCatalog({
   companyId,
   companyName,
-  canEdit,
+  roles,
 }: {
   companyId: string;
   companyName: string;
-  canEdit: boolean;
+  roles: string[];
 }) {
   const client = useQueryClient();
+  const { data: permissions } = useSuspenseQuery(companyPermissionsQuery(companyId));
+  const canEdit = anyRoleAllows(permissions, roles, "catalogo");
   const { data: products } = useSuspenseQuery(companyCatalogQuery(companyId));
   const { data: references } = useSuspenseQuery(catalogQuery);
   const [search, setSearch] = useState("");

@@ -3,7 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { OrderDetails } from "@/components/orders/OrderDetails";
-import { myCompaniesQuery, orderDetailQuery } from "@/lib/queries";
+import { anyRoleAllows } from "@/lib/hierarchy";
+import { companyPermissionsQuery, myCompaniesQuery, orderDetailQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/empresa/pedido/$id")({
   head: () => ({
@@ -24,10 +25,11 @@ export const Route = createFileRoute("/_authenticated/empresa/pedido/$id")({
     ],
   }),
   loader: async ({ context, params }) => {
-    await Promise.all([
+    const [order] = await Promise.all([
       context.queryClient.ensureQueryData(orderDetailQuery(params.id)),
       context.queryClient.ensureQueryData(myCompaniesQuery),
     ]);
+    await context.queryClient.ensureQueryData(companyPermissionsQuery(order.company_id));
   },
   component: CompanyOrderPage,
   errorComponent: RouteError,
@@ -38,8 +40,13 @@ function CompanyOrderPage() {
   const { id } = Route.useParams();
   const { data: order } = useSuspenseQuery(orderDetailQuery(id));
   const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
-  const canManage = memberships.some(
-    (membership) => membership.companies?.id === order.company_id && membership.role !== "cliente",
+  const { data: permissions } = useSuspenseQuery(companyPermissionsQuery(order.company_id));
+  const canManage = anyRoleAllows(
+    permissions,
+    memberships
+      .filter((membership) => membership.companies?.id === order.company_id)
+      .map((membership) => membership.role),
+    "pedidos",
   );
   return <OrderDetails order={order} audience="empresa" canManage={canManage} />;
 }

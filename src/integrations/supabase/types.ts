@@ -130,12 +130,47 @@ export type Database = {
           },
         ]
       }
+      company_levels: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+          position: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          name: string
+          position?: number
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_levels_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_members: {
         Row: {
           company_id: string
           created_at: string
           display_name: string
           id: string
+          leader_member_id: string | null
+          level_id: string | null
           role: Database["public"]["Enums"]["company_role"]
           title: string | null
           user_id: string
@@ -146,6 +181,8 @@ export type Database = {
           created_at?: string
           display_name?: string
           id?: string
+          leader_member_id?: string | null
+          level_id?: string | null
           role: Database["public"]["Enums"]["company_role"]
           title?: string | null
           user_id: string
@@ -155,6 +192,8 @@ export type Database = {
           created_at?: string
           display_name?: string
           id?: string
+          leader_member_id?: string | null
+          level_id?: string | null
           role?: Database["public"]["Enums"]["company_role"]
           title?: string | null
           user_id?: string
@@ -165,6 +204,20 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_members_leader_member_id_fkey"
+            columns: ["leader_member_id"]
+            isOneToOne: false
+            referencedRelation: "company_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_members_level_id_fkey"
+            columns: ["level_id"]
+            isOneToOne: false
+            referencedRelation: "company_levels"
             referencedColumns: ["id"]
           },
         ]
@@ -217,6 +270,39 @@ export type Database = {
           },
           {
             foreignKeyName: "company_products_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_role_permissions: {
+        Row: {
+          allowed: boolean
+          company_id: string
+          permission: string
+          role: Database["public"]["Enums"]["company_role"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          allowed: boolean
+          company_id: string
+          permission: string
+          role: Database["public"]["Enums"]["company_role"]
+          updated_at?: string
+        }
+        Update: {
+          allowed?: boolean
+          company_id?: string
+          permission?: string
+          role?: Database["public"]["Enums"]["company_role"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_role_permissions_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
@@ -912,6 +998,14 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      company_role_allows: {
+        Args: {
+          p_company: string
+          p_permission: string
+          p_role: Database["public"]["Enums"]["company_role"]
+        }
+        Returns: boolean
+      }
       create_quote_request: { Args: { p: Json }; Returns: string }
       invite_company_member: {
         Args: {
@@ -950,6 +1044,23 @@ export type Database = {
         Args: { p_items: Json; p_note?: string; p_order_id: string }
         Returns: string
       }
+      set_company_role_permission: {
+        Args: {
+          p_allowed: boolean
+          p_company_id: string
+          p_permission: string
+          p_role: Database["public"]["Enums"]["company_role"]
+        }
+        Returns: undefined
+      }
+      set_member_hierarchy: {
+        Args: {
+          p_leader_member_id?: string
+          p_level_id?: string
+          p_member_id: string
+        }
+        Returns: undefined
+      }
       submit_proposal: { Args: { p: Json }; Returns: string }
       update_order_status: {
         Args: {
@@ -960,6 +1071,10 @@ export type Database = {
         Returns: Database["public"]["Enums"]["order_status"]
       }
       user_admin_company_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      user_area_manager_company_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }

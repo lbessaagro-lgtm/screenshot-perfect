@@ -17,11 +17,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, hoursLeft } from "@/lib/format";
+import { anyRoleAllows } from "@/lib/hierarchy";
 import { ORDER_STATUS_LABELS } from "@/lib/orders";
 import { canAssignQuotes } from "@/lib/territories";
 import {
   companyAreasQuery,
   companyInboxQuery,
+  companyPermissionsQuery,
   companyTeamQuery,
   currentUserId,
   myCompaniesQuery,
@@ -57,6 +59,7 @@ export const Route = createFileRoute("/_authenticated/empresa/")({
           ? [
               context.queryClient.ensureQueryData(companyAreasQuery(membership.companies.id)),
               context.queryClient.ensureQueryData(companyTeamQuery(membership.companies.id)),
+              context.queryClient.ensureQueryData(companyPermissionsQuery(membership.companies.id)),
             ]
           : [],
       ),
@@ -88,7 +91,13 @@ function CompanyHome() {
     <>
       <PendingInvitations />
       {membership?.companies ? (
-        <CompanyDashboard company={membership.companies} role={membership.role} />
+        <CompanyDashboard
+          company={membership.companies}
+          role={membership.role}
+          roles={memberships
+            .filter((other) => other.companies?.id === membership.companies?.id)
+            .map((other) => other.role)}
+        />
       ) : (
         <CreateCompany />
       )}
@@ -187,6 +196,7 @@ function CreateCompany() {
 function CompanyDashboard({
   company,
   role,
+  roles,
 }: {
   company: {
     id: string;
@@ -197,6 +207,7 @@ function CompanyDashboard({
     longitude: number | null;
   };
   role: string;
+  roles: string[];
 }) {
   const inboxQuery = useQuery(companyInboxQuery(company.id));
   const inbox = inboxQuery.data?.inbox ?? [];
@@ -205,6 +216,7 @@ function CompanyDashboard({
   const isAdmin = role === "administrador";
   const canAssign = canAssignQuotes([role]);
   const { data: team } = useSuspenseQuery(companyTeamQuery(company.id));
+  const { data: permissions } = useSuspenseQuery(companyPermissionsQuery(company.id));
 
   const rows = inbox.flatMap((row) => {
     const req = row.quote_requests;
@@ -361,7 +373,7 @@ function CompanyDashboard({
         </section>
       ) : null}
 
-      <ServiceAreas companyId={company.id} canEdit={isAdmin} />
+      <ServiceAreas companyId={company.id} canEdit={anyRoleAllows(permissions, roles, "regioes")} />
       <CompanyLocation key={company.id} company={company} canEdit={isAdmin} />
     </div>
   );

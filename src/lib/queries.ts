@@ -164,6 +164,34 @@ export const companyTeamQuery = (companyId: string) =>
     },
   });
 
+export const companyLevelsQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["company", companyId, "levels"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("company_levels")
+        .select("*")
+        .eq("company_id", companyId)
+        .order("position")
+        .order("created_at");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const companyPermissionsQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["company", companyId, "permissions"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("company_role_permissions")
+        .select("role, permission, allowed")
+        .eq("company_id", companyId);
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export const companyInvitationsQuery = (companyId: string) =>
   queryOptions({
     queryKey: ["company", companyId, "invitations"],

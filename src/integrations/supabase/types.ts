@@ -82,6 +82,48 @@ export type Database = {
         }
         Relationships: []
       }
+      company_clients: {
+        Row: {
+          assigned_rtv_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string
+          id: string
+          notes: string
+          producer_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_rtv_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by: string
+          id?: string
+          notes?: string
+          producer_id: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_rtv_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string
+          producer_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_clients_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_invitations: {
         Row: {
           accepted_by: string | null
@@ -992,6 +1034,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      can_manage_company_clients: {
+        Args: { p_company: string }
+        Returns: boolean
+      }
       can_respond_company_quote: {
         Args: { p_company: string; p_request: string }
         Returns: boolean
@@ -999,6 +1045,31 @@ export type Database = {
       cancel_company_invitation: {
         Args: { p_invitation_id: string }
         Returns: undefined
+      }
+      company_client_candidates: {
+        Args: { p_company_id: string }
+        Returns: {
+          city: string
+          last_request_at: string
+          producer_id: string
+          producer_name: string
+          state: string
+        }[]
+      }
+      company_clients_list: {
+        Args: { p_company_id: string }
+        Returns: {
+          assigned_rtv_id: string
+          city: string
+          client_id: string
+          created_at: string
+          last_request_at: string
+          notes: string
+          producer_id: string
+          producer_name: string
+          state: string
+          updated_at: string
+        }[]
       }
       company_request_ids: {
         Args: Record<PropertyKey, never>
@@ -1050,6 +1121,19 @@ export type Database = {
         Args: { p_items: Json; p_note?: string; p_order_id: string }
         Returns: string
       }
+      remove_company_client: {
+        Args: { p_client_id: string }
+        Returns: undefined
+      }
+      save_company_client: {
+        Args: {
+          p_assigned_rtv_id?: string
+          p_company_id: string
+          p_notes?: string
+          p_producer_id: string
+        }
+        Returns: string
+      }
       set_company_member_period: {
         Args: { p_ends_on?: string; p_member_id: string; p_starts_on: string }
         Returns: undefined
@@ -1072,6 +1156,10 @@ export type Database = {
         Returns: undefined
       }
       submit_proposal: { Args: { p: Json }; Returns: string }
+      update_company_client_notes: {
+        Args: { p_client_id: string; p_notes?: string }
+        Returns: undefined
+      }
       update_order_status: {
         Args: {
           p_note?: string

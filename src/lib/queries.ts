@@ -195,6 +195,31 @@ export const companyPermissionsQuery = (companyId: string) =>
     },
   });
 
+export const companyClientsQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["company", companyId, "clients"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("company_clients_list", {
+        p_company_id: companyId,
+      });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const companyClientCandidatesQuery = (companyId: string, enabled: boolean) =>
+  queryOptions({
+    queryKey: ["company", companyId, "client-candidates"],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("company_client_candidates", {
+        p_company_id: companyId,
+      });
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export const companyInvitationsQuery = (companyId: string) =>
   queryOptions({
     queryKey: ["company", companyId, "invitations"],

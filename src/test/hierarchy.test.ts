@@ -27,6 +27,9 @@ describe("permissões por perfil", () => {
     expect(roleAllows([], "gestor", "cotacoes")).toBe(true);
     expect(roleAllows([], "representante", "cotacoes")).toBe(false);
     expect(roleAllows([], "logistica", "cotacoes")).toBe(false);
+    expect(roleAllows([], "gestor", "clientes")).toBe(true);
+    expect(roleAllows([], "representante", "clientes")).toBe(false);
+    expect(roleAllows([], "logistica", "clientes")).toBe(false);
   });
   it("a escolha da empresa substitui o padrão do perfil", () => {
     const rows = [
@@ -42,6 +45,14 @@ describe("permissões por perfil", () => {
     expect(roleAllows(rows, "logistica", "regioes")).toBe(false);
     expect(roleAllows(rows, "representante", "cotacoes")).toBe(true);
     expect(roleAllows(rows, "gestor", "cotacoes")).toBe(false);
+    expect(roleAllows(rows, "representante", "clientes")).toBe(false);
+    expect(
+      roleAllows(
+        [{ role: "representante", permission: "clientes", allowed: true }],
+        "representante",
+        "clientes",
+      ),
+    ).toBe(true);
   });
   it("administrador sempre pode e cliente nunca recebe essas permissões", () => {
     const rows = [

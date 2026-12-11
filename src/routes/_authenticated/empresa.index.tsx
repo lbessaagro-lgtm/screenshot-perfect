@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Package, Users } from "lucide-react";
+import { ArrowRight, ContactRound, Package, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -19,7 +19,7 @@ import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, hoursLeft } from "@/lib/format";
 import { anyRoleAllows } from "@/lib/hierarchy";
 import { ORDER_STATUS_LABELS } from "@/lib/orders";
-import { canAssignQuotes, canRespondAssignedQuote } from "@/lib/territories";
+import { canAssignQuotes, canRespondAssignedQuote, isCommercialRole } from "@/lib/territories";
 import {
   companyAreasQuery,
   companyInboxQuery,
@@ -277,6 +277,22 @@ function CompanyDashboard({
           </Link>
         </Button>
       </div>
+
+      {roles.some(isCommercialRole) || anyRoleAllows(permissions, roles, "clientes") ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
+          <div>
+            <h2 className="text-xl font-bold">Carteira de clientes</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Produtores, responsáveis comerciais e observações da revenda.
+            </p>
+          </div>
+          <Button asChild variant="outline">
+            <Link to="/empresa/clientes">
+              <ContactRound aria-hidden="true" /> Abrir carteira
+            </Link>
+          </Button>
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
         <h2 className="text-xl font-bold">Equipe da revenda</h2>

@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,9 +28,11 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Project rules
+
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate) and read data with the browser Supabase client through `queryOptions` in `src/lib/queries.ts`; RLS is the access boundary. Why: session lives in the browser, so no server functions are needed for ordinary reads.
 - Quote requests, proposals and orders are written only through the SQL functions `create_quote_request`, `submit_proposal`, `accept_proposal`, `update_order_status` and `register_order_receipt`; those tables have no insert/update policies. Why: each write spans several tables and must check who is acting.
 - RLS policies that cross quote tables use the SECURITY DEFINER helpers (`owned_request_ids`, `company_request_ids`, `user_company_ids`). Why: direct sub-selects between those tables recurse.
@@ -42,3 +45,4 @@ use the editor.
 - Company invitations and membership changes use authenticated SQL functions, verify the confirmed account email on acceptance, and preserve at least one administrator; `src/lib/team.ts` mirrors form validation. Why: prevent self-assigned roles and cross-company privilege escalation; invitation links do not grant access by themselves.
 - New quote assignments prioritize municipal service areas over state areas; SQL helpers restrict open-quote reads and proposal writes to the assigned representative or company management, while accepted-order history remains readable to seller members. Management reassigns only open quotes through `assign_quote_representative`; territory edits affect new quotes only. Why: keep commercial ownership private without changing accepted order snapshots.
 - Per-company profile permissions are decided by the SQL helper `company_role_allows` (administrators always allowed, clients never) and mirrored for the UI in `src/lib/hierarchy.ts`; new configurable capabilities are added to both and enforced in SQL, never only in the UI. Levels and reporting lines are organisational only and changed through `set_member_hierarchy`, which rejects cycles. Why: one source of truth for what each profile may do, without tying access to free-form levels.
+- Company portfolios include only producers who already quoted that company and are read through authenticated SQL functions; managers assign active commercial members, while an RTV sees and annotates only their own clients. Why: prevent account discovery and cross-company access while leaving quote and order snapshots unchanged.

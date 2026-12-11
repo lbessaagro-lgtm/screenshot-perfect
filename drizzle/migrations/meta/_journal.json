@@ -92,6 +92,13 @@
       "when": 1797012580143,
       "tag": "0012_wefarm_carteira_indice_acesso",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797013152685,
+      "tag": "0013_wefarm_visitas_de_campo",
+      "breakpoints": true
     }
   ]
 }

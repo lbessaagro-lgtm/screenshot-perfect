@@ -394,6 +394,39 @@ export type Database = {
           },
         ]
       }
+      company_visit_checklist_items: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          label: string
+          position: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          label: string
+          position?: number
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          label?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_visit_checklist_items_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favorite_companies: {
         Row: {
           company_id: string
@@ -414,6 +447,151 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "favorite_companies_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      field_visit_checklist: {
+        Row: {
+          done: boolean
+          id: string
+          label: string
+          position: number
+          visit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          done?: boolean
+          id?: string
+          label: string
+          position?: number
+          visit_id: string
+        }
+        Update: {
+          done?: boolean
+          id?: string
+          label?: string
+          position?: number
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "field_visit_checklist_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "field_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      field_visit_photos: {
+        Row: {
+          caption: string
+          created_at: string
+          created_by: string
+          id: string
+          storage_path: string
+          visit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          caption?: string
+          created_at?: string
+          created_by: string
+          id?: string
+          storage_path: string
+          visit_id: string
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          storage_path?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "field_visit_photos_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "field_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      field_visits: {
+        Row: {
+          city: string | null
+          client_id: string | null
+          company_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          id: string
+          notes: string
+          producer_id: string
+          producer_name: string
+          purpose: string
+          rtv_id: string
+          rtv_name: string
+          scheduled_for: string
+          state: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          client_id?: string | null
+          company_id: string
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          notes?: string
+          producer_id: string
+          producer_name: string
+          purpose?: string
+          rtv_id: string
+          rtv_name: string
+          scheduled_for: string
+          state?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          city?: string | null
+          client_id?: string | null
+          company_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string
+          producer_id?: string
+          producer_name?: string
+          purpose?: string
+          rtv_id?: string
+          rtv_name?: string
+          scheduled_for?: string
+          state?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "field_visits_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "company_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "field_visits_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
@@ -1026,6 +1204,10 @@ export type Database = {
         Returns: string
       }
       accept_proposal: { Args: { p_proposal_id: string }; Returns: string }
+      add_field_visit_photo: {
+        Args: { p_caption?: string; p_path: string; p_visit_id: string }
+        Returns: string
+      }
       assign_quote_representative: {
         Args: {
           p_company_id: string
@@ -1038,14 +1220,21 @@ export type Database = {
         Args: { p_company: string }
         Returns: boolean
       }
+      can_manage_company_visits: {
+        Args: { p_company: string }
+        Returns: boolean
+      }
+      can_read_visit_photo: { Args: { p_name: string }; Returns: boolean }
       can_respond_company_quote: {
         Args: { p_company: string; p_request: string }
         Returns: boolean
       }
+      can_write_visit_photo: { Args: { p_name: string }; Returns: boolean }
       cancel_company_invitation: {
         Args: { p_invitation_id: string }
         Returns: undefined
       }
+      cancel_field_visit: { Args: { p_visit_id: string }; Returns: undefined }
       company_client_candidates: {
         Args: { p_company_id: string }
         Returns: {
@@ -1125,12 +1314,34 @@ export type Database = {
         Args: { p_client_id: string }
         Returns: undefined
       }
+      remove_field_visit_photo: {
+        Args: { p_photo_id: string }
+        Returns: string
+      }
       save_company_client: {
         Args: {
           p_assigned_rtv_id?: string
           p_company_id: string
           p_notes?: string
           p_producer_id: string
+        }
+        Returns: string
+      }
+      save_field_visit_report: {
+        Args: {
+          p_checklist: Json
+          p_complete?: boolean
+          p_notes: string
+          p_visit_id: string
+        }
+        Returns: undefined
+      }
+      schedule_field_visit: {
+        Args: {
+          p_client_id: string
+          p_purpose?: string
+          p_rtv_id?: string
+          p_scheduled_for: string
         }
         Returns: string
       }
@@ -1160,6 +1371,15 @@ export type Database = {
         Args: { p_client_id: string; p_notes?: string }
         Returns: undefined
       }
+      update_field_visit: {
+        Args: {
+          p_purpose?: string
+          p_rtv_id?: string
+          p_scheduled_for: string
+          p_visit_id: string
+        }
+        Returns: undefined
+      }
       update_order_status: {
         Args: {
           p_note?: string
@@ -1181,6 +1401,10 @@ export type Database = {
         Returns: string[]
       }
       user_company_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      visit_rtv_name: {
+        Args: { p_company: string; p_user: string }
+        Returns: string
+      }
     }
     Enums: {
       company_role:

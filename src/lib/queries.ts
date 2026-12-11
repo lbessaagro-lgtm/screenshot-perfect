@@ -220,6 +220,68 @@ export const companyClientCandidatesQuery = (companyId: string, enabled: boolean
     },
   });
 
+export const companyVisitsQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["company", companyId, "visits"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("field_visits")
+        .select("*, field_visit_checklist(done), field_visit_photos(id)")
+        .eq("company_id", companyId)
+        .order("scheduled_for", { ascending: false })
+        .limit(500);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const companyVisitChecklistQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["company", companyId, "visit-checklist"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("company_visit_checklist_items")
+        .select("*")
+        .eq("company_id", companyId)
+        .order("position")
+        .order("created_at");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const visitDetailQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["visit", id],
+    queryFn: async () => {
+      if (!UUID.test(id)) throw notFound();
+      const { data, error } = await supabase
+        .from("field_visits")
+        .select("*, companies(name), field_visit_checklist(*), field_visit_photos(*)")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw notFound();
+      return data;
+    },
+  });
+
+export const visitPhotoUrlsQuery = (paths: string[]) =>
+  queryOptions({
+    queryKey: ["visit-photo-urls", paths],
+    enabled: paths.length > 0,
+    staleTime: 30 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from("visit-photos")
+        .createSignedUrls(paths, 3600);
+      if (error) throw error;
+      return Object.fromEntries(
+        data.flatMap((item) => (item.path && item.signedUrl ? [[item.path, item.signedUrl]] : [])),
+      ) as Record<string, string>;
+    },
+  });
+
 export const companyInvitationsQuery = (companyId: string) =>
   queryOptions({
     queryKey: ["company", companyId, "invitations"],

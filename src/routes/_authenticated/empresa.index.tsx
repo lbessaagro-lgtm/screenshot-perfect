@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, ContactRound, Package, Users } from "lucide-react";
+import { ArrowRight, CalendarCheck, ContactRound, Package, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -289,6 +289,22 @@ function CompanyDashboard({
           <Button asChild variant="outline">
             <Link to="/empresa/clientes">
               <ContactRound aria-hidden="true" /> Abrir carteira
+            </Link>
+          </Button>
+        </div>
+      ) : null}
+
+      {roles.some(isCommercialRole) || anyRoleAllows(permissions, roles, "visitas") ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
+          <div>
+            <h2 className="text-xl font-bold">Visitas de campo</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Agenda, checklist, anotações e fotos das visitas aos clientes.
+            </p>
+          </div>
+          <Button asChild variant="outline">
+            <Link to="/empresa/visitas">
+              <CalendarCheck aria-hidden="true" /> Abrir visitas
             </Link>
           </Button>
         </div>

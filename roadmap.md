@@ -13,11 +13,11 @@
 - Hierarquia da revenda: níveis livres, quem responde a quem e permissões por perfil (catálogo, andamento dos pedidos, regiões)
 - Vínculos por período determinado e permissão configurável para acompanhar todas as cotações
 - Carteira de clientes: produtores que já cotaram, distribuição ao RTV, observações e acesso restrito
+- Visitas de campo: agenda, checklist da empresa, anotações, até 12 fotos, conclusão pelo RTV e visão da gestão
 
 ## Próximos
 
 - Envio automático dos convites por e-mail, com remetente “WeFarm” (aguarda um domínio próprio configurado)
-- Visitas de campo: agenda, checklist, relatório com fotos, visão do gestor
 - Aprovação do gestor e fila da logística, configuráveis por empresa
 
 ## Feito

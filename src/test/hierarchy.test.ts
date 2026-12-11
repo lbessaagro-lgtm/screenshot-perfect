@@ -30,6 +30,9 @@ describe("permissões por perfil", () => {
     expect(roleAllows([], "gestor", "clientes")).toBe(true);
     expect(roleAllows([], "representante", "clientes")).toBe(false);
     expect(roleAllows([], "logistica", "clientes")).toBe(false);
+    expect(roleAllows([], "gestor", "visitas")).toBe(true);
+    expect(roleAllows([], "representante", "visitas")).toBe(false);
+    expect(roleAllows([], "logistica", "visitas")).toBe(false);
   });
   it("a escolha da empresa substitui o padrão do perfil", () => {
     const rows = [

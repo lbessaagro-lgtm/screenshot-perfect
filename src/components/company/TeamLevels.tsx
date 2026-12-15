@@ -129,14 +129,16 @@ export function TeamLevels({ companyId, canEdit }: { companyId: string; canEdit:
   }
   return (
     <section className="pt-4" aria-labelledby="team-levels">
-      <h2 id="team-levels" className="text-xl font-bold">
+      <h2 id="team-levels" className="text-lg font-bold">
         Níveis da empresa
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
         Do nível mais alto para o mais baixo. Os nomes são livres e servem para organizar a equipe.
       </p>
       {!levels.length ? (
-        <p className="py-6 text-muted-foreground">Nenhum nível criado.</p>
+        <p className="mt-3 border bg-card px-4 py-5 text-sm text-muted-foreground">
+          Nenhum nível criado.
+        </p>
       ) : (
         <ol className="mt-4 divide-y border-y">
           {levels.map((level, index) => {
@@ -173,7 +175,7 @@ export function TeamLevels({ companyId, canEdit }: { companyId: string; canEdit:
                     <Button
                       type="button"
                       size="icon"
-                      variant="ghost"
+                      variant="outline"
                       title="Cancelar"
                       aria-label="Cancelar edição do nível"
                       onClick={() => setEditing(null)}
@@ -195,7 +197,7 @@ export function TeamLevels({ companyId, canEdit }: { companyId: string; canEdit:
                       <div className="flex shrink-0 gap-1">
                         <Button
                           size="icon"
-                          variant="ghost"
+                          variant="outline"
                           title="Subir nível"
                           aria-label={`Subir ${level.name}`}
                           disabled={index === 0 || move.isPending}
@@ -205,7 +207,7 @@ export function TeamLevels({ companyId, canEdit }: { companyId: string; canEdit:
                         </Button>
                         <Button
                           size="icon"
-                          variant="ghost"
+                          variant="outline"
                           title="Descer nível"
                           aria-label={`Descer ${level.name}`}
                           disabled={index === levels.length - 1 || move.isPending}
@@ -227,7 +229,7 @@ export function TeamLevels({ companyId, canEdit }: { companyId: string; canEdit:
                         </Button>
                         <Button
                           size="icon"
-                          variant="ghost"
+                          variant="outline"
                           title="Apagar nível"
                           aria-label={`Apagar ${level.name}`}
                           onClick={() => setRemoving(level)}

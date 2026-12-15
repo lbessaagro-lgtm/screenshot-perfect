@@ -3,6 +3,7 @@ import { Pencil, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { CityInput, UfSelect, selectClass } from "@/components/fields";
+import { DataTable, RowActions } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -93,64 +94,85 @@ export function ServiceAreas({ companyId, canEdit }: { companyId: string; canEdi
   }
   return (
     <section aria-labelledby="regioes">
-      <h2 id="regioes" className="text-xl font-bold">
+      <h2 id="regioes" className="text-lg font-bold">
         Regiões atendidas e responsáveis
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
         O responsável municipal tem prioridade sobre o estadual. Alterações valem para novas
         cotações; cotações abertas podem ser redirecionadas pela gestão.
       </p>
-      <ul className="mt-4 divide-y border-y">
-        {areas.map((area) => {
-          const member = members.find((member) => member.user_id === area.rtv_user_id);
-          return (
-            <li key={area.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-              <div className="min-w-0">
-                <p className="font-semibold">
+      <div className="mt-3">
+        <DataTable
+          caption="Regiões atendidas"
+          rows={areas}
+          rowKey={(area) => area.id}
+          empty="Nenhuma região cadastrada."
+          columns={[
+            {
+              key: "regiao",
+              header: "Região",
+              bare: true,
+              cell: (area) => (
+                <span className="font-semibold">
                   {area.city ? `${area.city}/${area.state}` : `Todo o estado de ${area.state}`}
-                </p>
-                <p className="mt-1 break-words text-sm text-muted-foreground">
-                  {member ? `RTV: ${memberLabel(member)}` : "Sem RTV · atendimento pela gestão"}
-                </p>
-              </div>
-              {canEdit ? (
-                <div className="flex gap-2">
-                  <Button
-                    size="icon"
-                    variant="outline"
-                    aria-label={`Editar região ${area.city ?? area.state}`}
-                    title="Editar região"
-                    onClick={() => {
-                      setEditing(area);
-                      setCity(area.city ?? "");
-                      setUf(area.state);
-                      setRtv(member ? member.user_id : "");
-                    }}
-                  >
-                    <Pencil aria-hidden="true" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label={`Remover região ${area.city ?? area.state}`}
-                    title="Remover região"
-                    onClick={() => setRemoving(area)}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-      {!areas.length ? (
-        <p className="py-6 text-muted-foreground">Nenhuma região cadastrada.</p>
-      ) : null}
+                </span>
+              ),
+            },
+            {
+              key: "rtv",
+              header: "Responsável",
+              cell: (area) => {
+                const member = members.find((member) => member.user_id === area.rtv_user_id);
+                return member ? `RTV: ${memberLabel(member)}` : "Sem RTV · atendimento pela gestão";
+              },
+            },
+            ...(canEdit
+              ? [
+                  {
+                    key: "acoes",
+                    header: "Ações",
+                    bare: true,
+                    align: "right" as const,
+                    cell: (area: (typeof areas)[number]) => {
+                      const member = members.find((member) => member.user_id === area.rtv_user_id);
+                      return (
+                        <RowActions>
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            aria-label={`Editar região ${area.city ?? area.state}`}
+                            title="Editar região"
+                            onClick={() => {
+                              setEditing(area);
+                              setCity(area.city ?? "");
+                              setUf(area.state);
+                              setRtv(member ? member.user_id : "");
+                            }}
+                          >
+                            <Pencil aria-hidden="true" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            aria-label={`Remover região ${area.city ?? area.state}`}
+                            title="Remover região"
+                            onClick={() => setRemoving(area)}
+                          >
+                            <Trash2 aria-hidden="true" />
+                          </Button>
+                        </RowActions>
+                      );
+                    },
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </div>
       {canEdit ? (
         <form
           onSubmit={submit}
-          className="mt-5 grid max-w-3xl gap-3 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]"
+          className="mt-3 grid gap-3 border bg-secondary p-3 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]"
         >
           <div className="space-y-2">
             <Label htmlFor="area-uf">Estado</Label>
@@ -183,7 +205,7 @@ export function ServiceAreas({ companyId, canEdit }: { companyId: string; canEdi
             </select>
           </div>
           <div className="flex gap-2 sm:col-span-3">
-            <Button type="submit" variant="outline" disabled={save.isPending}>
+            <Button type="submit" disabled={save.isPending}>
               {editing ? "Salvar região" : "Adicionar região"}
             </Button>
             {editing ? (

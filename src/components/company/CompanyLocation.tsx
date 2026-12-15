@@ -48,7 +48,7 @@ export function CompanyLocation({
   }
   return (
     <section aria-labelledby="company-location">
-      <h2 id="company-location" className="text-xl font-bold">
+      <h2 id="company-location" className="text-lg font-bold">
         Localização da sede
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">

@@ -78,7 +78,7 @@ export function VisitChecklistSettings({
   }
   return (
     <section aria-labelledby="visit-checklist" className="border-t pt-6">
-      <h2 id="visit-checklist" className="text-xl font-bold">
+      <h2 id="visit-checklist" className="text-lg font-bold">
         Checklist da empresa
       </h2>
       <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
@@ -98,7 +98,7 @@ export function VisitChecklistSettings({
                 <span className="flex shrink-0 gap-1">
                   <Button
                     size="icon"
-                    variant="ghost"
+                    variant="outline"
                     disabled={busy || index === 0}
                     aria-label={`Subir ${item.label}`}
                     onClick={() => move.mutate({ index, step: -1 })}
@@ -107,7 +107,7 @@ export function VisitChecklistSettings({
                   </Button>
                   <Button
                     size="icon"
-                    variant="ghost"
+                    variant="outline"
                     disabled={busy || index === items.length - 1}
                     aria-label={`Descer ${item.label}`}
                     onClick={() => move.mutate({ index, step: 1 })}
@@ -116,7 +116,7 @@ export function VisitChecklistSettings({
                   </Button>
                   <Button
                     size="icon"
-                    variant="ghost"
+                    variant="outline"
                     disabled={busy}
                     aria-label={`Remover ${item.label}`}
                     onClick={() => remove.mutate(item.id)}
@@ -129,7 +129,7 @@ export function VisitChecklistSettings({
           ))}
         </ol>
       ) : (
-        <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+        <p className="mt-4 border p-6 text-sm text-muted-foreground">
           {canEdit
             ? "Nenhum item ainda. Adicione o que deve ser conferido em cada visita."
             : "A gestão ainda não definiu um checklist para as visitas."}

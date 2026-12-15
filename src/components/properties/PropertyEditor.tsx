@@ -95,7 +95,7 @@ export function PropertyEditor({
       aria-labelledby="editar-propriedade"
     >
       <div className="flex items-start justify-between gap-3">
-        <h2 id="editar-propriedade" className="text-xl font-bold">
+        <h2 id="editar-propriedade" className="text-lg font-bold">
           {property
             ? "Editar propriedade"
             : imported
@@ -103,7 +103,7 @@ export function PropertyEditor({
               : "Nova propriedade"}
         </h2>
         <Button
-          variant="ghost"
+          variant="outline"
           size="icon"
           onClick={onClose}
           disabled={save.isPending}

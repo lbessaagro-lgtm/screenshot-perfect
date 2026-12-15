@@ -1,8 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, ClipboardList, MapPin, PackageCheck, Plus, Warehouse } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
+import {
+  AreaBanner,
+  DataTable,
+  RowActions,
+  SectionHeader,
+  StatStrip,
+  StatusTag,
+  recordCount,
+} from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, formatDate, formatDateTime, formatQty, hoursLeft } from "@/lib/format";
@@ -55,116 +64,127 @@ function ProducerDashboard() {
   const stock = aggregateReceivedStock(orders);
 
   return (
-    <div className="space-y-10">
-      <section className="bg-forest-gradient rounded-lg p-6 text-primary-foreground sm:p-9">
-        <h1 className="text-3xl font-bold sm:text-4xl">O que você precisa comprar?</h1>
-        <p className="mt-2 max-w-xl text-primary-foreground/80">
-          Descreva a compra uma vez e receba propostas das revendas que atendem a sua região.
-        </p>
-        <Button
-          asChild
-          size="lg"
-          className="mt-6 h-12 bg-lime px-6 text-base text-lime-foreground hover:bg-lime/90"
-        >
-          <Link to="/produtor/cotacao/nova">
-            <Plus aria-hidden="true" />
-            Solicitar cotação
-          </Link>
-        </Button>
-        <dl className="mt-8 grid gap-3 sm:grid-cols-3">
-          {[
+    <div className="space-y-8">
+      <div>
+        <AreaBanner
+          eyebrow="Painel de compras"
+          title="O que você precisa comprar?"
+          description="Descreva a compra uma vez e receba propostas das revendas que atendem a sua região."
+          action={
+            <Button
+              asChild
+              size="lg"
+              className="w-fit bg-lime text-lime-foreground hover:bg-lime/90"
+            >
+              <Link to="/produtor/cotacao/nova">
+                <Plus aria-hidden="true" />
+                Solicitar cotação
+              </Link>
+            </Button>
+          }
+        />
+        <StatStrip
+          stats={[
             { label: "Solicitações abertas", value: open.length },
             { label: "Propostas que você pode aceitar", value: acceptableTotal },
             { label: "Pedidos com entrega ou retirada pendente", value: pendingOrders.length },
-          ].map((s) => (
-            <div key={s.label} className="rounded-lg bg-primary-foreground/10 px-4 py-3">
-              <dd className="text-2xl font-bold">{s.value}</dd>
-              <dt className="text-sm text-primary-foreground/80">{s.label}</dt>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section
-        className="flex flex-wrap items-center justify-between gap-4 border-b pb-6"
-        aria-labelledby="minhas-propriedades"
-      >
-        <h2 id="minhas-propriedades" className="flex items-center gap-2 text-xl font-bold">
-          <MapPin className="size-5 text-primary" aria-hidden="true" />
-          Minhas propriedades
-        </h2>
-        <Button asChild variant="outline">
-          <Link to="/produtor/propriedades">
-            Gerenciar propriedades
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </Button>
-      </section>
+          ]}
+        />
+      </div>
 
       <section aria-labelledby="solicitacoes">
-        <h2 id="solicitacoes" className="flex items-center gap-2 text-xl font-bold">
-          <ClipboardList className="size-5 text-primary" aria-hidden="true" />
-          Suas solicitações
-        </h2>
-        {requests.length === 0 ? (
-          <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-            Você ainda não pediu nenhuma cotação. Comece pelo botão acima.
-          </p>
-        ) : (
-          <ul className="mt-4 grid gap-4 md:grid-cols-2">
-            {requests.map((r) => {
-              const responded = new Set(r.proposals.map((p) => p.company_id));
-              const left = hoursLeft(r.expires_at);
-              const canAccept = acceptable(r);
-              return (
-                <li key={r.id} className="rounded-lg border bg-card p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-semibold">
-                        {r.city}/{r.state} · {r.quote_request_items.length}{" "}
-                        {r.quote_request_items.length === 1 ? "produto" : "produtos"}
-                      </p>
-                      <p className="truncate text-sm text-muted-foreground">
-                        {r.quote_request_items.map((i) => i.product_name).join(", ")}
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
-                      {r.status === "aceita"
-                        ? "Proposta aceita"
-                        : r.status === "cancelada"
-                          ? "Cancelada"
-                          : left > 0
-                            ? `Respostas por mais ${left} h`
-                            : "Prazo de respostas encerrado"}
-                    </span>
-                  </div>
-                  <p className="mt-4 text-sm">
+        <SectionHeader
+          id="solicitacoes"
+          title="Suas solicitações"
+          hint={requests.length ? recordCount(requests.length, requests.length) : undefined}
+        />
+        <DataTable
+          caption="Suas solicitações de cotação"
+          rows={requests}
+          rowKey={(r) => r.id}
+          empty="Você ainda não pediu nenhuma cotação. Use o botão Solicitar cotação."
+          columns={[
+            {
+              key: "enviada",
+              header: "Enviada em",
+              cell: (r) => <span className="tabular-nums">{formatDateTime(r.created_at)}</span>,
+            },
+            {
+              key: "regiao",
+              header: "Município",
+              bare: true,
+              cell: (r) => (
+                <span className="font-semibold">
+                  {r.city}/{r.state}
+                </span>
+              ),
+            },
+            {
+              key: "produtos",
+              header: "Produtos",
+              className: "md:max-w-xs",
+              cell: (r) => (
+                <>
+                  {r.quote_request_items.length}{" "}
+                  {r.quote_request_items.length === 1 ? "produto" : "produtos"}
+                  <span className="block text-xs text-muted-foreground">
+                    {r.quote_request_items.map((i) => i.product_name).join(", ")}
+                  </span>
+                </>
+              ),
+            },
+            {
+              key: "respostas",
+              header: "Respostas",
+              cell: (r) => {
+                const responded = new Set(r.proposals.map((p) => p.company_id));
+                return (
+                  <>
                     <strong>
                       {responded.size} de {r.quote_request_suppliers.length}
                     </strong>{" "}
                     {r.quote_request_suppliers.length === 1
                       ? "revenda respondeu"
                       : "revendas responderam"}
-                  </p>
-                  <ul className="mt-2 flex flex-wrap gap-1.5">
-                    {r.quote_request_suppliers.map((s) => (
-                      <li
-                        key={s.company_id}
-                        className={
-                          responded.has(s.company_id)
-                            ? "rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-foreground"
-                            : "rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground"
-                        }
-                      >
-                        {s.companies?.name ?? "Revenda"}
-                        {responded.has(s.company_id) ? " · respondeu" : " · aguardando"}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs text-muted-foreground">
-                      Enviada em {formatDateTime(r.created_at)}
-                    </span>
+                    <ul className="mt-0.5 text-xs text-muted-foreground">
+                      {r.quote_request_suppliers.map((s) => (
+                        <li key={s.company_id}>
+                          {s.companies?.name ?? "Revenda"}
+                          {responded.has(s.company_id) ? " · respondeu" : " · aguardando"}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                );
+              },
+            },
+            {
+              key: "situacao",
+              header: "Situação",
+              cell: (r) => {
+                const left = hoursLeft(r.expires_at);
+                return (
+                  <StatusTag>
+                    {r.status === "aceita"
+                      ? "Proposta aceita"
+                      : r.status === "cancelada"
+                        ? "Cancelada"
+                        : left > 0
+                          ? `Respostas por mais ${left} h`
+                          : "Prazo de respostas encerrado"}
+                  </StatusTag>
+                );
+              },
+            },
+            {
+              key: "acao",
+              header: "Ação",
+              bare: true,
+              align: "right",
+              cell: (r) => {
+                const canAccept = acceptable(r);
+                return (
+                  <RowActions>
                     <Button asChild size="sm" variant={canAccept > 0 ? "default" : "outline"}>
                       <Link to="/produtor/cotacao/$id" params={{ id: r.id }}>
                         {canAccept > 0
@@ -173,74 +193,110 @@ function ProducerDashboard() {
                         <ArrowRight aria-hidden="true" />
                       </Link>
                     </Button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+                  </RowActions>
+                );
+              },
+            },
+          ]}
+        />
       </section>
 
       <section aria-labelledby="pedidos">
-        <h2 id="pedidos" className="flex items-center gap-2 text-xl font-bold">
-          <PackageCheck className="size-5 text-primary" aria-hidden="true" />
-          Pedidos
-        </h2>
-        {orders.length === 0 ? (
-          <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-            Os pedidos aparecem aqui depois que você aceitar uma proposta.
-          </p>
-        ) : (
-          <ul className="mt-4 space-y-3">
-            {orders.map((o) => (
-              <li
-                key={o.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-4"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{o.companies?.name ?? "Revenda"}</p>
-                  <p className="truncate text-sm text-muted-foreground">
-                    {DELIVERY_LABELS[o.delivery_type]} · {o.city}/{o.state}
-                    {o.desired_date ? ` · para ${formatDate(o.desired_date)}` : ""}
-                  </p>
-                  <p className="mt-1 text-sm">
-                    {orderSituationLabel(o)} · {formatBRL(Number(o.total))}
-                  </p>
-                </div>
-                <Button asChild size="sm" variant="outline">
-                  <Link to="/produtor/pedido/$id" params={{ id: o.id }}>
-                    Acompanhar
-                  </Link>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <SectionHeader
+          id="pedidos"
+          title="Pedidos"
+          hint={orders.length ? recordCount(orders.length, orders.length) : undefined}
+        />
+        <DataTable
+          caption="Seus pedidos"
+          rows={orders}
+          rowKey={(o) => o.id}
+          empty="Os pedidos aparecem aqui depois que você aceitar uma proposta."
+          columns={[
+            {
+              key: "revenda",
+              header: "Revenda",
+              bare: true,
+              cell: (o) => <span className="font-semibold">{o.companies?.name ?? "Revenda"}</span>,
+            },
+            {
+              key: "modalidade",
+              header: "Modalidade",
+              cell: (o) => DELIVERY_LABELS[o.delivery_type],
+            },
+            { key: "destino", header: "Município", cell: (o) => `${o.city}/${o.state}` },
+            {
+              key: "data",
+              header: "Data desejada",
+              cell: (o) => (
+                <span className="tabular-nums">
+                  {o.desired_date ? formatDate(o.desired_date) : "—"}
+                </span>
+              ),
+            },
+            {
+              key: "situacao",
+              header: "Situação",
+              cell: (o) => <StatusTag>{orderSituationLabel(o)}</StatusTag>,
+            },
+            {
+              key: "valor",
+              header: "Valor",
+              align: "right",
+              cell: (o) => (
+                <span className="font-semibold tabular-nums">{formatBRL(Number(o.total))}</span>
+              ),
+            },
+            {
+              key: "acao",
+              header: "Ação",
+              bare: true,
+              align: "right",
+              cell: (o) => (
+                <RowActions>
+                  <Button asChild size="sm" variant="outline">
+                    <Link to="/produtor/pedido/$id" params={{ id: o.id }}>
+                      Acompanhar <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </RowActions>
+              ),
+            },
+          ]}
+        />
       </section>
 
       {stock.length > 0 ? (
         <section aria-labelledby="estoque-recebido">
-          <h2 id="estoque-recebido" className="flex items-center gap-2 text-xl font-bold">
-            <Warehouse className="size-5 text-primary" aria-hidden="true" />
-            Estoque recebido
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Somente as quantidades que você confirmou como recebidas entram neste estoque.
-          </p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {stock.map((item) => (
-              <li
-                key={`${item.product_name}-${item.unit}`}
-                className="rounded-lg border bg-card p-4"
-              >
-                <p className="font-semibold">{item.product_name}</p>
-                <p className="mt-1 text-2xl font-bold text-primary">
-                  {formatQty(item.quantity)}{" "}
-                  <span className="text-base font-normal text-muted-foreground">{item.unit}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
+          <SectionHeader
+            id="estoque-recebido"
+            title="Estoque recebido"
+            hint="Somente as quantidades que você confirmou como recebidas entram neste estoque."
+          />
+          <div className="max-w-2xl">
+            <DataTable
+              caption="Estoque recebido"
+              rows={stock}
+              rowKey={(item) => `${item.product_name}-${item.unit}`}
+              columns={[
+                {
+                  key: "produto",
+                  header: "Produto",
+                  bare: true,
+                  cell: (item) => <span className="font-semibold">{item.product_name}</span>,
+                },
+                {
+                  key: "quantidade",
+                  header: "Quantidade",
+                  align: "right",
+                  cell: (item) => (
+                    <span className="font-semibold tabular-nums">{formatQty(item.quantity)}</span>
+                  ),
+                },
+                { key: "unidade", header: "Unidade", cell: (item) => item.unit },
+              ]}
+            />
+          </div>
         </section>
       ) : null}
     </div>

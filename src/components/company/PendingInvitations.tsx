@@ -27,7 +27,7 @@ export function PendingInvitations() {
   if (!invitations.length) return null;
   return (
     <section className="mb-8 border-b pb-6" aria-labelledby="pending-invitations">
-      <h2 id="pending-invitations" className="text-xl font-bold">
+      <h2 id="pending-invitations" className="text-lg font-bold">
         Convites para você
       </h2>
       <ul className="mt-4 divide-y">

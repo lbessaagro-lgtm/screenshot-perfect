@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Plus, Search, Star, Trash2 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CityInput, UfSelect, selectClass } from "@/components/fields";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
+import { Trail } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -296,15 +297,9 @@ function NewQuotePage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <Link
-        to="/produtor"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Voltar ao painel
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold">Solicitar cotação</h1>
+    <div className="max-w-3xl">
+      <Trail trail={[{ label: "Comprar", to: "/produtor" }, { label: "Nova cotação" }]} />
+      <h1 className="mt-3 text-2xl font-bold sm:text-[1.75rem]">Solicitar cotação</h1>
 
       <ol className="mt-6 grid grid-cols-5 gap-2" aria-label="Passos da cotação">
         {STEPS.map((label, i) => (
@@ -315,9 +310,7 @@ function NewQuotePage() {
               onClick={() => setStep(i)}
               className="w-full cursor-pointer text-left disabled:cursor-default"
             >
-              <span
-                className={cn("block h-1.5 rounded-full", i <= step ? "bg-primary" : "bg-border")}
-              />
+              <span className={cn("block h-1.5", i <= step ? "bg-primary" : "bg-border")} />
               <span
                 className={cn(
                   "mt-2 block text-xs font-semibold",
@@ -336,7 +329,7 @@ function NewQuotePage() {
         {step === 0 ? (
           <section className="space-y-5">
             <div>
-              <h2 className="text-xl font-bold">Onde você quer comprar?</h2>
+              <h2 className="text-lg font-bold">Onde você quer comprar?</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 O município já é suficiente para receber propostas e retirar na revenda.
               </p>
@@ -407,7 +400,7 @@ function NewQuotePage() {
         {step === 1 ? (
           <section className="space-y-5">
             <div>
-              <h2 className="text-xl font-bold">Quais produtos você precisa?</h2>
+              <h2 className="text-lg font-bold">Quais produtos você precisa?</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Busque por nome comercial, composição ou categoria e monte uma lista única.
               </p>
@@ -528,7 +521,7 @@ function NewQuotePage() {
                         <Button
                           type="button"
                           size="icon"
-                          variant="ghost"
+                          variant="outline"
                           aria-label={`Remover ${i.product_name}`}
                           onClick={() => setItems((list) => list.filter((x) => x.key !== i.key))}
                         >
@@ -586,7 +579,7 @@ function NewQuotePage() {
         {step === 2 ? (
           <section className="space-y-6">
             <div>
-              <h2 className="text-xl font-bold">Condições comerciais</h2>
+              <h2 className="text-lg font-bold">Condições comerciais</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Em quanto tempo quer receber as respostas?
               </p>
@@ -642,7 +635,7 @@ function NewQuotePage() {
         {step === 3 ? (
           <section className="space-y-5">
             <div>
-              <h2 className="text-xl font-bold">Entrega ou retirada</h2>
+              <h2 className="text-lg font-bold">Entrega ou retirada</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Cadastrar uma fazenda é opcional.
               </p>
@@ -755,7 +748,7 @@ function NewQuotePage() {
         {step === 4 ? (
           <section className="space-y-5">
             <div>
-              <h2 className="text-xl font-bold">De quem você quer receber propostas?</h2>
+              <h2 className="text-lg font-bold">De quem você quer receber propostas?</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Empresas que atendem {city}/{uf}. Em cada uma, a solicitação chega ao representante
                 da região.
@@ -837,7 +830,7 @@ function NewQuotePage() {
             {suppliersQuery.isLoading ? (
               <p className="text-sm text-muted-foreground">Buscando empresas…</p>
             ) : shownSuppliers.length === 0 ? (
-              <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
+              <p className="rounded-xl border p-5 text-sm text-muted-foreground">
                 {radiusKm !== null
                   ? "Nenhuma revenda atende aos filtros de distância e favoritos. Aumente a distância ou escolha Sem limite."
                   : onlyFavorites
@@ -885,7 +878,7 @@ function NewQuotePage() {
                       <Button
                         type="button"
                         size="icon"
-                        variant="ghost"
+                        variant="outline"
                         aria-pressed={fav}
                         aria-label={fav ? `Remover ${s.name} dos favoritos` : `Favoritar ${s.name}`}
                         onClick={() => favoriteMutation.mutate(s.id)}
@@ -1029,7 +1022,7 @@ function PropertyForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid gap-3 rounded-xl border border-dashed p-4"
+      className="grid gap-3 rounded-xl border p-4"
       aria-label="Cadastrar propriedade"
     >
       <p className="text-sm font-semibold">Nova propriedade</p>

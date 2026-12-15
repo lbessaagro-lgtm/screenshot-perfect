@@ -1,13 +1,20 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, Check, MapPin, Pencil, Plus, Upload } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Check, Pencil, Plus, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { PropertyEditor, type Property } from "@/components/properties/PropertyEditor";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
+import {
+  DataTable,
+  FilterField,
+  PageHeader,
+  RowActions,
+  Toolbar,
+  recordCount,
+} from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { readPropertyFile, type ImportedProperty } from "@/lib/properties";
 import { propertiesQuery } from "@/lib/queries";
 
@@ -79,44 +86,38 @@ function PropertiesPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <Button asChild variant="ghost" size="sm">
-        <Link to="/produtor">
-          <ArrowLeft />
-          Painel do produtor
-        </Link>
-      </Button>
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-6">
-        <div>
-          <h1 className="text-3xl font-bold">Minhas propriedades</h1>
-          <p className="mt-2 text-muted-foreground">
-            {properties.length}{" "}
-            {properties.length === 1 ? "propriedade cadastrada" : "propriedades cadastradas"}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Button
-            variant="outline"
-            disabled={busy || Boolean(editor)}
-            onClick={() => fileInput.current?.click()}
-          >
-            <Upload />
-            {busy ? "Lendo arquivo…" : "Importar KML/KMZ"}
-          </Button>
-          <Button disabled={Boolean(editor)} onClick={() => setEditor({ kind: "new" })}>
-            <Plus />
-            Nova propriedade
-          </Button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept=".kml,.kmz"
-            className="hidden"
-            aria-label="Arquivo de propriedades"
-            onChange={(e) => void importFile(e.target.files?.[0])}
-          />
-        </div>
-      </header>
+    <div className="space-y-6">
+      <PageHeader
+        trail={[{ label: "Comprar", to: "/produtor" }, { label: "Propriedades" }]}
+        title="Minhas propriedades"
+        summary={`${properties.length} ${
+          properties.length === 1 ? "propriedade cadastrada" : "propriedades cadastradas"
+        }`}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              disabled={busy || Boolean(editor)}
+              onClick={() => fileInput.current?.click()}
+            >
+              <Upload />
+              {busy ? "Lendo arquivo…" : "Importar KML/KMZ"}
+            </Button>
+            <Button disabled={Boolean(editor)} onClick={() => setEditor({ kind: "new" })}>
+              <Plus />
+              Nova propriedade
+            </Button>
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".kml,.kmz"
+              className="hidden"
+              aria-label="Arquivo de propriedades"
+              onChange={(e) => void importFile(e.target.files?.[0])}
+            />
+          </>
+        }
+      />
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}
@@ -126,7 +127,7 @@ function PropertiesPage() {
         <section className="border-b pb-6" aria-labelledby="importacao">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 id="importacao" className="text-xl font-bold">
+              <h2 id="importacao" className="text-lg font-bold">
                 Propriedades do arquivo
               </h2>
               <p className="mt-1 break-all text-sm text-muted-foreground">
@@ -170,71 +171,107 @@ function PropertiesPage() {
       ) : null}
       <div className={editor ? "grid gap-8 lg:grid-cols-2" : ""}>
         <section className="min-w-0" aria-labelledby="propriedades-salvas">
-          <h2 id="propriedades-salvas" className="text-xl font-bold">
+          <h2 id="propriedades-salvas" className="sr-only">
             Propriedades cadastradas
           </h2>
-          <div className="mt-4 max-w-md space-y-2">
-            <Label htmlFor="property-search" className="sr-only">
-              Buscar propriedade
-            </Label>
-            <Input
-              id="property-search"
-              placeholder="Buscar por nome ou município"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+          <div className="space-y-3">
+            <Toolbar count={recordCount(visible.length, properties.length)}>
+              <FilterField
+                label="Pesquisar"
+                htmlFor="property-search"
+                className="sm:max-w-xl sm:flex-1"
+              >
+                <Input
+                  id="property-search"
+                  type="search"
+                  placeholder="Nome ou município"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </FilterField>
+            </Toolbar>
+            <DataTable
+              caption="Propriedades cadastradas"
+              rows={visible}
+              rowKey={(property) => property.id}
+              empty={
+                properties.length
+                  ? "Nenhuma propriedade encontrada."
+                  : "Você ainda não tem propriedades cadastradas."
+              }
+              columns={[
+                {
+                  key: "nome",
+                  header: "Propriedade",
+                  bare: true,
+                  cell: (property) => <span className="font-semibold">{property.name}</span>,
+                },
+                {
+                  key: "municipio",
+                  header: "Município",
+                  cell: (property) => `${property.city}/${property.state}`,
+                },
+                {
+                  key: "endereco",
+                  header: "Endereço",
+                  className: "md:max-w-xs",
+                  cell: (property) =>
+                    property.address || property.reference ? (
+                      <>
+                        {property.address ? (
+                          <span className="block whitespace-pre-wrap">{property.address}</span>
+                        ) : null}
+                        {property.reference ? (
+                          <span className="block text-xs whitespace-pre-wrap text-muted-foreground">
+                            {property.reference}
+                          </span>
+                        ) : null}
+                      </>
+                    ) : (
+                      "—"
+                    ),
+                },
+                {
+                  key: "local",
+                  header: "Coordenadas",
+                  cell: (property) => (
+                    <>
+                      <span className="tabular-nums">
+                        {property.latitude !== null && property.longitude !== null
+                          ? `${property.latitude.toFixed(6)}, ${property.longitude.toFixed(6)}`
+                          : "—"}
+                      </span>
+                      {property.source_filename ? (
+                        <span className="block text-xs break-all text-muted-foreground">
+                          Origem: {property.source_filename}
+                        </span>
+                      ) : null}
+                    </>
+                  ),
+                },
+                {
+                  key: "acoes",
+                  header: "Ações",
+                  bare: true,
+                  align: "right",
+                  cell: (property) => (
+                    <RowActions>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        disabled={Boolean(editor)}
+                        title={`Editar ${property.name}`}
+                        aria-label={`Editar ${property.name}`}
+                        onClick={() => setEditor({ kind: "edit", property })}
+                      >
+                        <Pencil />
+                      </Button>
+                    </RowActions>
+                  ),
+                },
+              ]}
             />
           </div>
-          {!visible.length ? (
-            <p className="mt-6 text-sm text-muted-foreground">
-              {properties.length
-                ? "Nenhuma propriedade encontrada."
-                : "Você ainda não tem propriedades cadastradas."}
-            </p>
-          ) : (
-            <ul className="mt-5 divide-y">
-              {visible.map((property) => (
-                <li key={property.id} className="flex items-start justify-between gap-3 py-5">
-                  <div className="min-w-0">
-                    <h3 className="break-words text-lg font-semibold">{property.name}</h3>
-                    <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                      <MapPin className="size-4 shrink-0" />
-                      {property.city}/{property.state}
-                    </p>
-                    {property.address ? (
-                      <p className="mt-2 whitespace-pre-wrap break-words text-sm">
-                        {property.address}
-                      </p>
-                    ) : null}
-                    {property.reference ? (
-                      <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">
-                        {property.reference}
-                      </p>
-                    ) : null}
-                    {property.latitude !== null && property.longitude !== null ? (
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        {property.latitude.toFixed(6)}, {property.longitude.toFixed(6)}
-                      </p>
-                    ) : null}
-                    {property.source_filename ? (
-                      <p className="mt-1 break-all text-xs text-muted-foreground">
-                        Origem: {property.source_filename}
-                      </p>
-                    ) : null}
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    disabled={Boolean(editor)}
-                    title={`Editar ${property.name}`}
-                    aria-label={`Editar ${property.name}`}
-                    onClick={() => setEditor({ kind: "edit", property })}
-                  >
-                    <Pencil />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
         </section>
         {editor ? (
           <PropertyEditor

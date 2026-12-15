@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { selectClass } from "@/components/fields";
+import { DataTable, PageHeader, RowActions, SectionHeader, StatusTag } from "@/components/layout";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -69,9 +70,6 @@ function OrdersPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/empresa" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-        <ArrowLeft className="size-4" /> Voltar à empresa
-      </Link>
       {companies.length > 1 && company ? (
         <div className="max-w-sm space-y-2">
           <Label htmlFor="orders-company">Empresa</Label>
@@ -93,7 +91,7 @@ function OrdersPage() {
         <CompanyOrders key={company.id} company={company} roles={roles} />
       ) : (
         <div>
-          <h1 className="text-3xl font-bold">Pedidos e logística</h1>
+          <h1 className="text-2xl font-bold sm:text-[1.75rem]">Pedidos e logística</h1>
           <p className="mt-4 text-muted-foreground">Você ainda não faz parte de uma empresa.</p>
           <Button asChild className="mt-6">
             <Link to="/empresa">Cadastrar empresa</Link>
@@ -118,11 +116,13 @@ function CompanyOrders({
   const queues = splitOrderQueues(orders);
 
   return (
-    <div className="space-y-10">
-      <div>
-        <h1 className="text-3xl font-bold">Pedidos e logística</h1>
-        <p className="mt-2 text-muted-foreground">{company.name}</p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader
+        trail={[{ label: "Vender", to: "/empresa" }, { label: "Pedidos e logística" }]}
+        eyebrow={company.name}
+        title="Pedidos e logística"
+        summary={`${orders.length} ${orders.length === 1 ? "pedido" : "pedidos"} · ${queues.logistics.length} na fila da logística`}
+      />
 
       <ApprovalRule company={company} canEdit={roles.includes("administrador")} />
 
@@ -207,7 +207,7 @@ function ApprovalRule({
       toast.error(error instanceof Error ? error.message : "Não foi possível alterar a regra."),
   });
   return (
-    <section className="border bg-secondary p-5" aria-labelledby="regra-aprovacao">
+    <section className="border bg-secondary p-4" aria-labelledby="regra-aprovacao">
       <h2 id="regra-aprovacao" className="text-lg font-bold">
         Regra da revenda
       </h2>
@@ -267,41 +267,74 @@ function OrderList({
 }) {
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="text-xl font-bold">
-        {title} ({orders.length})
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">{hint}</p>
-      {orders.length === 0 ? (
-        <p className="mt-4 border border-dashed p-6 text-sm text-muted-foreground">{empty}</p>
-      ) : (
-        <ul className="mt-4 space-y-3">
-          {orders.map((order) => (
-            <li
-              key={order.id}
-              className="grid gap-3 border bg-card p-4 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
-            >
-              <div className="min-w-0">
-                <p className="break-words font-semibold">
-                  {order.quote_requests?.producer_name || "Produtor"} · {order.city}/{order.state}
-                </p>
-                <p className="break-words text-muted-foreground">
-                  {order.order_items.map((item) => item.product_name).join(", ") || "Sem produtos"}
-                </p>
-                <p className="mt-1 break-words">
-                  {formatBRL(Number(order.total))} · {DELIVERY_LABELS[order.delivery_type]} · Data
-                  desejada: {formatDate(order.desired_date)}
-                </p>
-                <p className="mt-1 font-medium">{orderSituationLabel(order)}</p>
-              </div>
-              <Button asChild size="sm" variant={highlight ? "default" : "outline"}>
-                <Link to="/empresa/pedido/$id" params={{ id: order.id }}>
-                  {action} <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <SectionHeader id={id} title={`${title} (${orders.length})`} hint={hint} />
+      <DataTable
+        caption={title}
+        rows={orders}
+        rowKey={(order) => order.id}
+        empty={empty}
+        columns={[
+          {
+            key: "produtor",
+            header: "Produtor",
+            bare: true,
+            cell: (order) => (
+              <span className="font-semibold">
+                {order.quote_requests?.producer_name || "Produtor"}
+              </span>
+            ),
+          },
+          {
+            key: "municipio",
+            header: "Município",
+            cell: (order) => `${order.city}/${order.state}`,
+          },
+          {
+            key: "produtos",
+            header: "Produtos",
+            cell: (order) =>
+              order.order_items.map((item) => item.product_name).join(", ") || "Sem produtos",
+          },
+          {
+            key: "modalidade",
+            header: "Modalidade",
+            cell: (order) => DELIVERY_LABELS[order.delivery_type],
+          },
+          {
+            key: "data",
+            header: "Data desejada",
+            cell: (order) => <span className="tabular-nums">{formatDate(order.desired_date)}</span>,
+          },
+          {
+            key: "situacao",
+            header: "Situação",
+            cell: (order) => <StatusTag>{orderSituationLabel(order)}</StatusTag>,
+          },
+          {
+            key: "valor",
+            header: "Valor",
+            align: "right",
+            cell: (order) => (
+              <span className="font-semibold tabular-nums">{formatBRL(Number(order.total))}</span>
+            ),
+          },
+          {
+            key: "acao",
+            header: "Ação",
+            bare: true,
+            align: "right",
+            cell: (order) => (
+              <RowActions>
+                <Button asChild size="sm" variant={highlight ? "default" : "outline"}>
+                  <Link to="/empresa/pedido/$id" params={{ id: order.id }}>
+                    {action} <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              </RowActions>
+            ),
+          },
+        ]}
+      />
     </section>
   );
 }

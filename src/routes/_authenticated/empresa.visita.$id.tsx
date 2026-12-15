@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Camera, Trash2 } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Camera, Trash2 } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 import { selectClass } from "@/components/fields";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
+import { Trail } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -119,16 +120,19 @@ function VisitPage() {
 
   return (
     <div className="space-y-8">
-      <Link
-        to="/empresa/visitas"
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground"
-      >
-        <ArrowLeft className="size-4" /> Voltar às visitas
-      </Link>
+      <Trail
+        trail={[
+          { label: "Vender", to: "/empresa" },
+          { label: "Visitas de campo", to: "/empresa/visitas" },
+          { label: "Visita" },
+        ]}
+      />
       <header className="grid gap-4 border-b pb-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">{visit.companies?.name}</p>
-          <h1 className="mt-1 break-words text-3xl font-bold">{visit.producer_name}</h1>
+          <h1 className="mt-1 break-words text-2xl font-bold sm:text-[1.75rem]">
+            {visit.producer_name}
+          </h1>
           <dl className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
             <div>
               <dt className="text-muted-foreground">Situação</dt>
@@ -169,7 +173,7 @@ function VisitPage() {
             <Button variant="outline" onClick={() => setChanging(true)}>
               Reagendar
             </Button>
-            <Button variant="ghost" onClick={() => setCancelling(true)}>
+            <Button variant="outline" onClick={() => setCancelling(true)}>
               Cancelar visita
             </Button>
           </div>
@@ -361,14 +365,14 @@ function VisitReport({
   return (
     <form onSubmit={submit} className="space-y-8">
       {!canFill && visit.status === "agendada" ? (
-        <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="border p-4 text-sm text-muted-foreground">
           {visit.rtv_id === userId
             ? "Esta visita não pode ser alterada."
             : "Somente o responsável pela visita preenche o relatório. Você acompanha o andamento por aqui."}
         </p>
       ) : null}
       <section aria-labelledby="visit-items">
-        <h2 id="visit-items" className="text-xl font-bold">
+        <h2 id="visit-items" className="text-lg font-bold">
           Checklist
         </h2>
         {items.length ? (
@@ -399,14 +403,14 @@ function VisitReport({
             </ul>
           </>
         ) : (
-          <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+          <p className="mt-4 border p-6 text-sm text-muted-foreground">
             A empresa não tinha um checklist quando esta visita foi agendada.
           </p>
         )}
       </section>
 
       <section aria-labelledby="visit-notes-title" className="space-y-2">
-        <h2 id="visit-notes-title" className="text-xl font-bold">
+        <h2 id="visit-notes-title" className="text-lg font-bold">
           Anotações
         </h2>
         {canFill ? (
@@ -437,7 +441,7 @@ function VisitReport({
       <section aria-labelledby="visit-photos-title">
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <div>
-            <h2 id="visit-photos-title" className="text-xl font-bold">
+            <h2 id="visit-photos-title" className="text-lg font-bold">
               Fotos
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -507,7 +511,7 @@ function VisitReport({
             })}
           </ul>
         ) : (
-          <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+          <p className="mt-4 border p-6 text-sm text-muted-foreground">
             Nenhuma foto nesta visita.
           </p>
         )}

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Copy, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Copy, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { PendingInvitations } from "@/components/company/PendingInvitations";
@@ -9,6 +9,15 @@ import { RolePermissions } from "@/components/company/RolePermissions";
 import { TeamLevels } from "@/components/company/TeamLevels";
 import { TeamStructure } from "@/components/company/TeamStructure";
 import { selectClass } from "@/components/fields";
+import {
+  DataTable,
+  FilterField,
+  PageHeader,
+  RowActions,
+  StatusTag,
+  Toolbar,
+  recordCount,
+} from "@/components/layout";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import {
@@ -114,9 +123,6 @@ function TeamPage() {
     : false;
   return (
     <div className="space-y-6">
-      <Link to="/empresa" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-        <ArrowLeft className="size-4" /> Voltar à empresa
-      </Link>
       <PendingInvitations />
       {companies.length > 1 && company ? (
         <div className="max-w-sm space-y-2">
@@ -144,7 +150,7 @@ function TeamPage() {
         />
       ) : (
         <div>
-          <h1 className="text-3xl font-bold">Equipe da revenda</h1>
+          <h1 className="text-2xl font-bold sm:text-[1.75rem]">Equipe da revenda</h1>
           <p className="mt-4 text-muted-foreground">Você ainda não faz parte de uma empresa.</p>
           <Button asChild className="mt-6">
             <Link to="/empresa">Cadastrar empresa</Link>
@@ -229,127 +235,160 @@ function CompanyTeam({
   );
   return (
     <>
-      <header className="flex flex-wrap justify-between gap-4 border-b pb-6">
-        <div>
-          <p className="text-sm text-muted-foreground">{companyName}</p>
-          <h1 className="mt-1 text-3xl font-bold">Equipe da revenda</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {new Set(members.map((member) => member.user_id)).size} pessoas · {members.length}{" "}
-            vínculos
-          </p>
-        </div>
-        {canEdit ? (
-          <Button onClick={() => setInviting(true)}>
-            <Plus aria-hidden="true" /> Convidar pessoa
-          </Button>
-        ) : null}
-      </header>
-      <Input
-        aria-label="Buscar integrantes"
-        placeholder="Buscar nome, cargo ou perfil"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
+      <PageHeader
+        trail={[{ label: "Vender", to: "/empresa" }, { label: "Equipe" }]}
+        eyebrow={companyName}
+        title="Equipe da revenda"
+        summary={`${new Set(members.map((member) => member.user_id)).size} pessoas · ${members.length} vínculos`}
+        actions={
+          canEdit ? (
+            <Button onClick={() => setInviting(true)}>
+              <Plus aria-hidden="true" /> Convidar pessoa
+            </Button>
+          ) : null
+        }
       />
-      <ul className="divide-y border-y">
-        {filtered.map((member) => (
-          <li key={member.id} className="flex flex-wrap items-center justify-between gap-4 py-5">
-            <div className="min-w-0 flex-1">
-              <h2 className="break-words font-semibold">
+      <Toolbar count={recordCount(filtered.length, members.length)}>
+        <FilterField label="Pesquisar" htmlFor="team-search" className="sm:max-w-xl sm:flex-1">
+          <Input
+            id="team-search"
+            type="search"
+            placeholder="Nome, cargo ou perfil"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </FilterField>
+      </Toolbar>
+      <DataTable
+        caption="Integrantes da equipe"
+        rows={filtered}
+        rowKey={(member) => member.id}
+        empty="Nenhum integrante encontrado."
+        columns={[
+          {
+            key: "nome",
+            header: "Nome",
+            bare: true,
+            cell: (member) => (
+              <span className="font-semibold">
                 {member.display_name || member.title || "Integrante da equipe"}
-              </h2>
-              <p className="mt-1 break-words text-sm text-muted-foreground">
-                {[
-                  TEAM_ROLE_LABELS[member.role],
-                  member.title,
-                  levels.find((level) => level.id === member.level_id)?.name,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              {members
-                .filter((leader) => leader.id === member.leader_member_id)
-                .map((leader) => (
-                  <p key={leader.id} className="mt-1 break-words text-sm text-muted-foreground">
-                    Responde a {memberName(leader)}
-                  </p>
-                ))}
-              <p className="mt-1 text-sm text-muted-foreground">{memberPeriodLabel(member)}</p>
-            </div>
-            {canEdit ? (
-              <div className="flex gap-2">
-                <Button
-                  size="icon"
-                  variant="outline"
-                  title="Editar vínculo"
-                  aria-label={`Editar ${member.display_name || member.title || "integrante"}`}
-                  onClick={() => setEditing(member)}
-                >
-                  <Pencil aria-hidden="true" />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  title="Remover vínculo"
-                  aria-label={`Remover ${member.display_name || member.title || "integrante"}`}
-                  disabled={!canChangeMemberRole(member.role, null, administratorCount)}
-                  onClick={() => setRemoving(member)}
-                >
-                  <Trash2 aria-hidden="true" />
-                </Button>
-              </div>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      {!filtered.length ? (
-        <p className="py-8 text-muted-foreground">Nenhum integrante encontrado.</p>
-      ) : null}
+              </span>
+            ),
+          },
+          { key: "perfil", header: "Perfil", cell: (member) => TEAM_ROLE_LABELS[member.role] },
+          { key: "cargo", header: "Cargo", cell: (member) => member.title || "—" },
+          {
+            key: "nivel",
+            header: "Nível",
+            cell: (member) => levels.find((level) => level.id === member.level_id)?.name ?? "—",
+          },
+          {
+            key: "lider",
+            header: "Responde a",
+            cell: (member) => {
+              const leader = members.find((other) => other.id === member.leader_member_id);
+              return leader ? memberName(leader) : "—";
+            },
+          },
+          { key: "vinculo", header: "Vínculo", cell: (member) => memberPeriodLabel(member) },
+          ...(canEdit
+            ? [
+                {
+                  key: "acoes",
+                  header: "Ações",
+                  bare: true,
+                  align: "right" as const,
+                  cell: (member: Member) => (
+                    <RowActions>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        title="Editar vínculo"
+                        aria-label={`Editar ${member.display_name || member.title || "integrante"}`}
+                        onClick={() => setEditing(member)}
+                      >
+                        <Pencil aria-hidden="true" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        title="Remover vínculo"
+                        aria-label={`Remover ${member.display_name || member.title || "integrante"}`}
+                        disabled={!canChangeMemberRole(member.role, null, administratorCount)}
+                        onClick={() => setRemoving(member)}
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    </RowActions>
+                  ),
+                },
+              ]
+            : []),
+        ]}
+      />
       <TeamStructure members={members} levels={levels} />
       <TeamLevels companyId={companyId} canEdit={canEdit} />
       <RolePermissions companyId={companyId} canEdit={canEdit} />
       <PriceAutonomy companyId={companyId} />
       {canEdit ? (
         <section className="pt-4" aria-labelledby="team-invitations">
-          <h2 id="team-invitations" className="text-xl font-bold">
+          <h2 id="team-invitations" className="text-lg font-bold">
             Convites da empresa
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Validade de 7 dias. Compartilhe o convite com a pessoa; não há envio automático por
             e-mail.
           </p>
-          {!invitations.length ? (
-            <p className="py-8 text-muted-foreground">Nenhum convite criado.</p>
-          ) : (
-            <ul className="mt-4 divide-y">
-              {invitations.map((invite) => {
-                const status = invitationStatus(invite);
-                return (
-                  <li
-                    key={invite.id}
-                    className="flex flex-wrap items-center justify-between gap-4 py-4"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="break-all font-semibold">{invite.email}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {TEAM_ROLE_LABELS[invite.role]}
-                        {invite.title ? ` · ${invite.title}` : ""}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
+          <div className="mt-3">
+            <DataTable
+              caption="Convites da empresa"
+              rows={invitations}
+              rowKey={(invite) => invite.id}
+              empty="Nenhum convite criado."
+              columns={[
+                {
+                  key: "email",
+                  header: "E-mail",
+                  bare: true,
+                  cell: (invite) => <span className="font-semibold break-all">{invite.email}</span>,
+                },
+                {
+                  key: "perfil",
+                  header: "Perfil",
+                  cell: (invite) => TEAM_ROLE_LABELS[invite.role],
+                },
+                { key: "cargo", header: "Cargo", cell: (invite) => invite.title || "—" },
+                {
+                  key: "situacao",
+                  header: "Situação",
+                  cell: (invite) => (
+                    <StatusTag>
+                      {(
                         {
-                          (
-                            {
-                              pendente: "Pendente",
-                              aceito: "Aceito",
-                              cancelado: "Cancelado",
-                              expirado: "Expirado",
-                            } as Record<string, string>
-                          )[status]
-                        }{" "}
-                        · válido até {formatDateTime(invite.expires_at)}
-                      </p>
-                    </div>
-                    {status === "pendente" ? (
-                      <div className="flex gap-2">
+                          pendente: "Pendente",
+                          aceito: "Aceito",
+                          cancelado: "Cancelado",
+                          expirado: "Expirado",
+                        } as Record<string, string>
+                      )[invitationStatus(invite)] ?? "—"}
+                    </StatusTag>
+                  ),
+                },
+                {
+                  key: "validade",
+                  header: "Válido até",
+                  cell: (invite) => (
+                    <span className="tabular-nums">{formatDateTime(invite.expires_at)}</span>
+                  ),
+                },
+                {
+                  key: "acoes",
+                  header: "Ações",
+                  bare: true,
+                  align: "right",
+                  cell: (invite) =>
+                    invitationStatus(invite) === "pendente" ? (
+                      <RowActions>
                         <Button
                           size="icon"
                           variant="outline"
@@ -361,20 +400,19 @@ function CompanyTeam({
                         </Button>
                         <Button
                           size="icon"
-                          variant="ghost"
+                          variant="outline"
                           title="Cancelar convite"
                           aria-label={`Cancelar convite para ${invite.email}`}
                           onClick={() => setCancelling(invite)}
                         >
                           <X aria-hidden="true" />
                         </Button>
-                      </div>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+                      </RowActions>
+                    ) : null,
+                },
+              ]}
+            />
+          </div>
         </section>
       ) : null}
       <Dialog

@@ -1,9 +1,19 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, CalendarPlus } from "lucide-react";
+import { ArrowRight, CalendarPlus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { selectClass } from "@/components/fields";
+import {
+  DataTable,
+  FilterField,
+  PageHeader,
+  RowActions,
+  SectionHeader,
+  StatusTag,
+  Toolbar,
+  recordCount,
+} from "@/components/layout";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import {
@@ -97,9 +107,6 @@ function VisitsPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/empresa" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-        <ArrowLeft className="size-4" /> Voltar à empresa
-      </Link>
       {companies.length > 1 && company ? (
         <div className="max-w-sm space-y-2">
           <Label htmlFor="visits-company">Empresa</Label>
@@ -127,7 +134,7 @@ function VisitsPage() {
         />
       ) : (
         <div>
-          <h1 className="text-3xl font-bold">Visitas de campo</h1>
+          <h1 className="text-2xl font-bold sm:text-[1.75rem]">Visitas de campo</h1>
           <p className="mt-4 text-muted-foreground">Você ainda não faz parte de uma empresa.</p>
           <Button asChild className="mt-6">
             <Link to="/empresa">Cadastrar empresa</Link>
@@ -175,24 +182,23 @@ function CompanyVisits({
 
   return (
     <>
-      <header className="grid gap-4 border-b pb-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-        <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">{companyName}</p>
-          <h1 className="mt-1 text-3xl font-bold">Visitas de campo</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {agenda.length} {agenda.length === 1 ? "visita agendada" : "visitas agendadas"}
-            {pending ? ` · ${pending} com relatório pendente` : ""}
-            {canManage ? " · toda a equipe" : " · somente as suas"}
-          </p>
-        </div>
-        {schedulable.length ? (
-          <Button onClick={() => setScheduling(true)}>
-            <CalendarPlus aria-hidden="true" /> Agendar visita
-          </Button>
-        ) : null}
-      </header>
+      <PageHeader
+        trail={[{ label: "Vender", to: "/empresa" }, { label: "Visitas de campo" }]}
+        eyebrow={companyName}
+        title="Visitas de campo"
+        summary={`${agenda.length} ${agenda.length === 1 ? "visita agendada" : "visitas agendadas"}${
+          pending ? ` · ${pending} com relatório pendente` : ""
+        }${canManage ? " · toda a equipe" : " · somente as suas"}`}
+        actions={
+          schedulable.length ? (
+            <Button onClick={() => setScheduling(true)}>
+              <CalendarPlus aria-hidden="true" /> Agendar visita
+            </Button>
+          ) : null
+        }
+      />
       {!schedulable.length ? (
-        <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+        <p className="border p-6 text-sm text-muted-foreground">
           {canManage
             ? "Para agendar visitas, adicione produtores à carteira de clientes."
             : "Você agenda visitas para os clientes da sua carteira. A gestão define os responsáveis."}{" "}
@@ -201,29 +207,34 @@ function CompanyVisits({
           </Link>
         </p>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_16rem]">
-        <Input
-          aria-label="Buscar visitas"
-          placeholder="Buscar produtor, município ou objetivo"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+      <Toolbar count={recordCount(filtered.length, visits.length)}>
+        <FilterField label="Pesquisar" htmlFor="visits-search" className="sm:max-w-xl sm:flex-1">
+          <Input
+            id="visits-search"
+            type="search"
+            placeholder="Produtor, município ou objetivo"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </FilterField>
         {canManage ? (
-          <select
-            aria-label="Filtrar por RTV"
-            className={selectClass}
-            value={rtvFilter}
-            onChange={(event) => setRtvFilter(event.target.value)}
-          >
-            <option value="">Toda a equipe</option>
-            {members.map((member) => (
-              <option key={member.user_id} value={member.user_id}>
-                {memberLabel(member)}
-              </option>
-            ))}
-          </select>
+          <FilterField label="Responsável" htmlFor="visits-rtv" className="sm:w-64">
+            <select
+              id="visits-rtv"
+              className={selectClass}
+              value={rtvFilter}
+              onChange={(event) => setRtvFilter(event.target.value)}
+            >
+              <option value="">Toda a equipe</option>
+              {members.map((member) => (
+                <option key={member.user_id} value={member.user_id}>
+                  {memberLabel(member)}
+                </option>
+              ))}
+            </select>
+          </FilterField>
         ) : null}
-      </div>
+      </Toolbar>
       <VisitList
         id="agenda"
         title="Agenda"
@@ -288,56 +299,81 @@ function VisitList({
 }) {
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="text-xl font-bold">
-        {title}
-      </h2>
-      {visits.length ? (
-        <ul className="mt-4 divide-y border-y">
-          {visits.map((visit) => {
-            const state = visitState(visit);
-            const progress = checklistProgress(visit.field_visit_checklist);
-            return (
-              <li
-                key={visit.id}
-                className="grid gap-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">
-                    {formatDateTime(visit.scheduled_for)} ·{" "}
-                    <span className={state === "atrasada" ? "text-destructive" : undefined}>
-                      {VISIT_STATUS_LABELS[state] ?? state}
-                    </span>
-                  </p>
-                  <h3 className="mt-1 break-words font-semibold">
-                    {visit.producer_name}
-                    {visit.city && visit.state ? ` · ${visit.city}/${visit.state}` : ""}
-                  </h3>
-                  <p className="mt-1 break-words text-sm text-muted-foreground">
-                    RTV: {visit.rtv_name}
-                    {visit.purpose ? ` · ${visit.purpose}` : ""}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {progress.total
-                      ? `Checklist ${progress.done} de ${progress.total}`
-                      : "Sem checklist"}{" "}
-                    · {visit.field_visit_photos.length}{" "}
-                    {visit.field_visit_photos.length === 1 ? "foto" : "fotos"}
-                  </p>
-                </div>
-                <Button asChild size="sm" variant="outline" className="w-fit">
+      <SectionHeader id={id} title={`${title} (${visits.length})`} />
+      <DataTable
+        caption={title}
+        rows={visits}
+        rowKey={(visit) => visit.id}
+        empty={empty}
+        columns={[
+          {
+            key: "data",
+            header: "Data e hora",
+            cell: (visit) => (
+              <span className="font-medium tabular-nums">
+                {formatDateTime(visit.scheduled_for)}
+              </span>
+            ),
+          },
+          {
+            key: "produtor",
+            header: "Produtor",
+            bare: true,
+            cell: (visit) => <span className="font-semibold">{visit.producer_name}</span>,
+          },
+          {
+            key: "municipio",
+            header: "Município",
+            cell: (visit) => (visit.city && visit.state ? `${visit.city}/${visit.state}` : "—"),
+          },
+          { key: "rtv", header: "RTV", cell: (visit) => visit.rtv_name },
+          {
+            key: "objetivo",
+            header: "Objetivo",
+            className: "md:max-w-xs",
+            cell: (visit) => visit.purpose || "—",
+          },
+          {
+            key: "relatorio",
+            header: "Relatório",
+            cell: (visit) => {
+              const progress = checklistProgress(visit.field_visit_checklist);
+              return `${
+                progress.total ? `Checklist ${progress.done} de ${progress.total}` : "Sem checklist"
+              } · ${visit.field_visit_photos.length} ${
+                visit.field_visit_photos.length === 1 ? "foto" : "fotos"
+              }`;
+            },
+          },
+          {
+            key: "situacao",
+            header: "Situação",
+            cell: (visit) => {
+              const state = visitState(visit);
+              return (
+                <StatusTag {...(state === "atrasada" ? { tone: "negative" as const } : {})}>
+                  {VISIT_STATUS_LABELS[state] ?? state}
+                </StatusTag>
+              );
+            },
+          },
+          {
+            key: "acao",
+            header: "Ação",
+            bare: true,
+            align: "right",
+            cell: (visit) => (
+              <RowActions>
+                <Button asChild size="sm" variant="outline">
                   <Link to="/empresa/visita/$id" params={{ id: visit.id }}>
                     Abrir visita <ArrowRight aria-hidden="true" />
                   </Link>
                 </Button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-          {empty}
-        </p>
-      )}
+              </RowActions>
+            ),
+          },
+        ]}
+      />
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { RouteError } from "@/components/RouteStates";
+import { PageHeader } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -61,13 +62,12 @@ function AccountPage() {
   }
 
   return (
-    <section className="mx-auto max-w-xl space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Sua conta</h1>
-        <p className="mt-2 text-muted-foreground">
-          Para trocar a senha, confirme primeiro a senha que você usa hoje.
-        </p>
-      </div>
+    <section className="space-y-6">
+      <PageHeader
+        trail={[{ label: "Conta" }, { label: "Sua conta" }]}
+        title="Sua conta"
+        summary="Para trocar a senha, confirme primeiro a senha que você usa hoje."
+      />
       <form onSubmit={handleSubmit} className="space-y-5 rounded-lg border bg-card p-6">
         <div className="space-y-1.5">
           <Label htmlFor="current-password">Senha atual</Label>

@@ -32,7 +32,7 @@ export function RolePermissions({ companyId, canEdit }: { companyId: string; can
   });
   return (
     <section className="pt-4" aria-labelledby="team-permissions">
-      <h2 id="team-permissions" className="text-xl font-bold">
+      <h2 id="team-permissions" className="text-lg font-bold">
         Permissões por perfil
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">

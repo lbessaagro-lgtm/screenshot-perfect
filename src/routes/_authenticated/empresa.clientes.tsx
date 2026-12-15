@@ -1,9 +1,17 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { selectClass } from "@/components/fields";
+import {
+  DataTable,
+  FilterField,
+  PageHeader,
+  RowActions,
+  Toolbar,
+  recordCount,
+} from "@/components/layout";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,7 +41,7 @@ import {
   myCompaniesQuery,
 } from "@/lib/queries";
 import { membershipStatus, teamErrorMessage } from "@/lib/team";
-import { commercialMembers, isCommercialRole, memberLabel } from "@/lib/territories";
+import { commercialMembers, memberLabel } from "@/lib/territories";
 
 export const Route = createFileRoute("/_authenticated/empresa/clientes")({
   head: () => ({
@@ -106,9 +114,6 @@ function ClientsPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/empresa" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-        <ArrowLeft className="size-4" /> Voltar à empresa
-      </Link>
       {companies.length > 1 && company ? (
         <div className="max-w-sm space-y-2">
           <Label htmlFor="clients-company">Empresa</Label>
@@ -135,7 +140,7 @@ function ClientsPage() {
         />
       ) : (
         <div>
-          <h1 className="text-3xl font-bold">Carteira de clientes</h1>
+          <h1 className="text-2xl font-bold sm:text-[1.75rem]">Carteira de clientes</h1>
           <p className="mt-4 text-muted-foreground">Você ainda não faz parte de uma empresa.</p>
           <Button asChild className="mt-6">
             <Link to="/empresa">Cadastrar empresa</Link>
@@ -195,113 +200,145 @@ function CompanyClients({
 
   return (
     <>
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-6">
-        <div>
-          <p className="text-sm text-muted-foreground">{companyName}</p>
-          <h1 className="mt-1 text-3xl font-bold">Carteira de clientes</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {canManage
-              ? `${counts.total} ${counts.total === 1 ? "cliente" : "clientes"} · ${counts.unassigned} sem responsável`
-              : `${counts.total} ${counts.total === 1 ? "cliente atribuído" : "clientes atribuídos"} a você`}
-          </p>
-        </div>
-        {canManage ? (
-          <Button onClick={() => setAdding(true)}>
-            <Plus aria-hidden="true" /> Adicionar produtor
-          </Button>
-        ) : null}
-      </header>
+      <PageHeader
+        trail={[{ label: "Vender", to: "/empresa" }, { label: "Carteira de clientes" }]}
+        eyebrow={companyName}
+        title="Carteira de clientes"
+        summary={
+          canManage
+            ? `${counts.total} ${counts.total === 1 ? "cliente" : "clientes"} · ${counts.unassigned} sem responsável`
+            : `${counts.total} ${counts.total === 1 ? "cliente atribuído" : "clientes atribuídos"} a você`
+        }
+        actions={
+          canManage ? (
+            <Button onClick={() => setAdding(true)}>
+              <Plus aria-hidden="true" /> Adicionar produtor
+            </Button>
+          ) : null
+        }
+      />
       <p className="max-w-3xl text-sm text-muted-foreground">
         A carteira reúne produtores que já enviaram cotações à revenda. O responsável comercial vê
         somente os próprios clientes; trocar ou remover um vínculo não altera o histórico.
       </p>
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_16rem]">
-        <Input
-          aria-label="Buscar clientes"
-          placeholder="Buscar produtor, município ou observação"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+      <Toolbar count={recordCount(filtered.length, clients.length)}>
+        <FilterField label="Pesquisar" htmlFor="clients-search" className="sm:max-w-xl sm:flex-1">
+          <Input
+            id="clients-search"
+            type="search"
+            placeholder="Produtor, município ou observação"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </FilterField>
         {canManage ? (
-          <select
-            aria-label="Filtrar por RTV"
-            className={selectClass}
-            value={rtvFilter}
-            onChange={(event) => setRtvFilter(event.target.value)}
-          >
-            <option value="">Todos os responsáveis</option>
-            <option value="sem-rtv">Sem responsável</option>
-            {members.map((member) => (
-              <option key={member.user_id} value={member.user_id}>
-                {memberLabel(member)}
-              </option>
-            ))}
-          </select>
+          <FilterField label="Responsável" htmlFor="clients-rtv" className="sm:w-64">
+            <select
+              id="clients-rtv"
+              className={selectClass}
+              value={rtvFilter}
+              onChange={(event) => setRtvFilter(event.target.value)}
+            >
+              <option value="">Todos os responsáveis</option>
+              <option value="sem-rtv">Sem responsável</option>
+              {members.map((member) => (
+                <option key={member.user_id} value={member.user_id}>
+                  {memberLabel(member)}
+                </option>
+              ))}
+            </select>
+          </FilterField>
         ) : null}
-      </div>
-      {!filtered.length ? (
-        <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-          {clients.length
+      </Toolbar>
+      <DataTable
+        caption="Clientes da carteira"
+        rows={filtered}
+        rowKey={(item) => item.client_id}
+        empty={
+          clients.length
             ? "Nenhum cliente encontrado com estes filtros."
             : canManage
               ? "Nenhum cliente na carteira. Adicione um produtor que já cotou com a revenda."
-              : "Nenhum cliente atribuído a você. A gestão da revenda define os responsáveis."}
-        </p>
-      ) : (
-        <ul className="divide-y border-y">
-          {filtered.map((item) => {
-            const assigned = members.find((member) => member.user_id === item.assigned_rtv_id);
-            return (
-              <li
-                key={item.client_id}
-                className="flex flex-wrap items-start justify-between gap-4 py-5"
-              >
-                <div className="min-w-0 flex-1">
-                  <h2 className="break-words font-semibold">{item.producer_name || "Produtor"}</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {item.city && item.state ? `${item.city}/${item.state} · ` : ""}
-                    {item.last_request_at
-                      ? `Última cotação em ${formatDateTime(item.last_request_at)}`
-                      : "Sem cotações recentes"}
-                  </p>
-                  <p className="mt-2 text-sm font-medium">
-                    {assigned
-                      ? `RTV: ${memberLabel(assigned)}`
-                      : "Sem RTV · acompanhamento pela gestão"}
-                  </p>
-                  {item.notes ? (
-                    <p className="mt-3 max-w-3xl whitespace-pre-wrap break-words border-l-2 border-primary pl-3 text-sm text-muted-foreground">
-                      {item.notes}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="flex gap-2">
+              : "Nenhum cliente atribuído a você. A gestão da revenda define os responsáveis."
+        }
+        columns={[
+          {
+            key: "produtor",
+            header: "Produtor",
+            bare: true,
+            cell: (item) => (
+              <span className="font-semibold">{item.producer_name || "Produtor"}</span>
+            ),
+          },
+          {
+            key: "municipio",
+            header: "Município",
+            cell: (item) => (item.city && item.state ? `${item.city}/${item.state}` : "—"),
+          },
+          {
+            key: "ultima",
+            header: "Última cotação",
+            cell: (item) => (
+              <span className="tabular-nums">
+                {item.last_request_at
+                  ? formatDateTime(item.last_request_at)
+                  : "Sem cotações recentes"}
+              </span>
+            ),
+          },
+          {
+            key: "responsavel",
+            header: "Responsável",
+            cell: (item) => {
+              const assigned = members.find((member) => member.user_id === item.assigned_rtv_id);
+              return assigned
+                ? `RTV: ${memberLabel(assigned)}`
+                : "Sem RTV · acompanhamento pela gestão";
+            },
+          },
+          {
+            key: "observacoes",
+            header: "Observações",
+            className: "md:max-w-xs",
+            cell: (item) =>
+              item.notes ? (
+                <span className="whitespace-pre-wrap text-muted-foreground">{item.notes}</span>
+              ) : (
+                "—"
+              ),
+          },
+          {
+            key: "acoes",
+            header: "Ações",
+            bare: true,
+            align: "right",
+            cell: (item) => (
+              <RowActions>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  title={canManage ? "Editar cliente" : "Editar observações"}
+                  aria-label={`${canManage ? "Editar cliente" : "Editar observações de"} ${item.producer_name}`}
+                  onClick={() => setEditing(item)}
+                >
+                  <Pencil aria-hidden="true" />
+                </Button>
+                {canManage ? (
                   <Button
                     size="icon"
                     variant="outline"
-                    title={canManage ? "Editar cliente" : "Editar observações"}
-                    aria-label={`${canManage ? "Editar cliente" : "Editar observações de"} ${item.producer_name}`}
-                    onClick={() => setEditing(item)}
+                    title="Remover da carteira"
+                    aria-label={`Remover ${item.producer_name} da carteira`}
+                    onClick={() => setRemoving(item)}
                   >
-                    <Pencil aria-hidden="true" />
+                    <Trash2 aria-hidden="true" />
                   </Button>
-                  {canManage ? (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      title="Remover da carteira"
-                      aria-label={`Remover ${item.producer_name} da carteira`}
-                      onClick={() => setRemoving(item)}
-                    >
-                      <Trash2 aria-hidden="true" />
-                    </Button>
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                ) : null}
+              </RowActions>
+            ),
+          },
+        ]}
+      />
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
           <DialogHeader>
@@ -476,7 +513,7 @@ function AddClientForm({
             ))}
           </select>
         ) : (
-          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+          <p className="border p-4 text-sm text-muted-foreground">
             Todos os produtores que já cotaram com a revenda estão na carteira, ou ainda não há
             cotações recebidas.
           </p>

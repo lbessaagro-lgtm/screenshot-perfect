@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -15,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { StatusTag, Trail } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { DELIVERY_LABELS } from "@/lib/constants";
@@ -139,16 +140,10 @@ function QuoteDetailPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Link
-          to="/produtor"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Voltar ao painel
-        </Link>
+        <Trail trail={[{ label: "Comprar", to: "/produtor" }, { label: "Cotação" }]} />
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold">
+            <h1 className="text-2xl font-bold sm:text-[1.75rem]">
               Cotação em {request.city}/{request.state}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -156,13 +151,13 @@ function QuoteDetailPage() {
               {request.payment_methods.join(", ")}
             </p>
           </div>
-          <span className="rounded-full bg-secondary px-3 py-1 text-sm font-medium text-secondary-foreground">
+          <StatusTag>
             {request.status === "aceita"
               ? "Proposta aceita"
               : left > 0
                 ? `Respostas por mais ${left} h`
                 : "Prazo de respostas encerrado"}
-          </span>
+          </StatusTag>
         </div>
       </div>
 
@@ -215,7 +210,7 @@ function QuoteDetailPage() {
 
       <section aria-labelledby="comparar">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="comparar" className="text-xl font-bold">
+          <h2 id="comparar" className="text-lg font-bold">
             Comparar propostas
           </h2>
           {proposals.length > 0 ? (
@@ -248,7 +243,7 @@ function QuoteDetailPage() {
         </div>
 
         {proposals.length === 0 ? (
-          <div className="mt-4 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+          <div className="mt-4 border p-6 text-sm text-muted-foreground">
             <p>Nenhuma revenda respondeu ainda. As propostas aparecem aqui assim que chegarem.</p>
             <ul className="mt-3 list-disc pl-5">
               {items.map((i) => (

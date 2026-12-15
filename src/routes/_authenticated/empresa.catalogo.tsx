@@ -1,10 +1,19 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ProductEditor, type CompanyProduct } from "@/components/catalog/ProductEditor";
 import { selectClass } from "@/components/fields";
+import {
+  DataTable,
+  FilterField,
+  PageHeader,
+  RowActions,
+  StatusTag,
+  Toolbar,
+  recordCount,
+} from "@/components/layout";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,7 +80,7 @@ function CatalogPage() {
   if (!company)
     return (
       <div>
-        <h1 className="text-3xl font-bold">Catálogo comercial</h1>
+        <h1 className="text-2xl font-bold sm:text-[1.75rem]">Catálogo comercial</h1>
         <Button asChild className="mt-6">
           <Link to="/empresa">Cadastrar empresa</Link>
         </Button>
@@ -79,10 +88,6 @@ function CatalogPage() {
     );
   return (
     <div className="space-y-6">
-      <Link to="/empresa" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-        <ArrowLeft className="size-4" />
-        Voltar à empresa
-      </Link>
       {companies.length > 1 ? (
         <div className="max-w-sm space-y-2">
           <Label htmlFor="catalog-company">Empresa</Label>
@@ -154,98 +159,122 @@ function CompanyCatalog({
   );
   return (
     <>
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-6">
-        <div>
-          <p className="text-sm text-muted-foreground">{companyName}</p>
-          <h1 className="mt-1 text-3xl font-bold">Catálogo comercial</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {products.length} produtos · {products.filter((p) => p.available).length} disponíveis
-          </p>
-        </div>
-        {canEdit ? (
-          <Button onClick={() => setEditor({ product: null })}>
-            <Plus aria-hidden="true" />
-            Adicionar produto
-          </Button>
-        ) : null}
-      </header>
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search
-            className="absolute top-3 left-3 size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            aria-label="Buscar produtos"
-            className="pl-9"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar produto, marca ou embalagem"
-          />
-        </div>
-        <select
-          aria-label="Filtrar disponibilidade"
-          className={`${selectClass} sm:w-52`}
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="todos">Todos os produtos</option>
-          <option value="disponiveis">Disponíveis</option>
-          <option value="indisponiveis">Indisponíveis</option>
-        </select>
-      </div>
-      {filtered.length === 0 ? (
-        <div className="py-14 text-center text-muted-foreground">
-          {products.length === 0 ? "Nenhum produto cadastrado." : "Nenhum produto encontrado."}
-        </div>
-      ) : (
-        <ul className="mt-5 divide-y border-y">
-          {filtered.map((p) => (
-            <li
-              key={p.id}
-              className="grid gap-4 py-5 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center"
+      <PageHeader
+        trail={[{ label: "Vender", to: "/empresa" }, { label: "Catálogo comercial" }]}
+        eyebrow={companyName}
+        title="Catálogo comercial"
+        summary={`${products.length} ${products.length === 1 ? "produto" : "produtos"} · ${
+          products.filter((p) => p.available).length
+        } disponíveis para venda`}
+        actions={
+          canEdit ? (
+            <Button onClick={() => setEditor({ product: null })}>
+              <Plus aria-hidden="true" />
+              Adicionar produto
+            </Button>
+          ) : null
+        }
+      />
+      <div className="mt-4 space-y-3">
+        <Toolbar count={recordCount(filtered.length, products.length)}>
+          <FilterField label="Pesquisar" htmlFor="catalog-search" className="sm:flex-1 sm:max-w-xl">
+            <div className="relative">
+              <Search
+                className="absolute top-3 left-3 size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                id="catalog-search"
+                type="search"
+                className="pl-9"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Produto, marca ou embalagem"
+              />
+            </div>
+          </FilterField>
+          <FilterField label="Disponibilidade" htmlFor="catalog-status" className="sm:w-56">
+            <select
+              id="catalog-status"
+              className={selectClass}
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
             >
-              <div className="min-w-0">
-                <h2 className="break-words font-semibold">{p.name}</h2>
-                <p className="mt-1 break-words text-sm text-muted-foreground">
-                  {[p.brand, p.package].filter(Boolean).join(" · ") || "—"}
-                </p>
-                <p
-                  className={`mt-2 text-sm ${p.available ? "text-primary" : "text-muted-foreground"}`}
-                >
-                  {p.available ? "Disponível" : "Indisponível"}
-                </p>
-              </div>
-              <p className="font-semibold">
-                {formatBRL(Number(p.unit_price))}
-                <span className="text-sm font-normal text-muted-foreground"> / {p.unit}</span>
-              </p>
-              {canEdit ? (
-                <div className="flex gap-2">
-                  <Button
-                    size="icon"
-                    variant="outline"
-                    aria-label={`Editar ${p.name}`}
-                    title="Editar produto"
-                    onClick={() => setEditor({ product: p })}
-                  >
-                    <Pencil aria-hidden="true" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label={`Excluir ${p.name}`}
-                    title="Excluir produto"
-                    onClick={() => setRemoving(p)}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
-                </div>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
+              <option value="todos">Todos os produtos</option>
+              <option value="disponiveis">Disponíveis</option>
+              <option value="indisponiveis">Indisponíveis</option>
+            </select>
+          </FilterField>
+        </Toolbar>
+        <DataTable
+          caption="Produtos do catálogo"
+          rows={filtered}
+          rowKey={(p) => p.id}
+          empty={
+            products.length === 0 ? "Nenhum produto cadastrado." : "Nenhum produto encontrado."
+          }
+          columns={[
+            {
+              key: "produto",
+              header: "Produto",
+              bare: true,
+              cell: (p) => <span className="font-semibold">{p.name}</span>,
+            },
+            { key: "marca", header: "Marca", cell: (p) => p.brand || "—" },
+            { key: "embalagem", header: "Embalagem", cell: (p) => p.package || "—" },
+            {
+              key: "situacao",
+              header: "Situação",
+              cell: (p) => <StatusTag>{p.available ? "Disponível" : "Indisponível"}</StatusTag>,
+            },
+            {
+              key: "preco",
+              header: "Preço",
+              align: "right",
+              cell: (p) => (
+                <>
+                  <span className="font-semibold tabular-nums">
+                    {formatBRL(Number(p.unit_price))}
+                  </span>
+                  <span className="text-muted-foreground"> / {p.unit}</span>
+                </>
+              ),
+            },
+            ...(canEdit
+              ? [
+                  {
+                    key: "acoes",
+                    header: "Ações",
+                    bare: true,
+                    align: "right" as const,
+                    cell: (p: CompanyProduct) => (
+                      <RowActions>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          aria-label={`Editar ${p.name}`}
+                          title="Editar produto"
+                          onClick={() => setEditor({ product: p })}
+                        >
+                          <Pencil aria-hidden="true" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          aria-label={`Excluir ${p.name}`}
+                          title="Excluir produto"
+                          onClick={() => setRemoving(p)}
+                        >
+                          <Trash2 aria-hidden="true" />
+                        </Button>
+                      </RowActions>
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </div>
       <Dialog
         open={Boolean(editor)}
         onOpenChange={(open) => {

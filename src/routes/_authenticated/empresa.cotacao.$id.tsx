@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { selectClass } from "@/components/fields";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
+import { Trail } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -209,16 +209,10 @@ function RespondPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="max-w-3xl space-y-6">
       <div>
-        <Link
-          to="/empresa"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Voltar às cotações
-        </Link>
-        <h1 className="mt-3 text-3xl font-bold">
+        <Trail trail={[{ label: "Vender", to: "/empresa" }, { label: "Cotação" }]} />
+        <h1 className="mt-3 text-2xl font-bold sm:text-[1.75rem]">
           Cotação de {request.producer_name || "produtor"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -302,7 +296,7 @@ function RespondPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <fieldset disabled={!editable} className="space-y-4">
-          <legend className="text-xl font-bold">Sua proposta</legend>
+          <legend className="text-lg font-bold">Sua proposta</legend>
           {items.map((item) => {
             const line = lines[item.id];
             if (!line) return null;

@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, CircleCheck, PackageCheck, Truck } from "lucide-react";
+import { Check, CircleCheck, PackageCheck, Truck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { selectClass } from "@/components/fields";
+import { StatusTag, Trail } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -62,26 +63,29 @@ export function OrderDetails({
     b.received_at.localeCompare(a.received_at),
   );
   const companyName = order.companies?.name ?? "Revenda";
-  const backTo = audience === "produtor" ? "/produtor" : "/empresa";
   const requestTo = audience === "produtor" ? "/produtor/cotacao/$id" : "/empresa/cotacao/$id";
   const totalReceived = progress.lines.reduce((sum, line) => sum + line.received, 0);
 
   return (
     <div className="space-y-8">
       <div>
-        <Link
-          to={backTo}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Voltar ao painel
-        </Link>
+        <Trail
+          trail={
+            audience === "produtor"
+              ? [{ label: "Comprar", to: "/produtor" }, { label: "Pedido" }]
+              : [
+                  { label: "Vender", to: "/empresa" },
+                  { label: "Pedidos e logística", to: "/empresa/pedidos" },
+                  { label: "Pedido" },
+                ]
+          }
+        />
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-muted-foreground">
               Pedido {order.id.slice(0, 8).toUpperCase()}
             </p>
-            <h1 className="mt-1 text-3xl font-bold">
+            <h1 className="mt-1 text-2xl font-bold sm:text-[1.75rem]">
               {audience === "produtor"
                 ? companyName
                 : order.quote_requests?.producer_name || "Pedido do produtor"}
@@ -90,9 +94,7 @@ export function OrderDetails({
               Confirmado em {formatDateTime(order.created_at)}
             </p>
           </div>
-          <span className="bg-secondary px-3 py-1.5 text-sm font-semibold text-secondary-foreground">
-            {orderSituationLabel(order)}
-          </span>
+          <StatusTag>{orderSituationLabel(order)}</StatusTag>
         </div>
       </div>
 
@@ -188,7 +190,7 @@ export function OrderDetails({
       <section aria-labelledby="itens-pedido">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 id="itens-pedido" className="text-xl font-bold">
+            <h2 id="itens-pedido" className="text-lg font-bold">
               Produtos e saldo
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -285,7 +287,7 @@ export function OrderDetails({
 
       {receipts.length > 0 ? (
         <section aria-labelledby="recebimentos">
-          <h2 id="recebimentos" className="flex items-center gap-2 text-xl font-bold">
+          <h2 id="recebimentos" className="flex items-center gap-2 text-lg font-bold">
             <PackageCheck className="size-5 text-primary" aria-hidden="true" /> Recebimentos
             registrados
           </h2>
@@ -318,7 +320,7 @@ export function OrderDetails({
       ) : null}
 
       <section aria-labelledby="historico-pedido">
-        <h2 id="historico-pedido" className="text-xl font-bold">
+        <h2 id="historico-pedido" className="text-lg font-bold">
           Histórico do pedido
         </h2>
         <ol className="mt-4 border-l pl-5">
@@ -614,7 +616,7 @@ function ReceiptForm({ order, progress }: { order: OrderDetail; progress: Progre
       className="border border-primary bg-accent/50 p-5"
       aria-labelledby="registrar-recebimento"
     >
-      <h2 id="registrar-recebimento" className="text-xl font-bold">
+      <h2 id="registrar-recebimento" className="text-lg font-bold">
         Registrar o que você recebeu
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">

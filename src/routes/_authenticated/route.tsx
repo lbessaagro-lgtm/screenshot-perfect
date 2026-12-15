@@ -1,9 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
+import { useState } from "react";
 
+import { AppSidebar } from "@/components/AppSidebar";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
 
 // Client-only gate: the session lives in the browser, so the server cannot check it.
@@ -17,14 +20,11 @@ export const Route = createFileRoute("/_authenticated")({
   component: AppShell,
 });
 
-const navLink =
-  "-mb-px border-b-[3px] border-transparent px-1 py-3 text-base font-medium text-foreground transition-colors hover:border-border";
-const navLinkActive = { className: "border-primary! text-primary" };
-
 function AppShell() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
@@ -35,38 +35,46 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 bg-background">
-        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3">
+      <header className="sticky top-0 z-30 border-b bg-background">
+        <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-6">
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" className="lg:hidden" aria-label="Abrir menu">
+                <Menu aria-hidden="true" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="left"
+              className="w-72 overflow-y-auto border-0 bg-forest p-0 text-primary-foreground"
+            >
+              <SheetTitle className="px-5 pt-5 text-base text-primary-foreground">Menu</SheetTitle>
+              <AppSidebar onNavigate={() => setMenuOpen(false)} />
+            </SheetContent>
+          </Sheet>
           <Link to="/" aria-label="WeFarm, página inicial" className="w-fit">
             <Logo />
           </Link>
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-3">
             <span className="hidden truncate text-sm text-muted-foreground sm:block">
               {user.email}
             </span>
-            <Button variant="ghost" size="sm" onClick={handleSignOut}>
+            <Button variant="outline" size="sm" onClick={handleSignOut}>
               <LogOut aria-hidden="true" />
               Sair
             </Button>
           </div>
         </div>
-        <div className="border-y">
-          <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4" aria-label="Áreas">
-            <Link to="/produtor" className={navLink} activeProps={navLinkActive}>
-              Comprar
-            </Link>
-            <Link to="/empresa" className={navLink} activeProps={navLinkActive}>
-              Vender
-            </Link>
-            <Link to="/conta" className={navLink} activeProps={navLinkActive}>
-              Conta
-            </Link>
-          </nav>
-        </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <Outlet />
-      </main>
+      <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] overflow-y-auto bg-forest lg:block">
+          <AppSidebar />
+        </aside>
+        <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[84rem]">
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

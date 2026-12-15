@@ -46,7 +46,7 @@ export function PriceAutonomy({ companyId }: { companyId: string }) {
 
   return (
     <section className="pt-4" aria-labelledby="price-autonomy">
-      <h2 id="price-autonomy" className="text-xl font-bold">
+      <h2 id="price-autonomy" className="text-lg font-bold">
         Autonomia de preços
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">

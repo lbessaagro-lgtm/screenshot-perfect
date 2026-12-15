@@ -52,4 +52,4 @@ use the editor.
 - Signed-in screens use `src/components/layout.tsx` (`PageHeader`, `TabBar`, `Toolbar`, `DataTable`, `Panel`); company settings live in `/empresa/configuracoes`; colors, radius and density (`html.erp`) come from `src/styles.css`. Why: one structure.
 - Profiles and their modules live in `src/lib/profiles.ts`, read by the sidebar and the `_authenticated` guard via `src/lib/workspace.ts`; seller screens use `useProfileMemberships()`. Why: one place decides menus and URL access.
 - The base profile is a non-editable row in `account_profiles`, checked in SQL for producer writes and company creation; the active environment is a UI preference. Why: SQL validates profiles.
-- `company_role_allows`: RTV gets no configurable permission, logistics only `pedidos`. Why: owner's matrix.
+- `company_role_allows`: RTV gets no configurable permission, logistics only `pedidos`. Why: owner matrix.

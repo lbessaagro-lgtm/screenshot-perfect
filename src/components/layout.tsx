@@ -6,6 +6,9 @@ import { cn } from "@/lib/utils";
 
 type CrumbTo =
   | "/produtor"
+  | "/produtor/cotacoes"
+  | "/produtor/pedidos"
+  | "/produtor/estoque"
   | "/empresa"
   | "/empresa/visitas"
   | "/empresa/pedidos"

@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { QuoteAssignment } from "@/components/company/QuoteAssignment";
-import { CityInput, UfSelect, selectClass } from "@/components/fields";
+import { CityInput, UfSelect } from "@/components/fields";
 import {
   DataTable,
   EmptyState,
@@ -14,6 +14,7 @@ import {
   RowActions,
   StatStrip,
   StatusTag,
+  TabBar,
   Toolbar,
   recordCount,
 } from "@/components/layout";
@@ -28,7 +29,7 @@ import { hoursLeft } from "@/lib/format";
 import { anyRoleAllows } from "@/lib/hierarchy";
 import { awaitsApproval } from "@/lib/orders";
 import { moduleLabel } from "@/lib/profiles";
-import { proposalApprovalLabel } from "@/lib/proposals";
+import { companyQuoteStage, proposalApprovalLabel, type CompanyQuoteStage } from "@/lib/proposals";
 import { canAssignQuotes, canRespondAssignedQuote } from "@/lib/territories";
 import {
   companyInboxQuery,
@@ -39,7 +40,41 @@ import {
 } from "@/lib/queries";
 import { useProfileMemberships, useWorkspace } from "@/lib/workspace";
 
+const STAGES = ["responder", "aprovacao", "enviadas", "aceitas", "encerradas"] as const;
+
+const STAGE_TABS: Record<CompanyQuoteStage, { label: string; hint: string; empty: string }> = {
+  responder: {
+    label: "A responder",
+    hint: "Cotações com prazo aberto que ainda não têm proposta da sua empresa.",
+    empty: "Nenhuma cotação esperando resposta.",
+  },
+  aprovacao: {
+    label: "Em aprovação",
+    hint: "Propostas que a gestão precisa liberar, ou que ela devolveu, antes de chegarem ao produtor.",
+    empty: "Nenhuma proposta em aprovação.",
+  },
+  enviadas: {
+    label: "Propostas enviadas",
+    hint: "Propostas que o produtor já pode ver e ainda não decidiu.",
+    empty: "Nenhuma proposta esperando a decisão do produtor.",
+  },
+  aceitas: {
+    label: "Aceitas",
+    hint: "Propostas que o produtor aceitou. Cada uma virou um pedido.",
+    empty: "Nenhuma proposta aceita ainda.",
+  },
+  encerradas: {
+    label: "Encerradas",
+    hint: "Cotações que perderam o prazo sem resposta, foram canceladas ou em que o produtor escolheu outra proposta.",
+    empty: "Nenhuma cotação encerrada.",
+  },
+};
+
 export const Route = createFileRoute("/_authenticated/empresa/")({
+  validateSearch: (search: Record<string, unknown>): { aba?: CompanyQuoteStage } => {
+    const aba = STAGES.find((item) => item === search["aba"]);
+    return aba ? { aba } : {};
+  },
   head: () => ({
     meta: [
       { title: "Área da empresa — WeFarm" },
@@ -219,7 +254,8 @@ function CompanyDashboard({
   const orders = inboxQuery.data?.orders ?? [];
   const { profile } = useWorkspace();
   const [search, setSearch] = useState("");
-  const [situation, setSituation] = useState("");
+  const navigate = Route.useNavigate();
+  const chosenStage = Route.useSearch().aba;
   const canAssign = canAssignQuotes(roles);
   const { data: team } = useSuspenseQuery(companyTeamQuery(company.id));
   const { data: permissions } = useSuspenseQuery(companyPermissionsQuery(company.id));
@@ -246,7 +282,12 @@ function CompanyDashboard({
                   ? "Aguardando sua resposta"
                   : "Aguardando o responsável"
                 : "Prazo encerrado";
-    return [{ req, proposal, left, state, assignedId: row.assigned_rtv_id }];
+    const stage = companyQuoteStage({
+      requestStatus: req.status,
+      hoursLeft: left,
+      proposal: proposal ?? null,
+    });
+    return [{ req, proposal, left, state, stage, assignedId: row.assigned_rtv_id }];
   });
   const waiting = rows.filter((r) => r.state === "Aguardando sua resposta").length;
 
@@ -255,13 +296,13 @@ function CompanyDashboard({
     (p) => p.status === "enviada" && p.approval_status === "pendente",
   ).length;
   const wanted = search.trim().toLocaleLowerCase("pt-BR");
-  const situations = [...new Set(rows.map((row) => row.state))].sort();
-  const shown = rows.filter(
-    (row) =>
-      (!situation || row.state === situation) &&
-      `${row.req.producer_name} ${row.req.city} ${row.req.state}`
-        .toLocaleLowerCase("pt-BR")
-        .includes(wanted),
+  const stage: CompanyQuoteStage =
+    chosenStage ?? STAGES.find((item) => rows.some((row) => row.stage === item)) ?? "responder";
+  const inStage = rows.filter((row) => row.stage === stage);
+  const shown = inStage.filter((row) =>
+    `${row.req.producer_name} ${row.req.city} ${row.req.state}`
+      .toLocaleLowerCase("pt-BR")
+      .includes(wanted),
   );
   const title = profile ? moduleLabel(profile, "painel") : "Painel";
 
@@ -294,7 +335,18 @@ function CompanyDashboard({
           ...(profile === "rtv" ? [] : [{ label: "Pedidos recebidos", value: orders.length }]),
         ]}
       />
-      <Toolbar count={recordCount(shown.length, rows.length)}>
+      <TabBar<CompanyQuoteStage>
+        label="Situação das cotações"
+        value={stage}
+        onChange={(key) => void navigate({ to: ".", search: { aba: key } })}
+        tabs={STAGES.map((key) => ({
+          key,
+          label: STAGE_TABS[key].label,
+          count: rows.filter((row) => row.stage === key).length,
+        }))}
+      />
+      <p className="text-sm text-muted-foreground">{STAGE_TABS[stage].hint}</p>
+      <Toolbar count={recordCount(shown.length, inStage.length)}>
         <FilterField label="Pesquisar" htmlFor="quotes-search" className="sm:w-80">
           <Input
             id="quotes-search"
@@ -303,21 +355,6 @@ function CompanyDashboard({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
-        </FilterField>
-        <FilterField label="Situação" htmlFor="quotes-situation" className="sm:w-64">
-          <select
-            id="quotes-situation"
-            className={selectClass}
-            value={situation}
-            onChange={(event) => setSituation(event.target.value)}
-          >
-            <option value="">Todas</option>
-            {situations.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
         </FilterField>
       </Toolbar>
 
@@ -330,13 +367,15 @@ function CompanyDashboard({
             rows={shown}
             rowKey={(row) => row.req.id}
             empty={
-              rows.length
-                ? "Nenhuma cotação com estes filtros."
-                : !canViewAllQuotes && roles.includes("representante")
-                  ? "Nenhuma cotação direcionada a você. A gestão define os responsáveis por região."
-                  : !canViewAllQuotes && roles.includes("logistica")
-                    ? "Nenhuma cotação com pedido aceito. Para acompanhar todas, peça essa permissão ao administrador."
-                    : "Nenhuma cotação disponível. Elas chegam quando um produtor da região escolher sua empresa."
+              inStage.length
+                ? "Nenhuma cotação com esta pesquisa."
+                : rows.length
+                  ? STAGE_TABS[stage].empty
+                  : !canViewAllQuotes && roles.includes("representante")
+                    ? "Nenhuma cotação direcionada a você. A gestão define os responsáveis por região."
+                    : !canViewAllQuotes && roles.includes("logistica")
+                      ? "Nenhuma cotação com pedido aceito. Para acompanhar todas, peça essa permissão ao administrador."
+                      : "Nenhuma cotação disponível. Elas chegam quando um produtor da região escolher sua empresa."
             }
             columns={[
               {

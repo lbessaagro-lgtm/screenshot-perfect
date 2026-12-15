@@ -60,33 +60,59 @@ export const suppliersForStateQuery = (uf: string) =>
     },
   });
 
+async function fetchMyRequests() {
+  const uid = await currentUserId();
+  const { data, error } = await supabase
+    .from("quote_requests")
+    .select(
+      "id, city, state, status, expires_at, created_at, quote_request_items(id, product_name), quote_request_suppliers(company_id, companies(name)), proposals(id, company_id, status, valid_until)",
+    )
+    .eq("producer_id", uid)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+export type MyRequest = Awaited<ReturnType<typeof fetchMyRequests>>[number];
 export const myRequestsQuery = queryOptions({
   queryKey: ["requests", "mine"],
-  queryFn: async () => {
-    const uid = await currentUserId();
-    const { data, error } = await supabase
-      .from("quote_requests")
-      .select(
-        "id, city, state, status, expires_at, created_at, quote_request_items(id, product_name), quote_request_suppliers(company_id, companies(name)), proposals(id, company_id, status, valid_until)",
-      )
-      .eq("producer_id", uid)
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return data;
-  },
+  queryFn: fetchMyRequests,
 });
 
-export const myOrdersQuery = queryOptions({
-  queryKey: ["orders", "mine"],
+async function fetchMyOrders() {
+  const uid = await currentUserId();
+  const { data, error } = await supabase
+    .from("orders")
+    .select("*, companies(name), order_items(*, order_receipt_items(quantity))")
+    .eq("producer_id", uid)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+export type MyOrder = Awaited<ReturnType<typeof fetchMyOrders>>[number];
+export const myOrdersQuery = queryOptions({ queryKey: ["orders", "mine"], queryFn: fetchMyOrders });
+
+/** Everything the stock screen needs: receipts of the producer's orders and the typed movements. */
+export const myStockQuery = queryOptions({
+  queryKey: ["stock", "mine"],
   queryFn: async () => {
     const uid = await currentUserId();
-    const { data, error } = await supabase
-      .from("orders")
-      .select("*, companies(name), order_items(*, order_receipt_items(quantity))")
-      .eq("producer_id", uid)
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return data;
+    const [orders, movements] = await Promise.all([
+      supabase
+        .from("orders")
+        .select(
+          "id, companies(name), order_items(id, product_name, unit), order_receipts(id, received_at, order_receipt_items(order_item_id, quantity))",
+        )
+        .eq("producer_id", uid),
+      supabase
+        .from("stock_movements")
+        .select("*")
+        .eq("owner_id", uid)
+        .order("occurred_on", { ascending: false })
+        .order("created_at", { ascending: false }),
+    ]);
+    if (orders.error) throw orders.error;
+    if (movements.error) throw movements.error;
+    return { orders: orders.data, movements: movements.data };
   },
 });
 

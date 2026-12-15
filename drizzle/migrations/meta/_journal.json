@@ -134,6 +134,27 @@
       "when": 1797374104602,
       "tag": "0018_wefarm_rtv_somente_cotacoes_atribuidas",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797375266113,
+      "tag": "0019_wefarm_controle_estoque_produtor",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797375297910,
+      "tag": "0020_wefarm_estoque_policy_desempenho",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797375615706,
+      "tag": "0021_wefarm_estoque_correcao_bloqueio",
+      "breakpoints": true
     }
   ]
 }

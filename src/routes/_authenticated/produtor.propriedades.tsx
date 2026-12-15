@@ -88,7 +88,7 @@ function PropertiesPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        trail={[{ label: "Compras", to: "/produtor" }, { label: "Propriedades" }]}
+        trail={[{ label: "Fazenda" }, { label: "Propriedades" }]}
         title="Minhas propriedades"
         summary={`${properties.length} ${
           properties.length === 1 ? "propriedade cadastrada" : "propriedades cadastradas"

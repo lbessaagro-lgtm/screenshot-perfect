@@ -47,6 +47,9 @@ export function resolveProfile(available: readonly Profile[], stored: string | n
 export type ModuleKey =
   | "compras"
   | "nova-cotacao"
+  | "cotacoes"
+  | "compras-pedidos"
+  | "estoque"
   | "propriedades"
   | "painel"
   | "pedidos"
@@ -60,6 +63,9 @@ export type ModuleKey =
 export type ModulePath =
   | "/produtor"
   | "/produtor/cotacao/nova"
+  | "/produtor/cotacoes"
+  | "/produtor/pedidos"
+  | "/produtor/estoque"
   | "/produtor/propriedades"
   | "/empresa"
   | "/empresa/pedidos"
@@ -72,8 +78,11 @@ export type ModulePath =
 
 /** Where each module lives; `also` lists the detail screens that belong to it. */
 export const MODULE_PATHS: Record<ModuleKey, { to: ModulePath; also?: string[] }> = {
-  compras: { to: "/produtor", also: ["/produtor/cotacao/", "/produtor/pedido/"] },
+  compras: { to: "/produtor" },
   "nova-cotacao": { to: "/produtor/cotacao/nova" },
+  cotacoes: { to: "/produtor/cotacoes", also: ["/produtor/cotacao/"] },
+  "compras-pedidos": { to: "/produtor/pedidos", also: ["/produtor/pedido/"] },
+  estoque: { to: "/produtor/estoque" },
   propriedades: { to: "/produtor/propriedades" },
   painel: { to: "/empresa", also: ["/empresa/cotacao/"] },
   pedidos: { to: "/empresa/pedidos", also: ["/empresa/pedido/"] },
@@ -99,7 +108,10 @@ export const NAVIGATION: Record<Profile, NavItem[]> = {
   produtor: [
     { module: "compras", label: "Painel de compras", group: "Compras" },
     { module: "nova-cotacao", label: "Nova cotação", group: "Compras" },
-    { module: "propriedades", label: "Propriedades", group: "Compras" },
+    { module: "cotacoes", label: "Minhas cotações", group: "Compras" },
+    { module: "compras-pedidos", label: "Meus pedidos", group: "Compras" },
+    { module: "estoque", label: "Estoque", group: "Fazenda" },
+    { module: "propriedades", label: "Propriedades", group: "Fazenda" },
     ACCOUNT,
   ],
   rtv: [

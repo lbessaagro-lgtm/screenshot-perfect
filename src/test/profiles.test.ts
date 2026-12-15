@@ -35,6 +35,9 @@ const PRODUCER_PATHS = [
   "/produtor/cotacao/abc",
   "/produtor/pedido/abc",
   "/produtor/propriedades",
+  "/produtor/cotacoes",
+  "/produtor/pedidos",
+  "/produtor/estoque",
 ];
 
 describe("perfis de uma conta", () => {

@@ -140,7 +140,13 @@ function QuoteDetailPage() {
   return (
     <div className="space-y-4">
       <div>
-        <Trail trail={[{ label: "Compras", to: "/produtor" }, { label: "Cotação" }]} />
+        <Trail
+          trail={[
+            { label: "Compras", to: "/produtor" },
+            { label: "Minhas cotações", to: "/produtor/cotacoes" },
+            { label: "Cotação" },
+          ]}
+        />
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold">

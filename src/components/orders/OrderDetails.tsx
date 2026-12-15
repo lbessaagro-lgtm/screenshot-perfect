@@ -72,7 +72,11 @@ export function OrderDetails({
         <Trail
           trail={
             audience === "produtor"
-              ? [{ label: "Compras", to: "/produtor" }, { label: "Pedido" }]
+              ? [
+                  { label: "Compras", to: "/produtor" },
+                  { label: "Meus pedidos", to: "/produtor/pedidos" },
+                  { label: "Pedido" },
+                ]
               : [
                   { label: "Operação" },
                   { label: "Pedidos e logística", to: "/empresa/pedidos" },
@@ -423,6 +427,7 @@ function ApprovalForm({ order }: { order: OrderDetail }) {
         queryClient.invalidateQueries({ queryKey: ["order", order.id] }),
         queryClient.invalidateQueries({ queryKey: ["company", order.company_id] }),
         queryClient.invalidateQueries({ queryKey: ["orders"] }),
+        queryClient.invalidateQueries({ queryKey: ["stock"] }),
       ]);
       toast.success(
         approve ? "Pedido aprovado e enviado para a logística." : "Pedido recusado e cancelado.",
@@ -502,6 +507,7 @@ function CompanyStatusForm({ order }: { order: OrderDetail }) {
         queryClient.invalidateQueries({ queryKey: ["order", order.id] }),
         queryClient.invalidateQueries({ queryKey: ["company", order.company_id] }),
         queryClient.invalidateQueries({ queryKey: ["orders"] }),
+        queryClient.invalidateQueries({ queryKey: ["stock"] }),
       ]);
       setNote("");
       toast.success("Andamento atualizado para o produtor.");
@@ -580,6 +586,7 @@ function ReceiptForm({ order, progress }: { order: OrderDetail; progress: Progre
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["order", order.id] }),
         queryClient.invalidateQueries({ queryKey: ["orders"] }),
+        queryClient.invalidateQueries({ queryKey: ["stock"] }),
         queryClient.invalidateQueries({ queryKey: ["requests"] }),
       ]);
       setNote("");

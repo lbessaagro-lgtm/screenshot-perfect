@@ -1,10 +1,13 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import {
+  Boxes,
   CalendarCheck,
+  ClipboardList,
   ContactRound,
   FilePlus2,
   LayoutDashboard,
   MapPin,
+  PackageCheck,
   Package,
   Settings,
   SlidersHorizontal,
@@ -20,6 +23,9 @@ import { useWorkspace } from "@/lib/workspace";
 const ICONS: Record<ModuleKey, LucideIcon> = {
   compras: LayoutDashboard,
   "nova-cotacao": FilePlus2,
+  cotacoes: ClipboardList,
+  "compras-pedidos": PackageCheck,
+  estoque: Boxes,
   propriedades: MapPin,
   painel: LayoutDashboard,
   pedidos: Truck,

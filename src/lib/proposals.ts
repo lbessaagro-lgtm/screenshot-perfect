@@ -107,3 +107,37 @@ export function proposalApprovalLabel(approvalStatus: string) {
   if (approvalStatus === "recusada") return "Proposta recusada pela gestão";
   return "Proposta enviada";
 }
+
+// ---- Situations that separate the lists ----
+
+export type RequestStage = "recebendo" | "decidir" | "aceita" | "encerrada";
+
+/**
+ * Where a producer's request stands: still receiving answers, deadline over with proposals
+ * waiting for a choice, accepted, or closed with nothing to choose (no proposal or cancelled).
+ */
+export function requestStage(request: {
+  status: string;
+  hoursLeft: number;
+  acceptable: number;
+}): RequestStage {
+  if (request.status === "aceita") return "aceita";
+  if (request.status !== "aberta") return "encerrada";
+  if (request.hoursLeft > 0) return "recebendo";
+  return request.acceptable > 0 ? "decidir" : "encerrada";
+}
+
+export type CompanyQuoteStage = "responder" | "aprovacao" | "enviadas" | "aceitas" | "encerradas";
+
+/** Where a received quote stands for the reseller; each stage is its own list. */
+export function companyQuoteStage(quote: {
+  requestStatus: string;
+  hoursLeft: number;
+  proposal: { status: string; approval_status: string } | null;
+}): CompanyQuoteStage {
+  const { proposal } = quote;
+  if (proposal?.status === "aceita") return "aceitas";
+  if (proposal?.status === "nao_escolhida" || quote.requestStatus !== "aberta") return "encerradas";
+  if (proposal) return proposalReleased(proposal.approval_status) ? "enviadas" : "aprovacao";
+  return quote.hoursLeft > 0 ? "responder" : "encerradas";
+}

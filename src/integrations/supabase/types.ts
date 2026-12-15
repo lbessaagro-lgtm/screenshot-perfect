@@ -1243,6 +1243,57 @@ export type Database = {
           },
         ]
       }
+      stock_movements: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          note: string | null
+          occurred_on: string
+          owner_id: string
+          product_name: string
+          property_id: string | null
+          property_name: string | null
+          quantity: number
+          unit: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          note?: string | null
+          occurred_on?: string
+          owner_id: string
+          product_name: string
+          property_id?: string | null
+          property_name?: string | null
+          quantity: number
+          unit: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          occurred_on?: string
+          owner_id?: string
+          product_name?: string
+          property_id?: string | null
+          property_name?: string | null
+          quantity?: number
+          unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1373,6 +1424,18 @@ export type Database = {
         Args: { p_items: Json; p_note?: string; p_order_id: string }
         Returns: string
       }
+      register_stock_movement: {
+        Args: {
+          p_kind: string
+          p_note: string
+          p_occurred_on: string
+          p_product_name: string
+          p_property_id: string
+          p_quantity: number
+          p_unit: string
+        }
+        Returns: string
+      }
       remove_company_client: {
         Args: { p_client_id: string }
         Returns: undefined
@@ -1380,6 +1443,10 @@ export type Database = {
       remove_field_visit_photo: {
         Args: { p_photo_id: string }
         Returns: string
+      }
+      remove_stock_movement: {
+        Args: { p_movement_id: string }
+        Returns: undefined
       }
       save_company_client: {
         Args: {
@@ -1432,6 +1499,10 @@ export type Database = {
       set_member_price_autonomy: {
         Args: { p_autonomy: boolean; p_member_id: string }
         Returns: undefined
+      }
+      stock_balance: {
+        Args: { p_owner: string; p_product: string; p_unit: string }
+        Returns: number
       }
       submit_proposal: { Args: { p: Json }; Returns: string }
       update_company_client_notes: {

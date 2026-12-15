@@ -166,3 +166,18 @@ export function aggregateReceivedStock(orders: OrderWithReceiptItems[]) {
     .filter((item) => item.quantity > 0)
     .sort((a, b) => a.product_name.localeCompare(b.product_name));
 }
+
+/**
+ * Producer's view of the orders, one situation per list: still with the reseller, on the way
+ * or with a balance to receive, fully received, and cancelled.
+ */
+export function splitProducerOrders<T extends Pick<QueueOrder, "status">>(orders: readonly T[]) {
+  return {
+    preparing: orders.filter(
+      (order) => order.status === "confirmado" || order.status === "em_separacao",
+    ),
+    receiving: orders.filter((order) => canRegisterReceipt(order.status)),
+    received: orders.filter((order) => order.status === "entregue"),
+    cancelled: orders.filter((order) => order.status === "cancelado"),
+  };
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { rankOffers, summarizeOffer } from "@/lib/proposals";
+import { companyQuoteStage, rankOffers, requestStage, summarizeOffer } from "@/lib/proposals";
 
 const requested = [
   { id: "glifosato", quantity: 200 },
@@ -105,5 +105,33 @@ describe("autonomia de preços", () => {
     expect(proposalReleased("recusada")).toBe(false);
     expect(proposalApprovalLabel("pendente")).toBe("Proposta aguardando aprovação");
     expect(proposalApprovalLabel("recusada")).toBe("Proposta recusada pela gestão");
+  });
+});
+
+describe("situações que separam as listas", () => {
+  it("cotação aceita e cotação com prazo encerrado ficam em listas diferentes", () => {
+    expect(requestStage({ status: "aceita", hoursLeft: 0, acceptable: 0 })).toBe("aceita");
+    expect(requestStage({ status: "aberta", hoursLeft: 0, acceptable: 2 })).toBe("decidir");
+    expect(requestStage({ status: "aberta", hoursLeft: 0, acceptable: 0 })).toBe("encerrada");
+    expect(requestStage({ status: "aberta", hoursLeft: 5, acceptable: 1 })).toBe("recebendo");
+    expect(requestStage({ status: "cancelada", hoursLeft: 5, acceptable: 0 })).toBe("encerrada");
+  });
+  it("a revenda separa o que responder, em aprovação, enviado, aceito e encerrado", () => {
+    const base = { requestStatus: "aberta", hoursLeft: 5 };
+    const sent = { status: "enviada", approval_status: "nao_exigida" };
+    expect(companyQuoteStage({ ...base, proposal: null })).toBe("responder");
+    expect(companyQuoteStage({ ...base, hoursLeft: 0, proposal: null })).toBe("encerradas");
+    expect(companyQuoteStage({ ...base, proposal: { ...sent, approval_status: "pendente" } })).toBe(
+      "aprovacao",
+    );
+    expect(companyQuoteStage({ ...base, proposal: sent })).toBe("enviadas");
+    expect(companyQuoteStage({ ...base, proposal: { ...sent, status: "aceita" } })).toBe("aceitas");
+    expect(
+      companyQuoteStage({
+        requestStatus: "aceita",
+        hoursLeft: 0,
+        proposal: { ...sent, status: "nao_escolhida" },
+      }),
+    ).toBe("encerradas");
   });
 });

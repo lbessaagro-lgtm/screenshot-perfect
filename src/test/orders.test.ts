@@ -6,6 +6,7 @@ import {
   awaitsApproval,
   orderSituationLabel,
   splitOrderQueues,
+  splitProducerOrders,
   calculateOrderProgress,
   canRegisterReceipt,
   nextCompanyStatuses,
@@ -143,5 +144,26 @@ describe("aprovação da gestão e fila da logística", () => {
     );
     expect(orderSituationLabel(order("x", "cancelado", "recusado"))).toBe("Recusado pela gestão");
     expect(orderSituationLabel(order("x", "confirmado", "aprovado"))).toBe("Pedido confirmado");
+  });
+});
+
+describe("pedidos do produtor por situação", () => {
+  it("cada pedido aparece em uma única lista", () => {
+    const split = splitProducerOrders(
+      (
+        [
+          "confirmado",
+          "em_separacao",
+          "expedido",
+          "entregue_parcial",
+          "entregue",
+          "cancelado",
+        ] as const
+      ).map((status) => ({ status })),
+    );
+    expect(split.preparing.map((o) => o.status)).toEqual(["confirmado", "em_separacao"]);
+    expect(split.receiving.map((o) => o.status)).toEqual(["expedido", "entregue_parcial"]);
+    expect(split.received.map((o) => o.status)).toEqual(["entregue"]);
+    expect(split.cancelled.map((o) => o.status)).toEqual(["cancelado"]);
   });
 });

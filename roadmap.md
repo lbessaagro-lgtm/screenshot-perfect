@@ -20,6 +20,7 @@
 
 - Separação de perfis: ambiente próprio para produtor, RTV, gerente, revenda e logística, com troca explícita de ambiente, proteção por endereço e regras no banco
 - Identidade visual neutra e compacta: paleta grafite, Source Sans 3, menu de 220 px recolhível, abas com contadores e configurações da empresa em tela própria
+- Listas separadas por situação em abas (cotações e pedidos do produtor, cotações da revenda) e controle de estoque do produtor com saldo, entradas e saídas
 
 ## Próximos
 

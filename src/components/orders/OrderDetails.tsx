@@ -67,14 +67,14 @@ export function OrderDetails({
   const totalReceived = progress.lines.reduce((sum, line) => sum + line.received, 0);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <div>
         <Trail
           trail={
             audience === "produtor"
-              ? [{ label: "Comprar", to: "/produtor" }, { label: "Pedido" }]
+              ? [{ label: "Compras", to: "/produtor" }, { label: "Pedido" }]
               : [
-                  { label: "Vender", to: "/empresa" },
+                  { label: "Operação" },
                   { label: "Pedidos e logística", to: "/empresa/pedidos" },
                   { label: "Pedido" },
                 ]
@@ -85,7 +85,7 @@ export function OrderDetails({
             <p className="text-sm font-medium text-muted-foreground">
               Pedido {order.id.slice(0, 8).toUpperCase()}
             </p>
-            <h1 className="mt-1 text-2xl font-bold sm:text-[1.75rem]">
+            <h1 className="mt-1 text-2xl font-semibold">
               {audience === "produtor"
                 ? companyName
                 : order.quote_requests?.producer_name || "Pedido do produtor"}
@@ -121,7 +121,7 @@ export function OrderDetails({
 
       <section className="grid gap-4 md:grid-cols-2">
         <div className="border bg-card p-5">
-          <h2 className="text-base font-bold">Destino registrado no pedido</h2>
+          <h2 className="text-base font-semibold">Destino registrado no pedido</h2>
           <p className="mt-3 text-sm text-muted-foreground">
             <span className="font-medium text-foreground">
               {DELIVERY_LABELS[order.delivery_type]}
@@ -149,7 +149,7 @@ export function OrderDetails({
           </p>
         </div>
         <div className="border bg-card p-5">
-          <h2 className="text-base font-bold">Condições preservadas</h2>
+          <h2 className="text-base font-semibold">Condições preservadas</h2>
           <p className="mt-3 text-sm text-muted-foreground">
             Os produtos, preços, pagamento e destino abaixo são os mesmos da proposta aceita.
           </p>
@@ -190,7 +190,7 @@ export function OrderDetails({
       <section aria-labelledby="itens-pedido">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 id="itens-pedido" className="text-lg font-bold">
+            <h2 id="itens-pedido" className="text-lg font-semibold">
               Produtos e saldo
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -287,7 +287,7 @@ export function OrderDetails({
 
       {receipts.length > 0 ? (
         <section aria-labelledby="recebimentos">
-          <h2 id="recebimentos" className="flex items-center gap-2 text-lg font-bold">
+          <h2 id="recebimentos" className="flex items-center gap-2 text-lg font-semibold">
             <PackageCheck className="size-5 text-primary" aria-hidden="true" /> Recebimentos
             registrados
           </h2>
@@ -320,7 +320,7 @@ export function OrderDetails({
       ) : null}
 
       <section aria-labelledby="historico-pedido">
-        <h2 id="historico-pedido" className="text-lg font-bold">
+        <h2 id="historico-pedido" className="text-lg font-semibold">
           Histórico do pedido
         </h2>
         <ol className="mt-4 border-l pl-5">
@@ -378,7 +378,7 @@ function OrderProgress({
             ) : null}
             <span
               className={cn(
-                "relative z-10 flex size-7 items-center justify-center border text-xs font-bold",
+                "relative z-10 flex size-7 items-center justify-center border text-xs font-semibold",
                 reached
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-muted-foreground",
@@ -448,7 +448,7 @@ function ApprovalForm({ order }: { order: OrderDetail }) {
   }
   return (
     <section className="border border-primary bg-accent/50 p-5" aria-labelledby="aprovar-pedido">
-      <h2 id="aprovar-pedido" className="text-lg font-bold">
+      <h2 id="aprovar-pedido" className="text-lg font-semibold">
         Aprovação da gestão
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
@@ -519,7 +519,7 @@ function CompanyStatusForm({ order }: { order: OrderDetail }) {
         update.mutate();
       }}
     >
-      <h2 className="flex items-center gap-2 text-lg font-bold">
+      <h2 className="flex items-center gap-2 text-lg font-semibold">
         <Truck className="size-5 text-primary" /> Atualizar andamento
       </h2>
       <div className="mt-4 grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
@@ -616,7 +616,7 @@ function ReceiptForm({ order, progress }: { order: OrderDetail; progress: Progre
       className="border border-primary bg-accent/50 p-5"
       aria-labelledby="registrar-recebimento"
     >
-      <h2 id="registrar-recebimento" className="text-lg font-bold">
+      <h2 id="registrar-recebimento" className="text-lg font-semibold">
         Registrar o que você recebeu
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">

@@ -298,8 +298,8 @@ function NewQuotePage() {
 
   return (
     <div className="max-w-3xl">
-      <Trail trail={[{ label: "Comprar", to: "/produtor" }, { label: "Nova cotação" }]} />
-      <h1 className="mt-3 text-2xl font-bold sm:text-[1.75rem]">Solicitar cotação</h1>
+      <Trail trail={[{ label: "Compras", to: "/produtor" }, { label: "Nova cotação" }]} />
+      <h1 className="mt-3 text-2xl font-semibold">Solicitar cotação</h1>
 
       <ol className="mt-6 grid grid-cols-5 gap-2" aria-label="Passos da cotação">
         {STEPS.map((label, i) => (
@@ -325,11 +325,11 @@ function NewQuotePage() {
         ))}
       </ol>
 
-      <div className="mt-6 rounded-lg border bg-card p-5 sm:p-7">
+      <div className="mt-6 rounded-sm border bg-card p-5 sm:p-7">
         {step === 0 ? (
           <section className="space-y-5">
             <div>
-              <h2 className="text-lg font-bold">Onde você quer comprar?</h2>
+              <h2 className="text-lg font-semibold">Onde você quer comprar?</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 O município já é suficiente para receber propostas e retirar na revenda.
               </p>
@@ -400,7 +400,7 @@ function NewQuotePage() {
         {step === 1 ? (
           <section className="space-y-5">
             <div>
-              <h2 className="text-lg font-bold">Quais produtos você precisa?</h2>
+              <h2 className="text-lg font-semibold">Quais produtos você precisa?</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Busque por nome comercial, composição ou categoria e monte uma lista única.
               </p>
@@ -426,7 +426,7 @@ function NewQuotePage() {
                   aria-pressed={category === c}
                   onClick={() => setCategory(c)}
                   className={cn(
-                    "cursor-pointer rounded-none border px-3 py-1 text-xs font-medium",
+                    "cursor-pointer rounded-sm border px-3 py-1 text-xs font-medium",
                     category === c
                       ? "border-primary bg-primary text-primary-foreground"
                       : "bg-card hover:bg-secondary",
@@ -499,7 +499,7 @@ function NewQuotePage() {
             </ul>
 
             <div>
-              <h3 className="text-base font-bold">Sua lista ({items.length})</h3>
+              <h3 className="text-base font-semibold">Sua lista ({items.length})</h3>
               {items.length === 0 ? (
                 <p className="mt-2 text-sm text-muted-foreground">
                   Nenhum produto adicionado ainda.
@@ -579,7 +579,7 @@ function NewQuotePage() {
         {step === 2 ? (
           <section className="space-y-6">
             <div>
-              <h2 className="text-lg font-bold">Condições comerciais</h2>
+              <h2 className="text-lg font-semibold">Condições comerciais</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Em quanto tempo quer receber as respostas?
               </p>
@@ -635,7 +635,7 @@ function NewQuotePage() {
         {step === 3 ? (
           <section className="space-y-5">
             <div>
-              <h2 className="text-lg font-bold">Entrega ou retirada</h2>
+              <h2 className="text-lg font-semibold">Entrega ou retirada</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Cadastrar uma fazenda é opcional.
               </p>
@@ -748,7 +748,7 @@ function NewQuotePage() {
         {step === 4 ? (
           <section className="space-y-5">
             <div>
-              <h2 className="text-lg font-bold">De quem você quer receber propostas?</h2>
+              <h2 className="text-lg font-semibold">De quem você quer receber propostas?</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Empresas que atendem {city}/{uf}. Em cada uma, a solicitação chega ao representante
                 da região.
@@ -899,8 +899,8 @@ function NewQuotePage() {
                 : ""}
             </p>
 
-            <div className="rounded-lg bg-secondary p-5" aria-label="Resumo da solicitação">
-              <h3 className="text-base font-bold">Confira antes de enviar</h3>
+            <div className="rounded-sm bg-secondary p-5" aria-label="Resumo da solicitação">
+              <h3 className="text-base font-semibold">Confira antes de enviar</h3>
               <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 <div>
                   <dt className="text-muted-foreground">Produtos</dt>

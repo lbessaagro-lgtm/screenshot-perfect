@@ -95,7 +95,7 @@ export function PropertyEditor({
       aria-labelledby="editar-propriedade"
     >
       <div className="flex items-start justify-between gap-3">
-        <h2 id="editar-propriedade" className="text-lg font-bold">
+        <h2 id="editar-propriedade" className="text-lg font-semibold">
           {property
             ? "Editar propriedade"
             : imported
@@ -132,7 +132,7 @@ export function PropertyEditor({
             <select
               id="property-state"
               required
-              className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm"
+              className="h-10 w-full rounded-sm border border-input bg-background px-2 text-sm"
               {...field("state")}
             >
               <option value="">UF</option>

@@ -20,8 +20,8 @@ export function TeamStructure({
 }) {
   const rows = buildTeamTree(members);
   return (
-    <section className="pt-4" aria-labelledby="team-structure">
-      <h2 id="team-structure" className="text-lg font-bold">
+    <section aria-labelledby="team-structure">
+      <h2 id="team-structure" className="text-lg font-semibold">
         Quem responde a quem
       </h2>
       {!members.some((member) => member.leader_member_id) ? (

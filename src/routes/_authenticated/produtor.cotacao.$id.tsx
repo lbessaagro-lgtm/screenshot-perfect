@@ -50,9 +50,9 @@ export const Route = createFileRoute("/_authenticated/produtor/cotacao/$id")({
 });
 
 const warn =
-  "inline-flex items-center gap-1 rounded-md bg-warning px-1.5 py-0.5 text-xs font-medium text-warning-foreground";
+  "inline-flex items-center gap-1 rounded-sm bg-warning px-1.5 py-0.5 text-xs font-medium text-warning-foreground";
 const good =
-  "inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-xs font-medium text-accent-foreground";
+  "inline-flex items-center gap-1 rounded-sm bg-accent px-1.5 py-0.5 text-xs font-medium text-accent-foreground";
 
 function QuoteDetailPage() {
   const { id } = Route.useParams();
@@ -138,12 +138,12 @@ function QuoteDetailPage() {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <div>
-        <Trail trail={[{ label: "Comprar", to: "/produtor" }, { label: "Cotação" }]} />
+        <Trail trail={[{ label: "Compras", to: "/produtor" }, { label: "Cotação" }]} />
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold sm:text-[1.75rem]">
+            <h1 className="text-2xl font-semibold">
               Cotação em {request.city}/{request.state}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -163,10 +163,10 @@ function QuoteDetailPage() {
 
       {order ? (
         <section
-          className="rounded-lg border border-primary bg-accent/60 p-5"
+          className="rounded-sm border border-primary bg-accent/60 p-5"
           aria-label="Pedido confirmado"
         >
-          <h2 className="flex items-center gap-2 text-lg font-bold">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
             <CircleCheck className="size-5 text-primary" aria-hidden="true" />
             Pedido confirmado
           </h2>
@@ -184,8 +184,8 @@ function QuoteDetailPage() {
       ) : null}
 
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-lg border bg-card p-5">
-          <h2 className="text-base font-bold">Fornecedores escolhidos</h2>
+        <div className="rounded-sm border bg-card p-5">
+          <h2 className="text-base font-semibold">Fornecedores escolhidos</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {responded.size} de {request.quote_request_suppliers.length} responderam
           </p>
@@ -202,20 +202,20 @@ function QuoteDetailPage() {
             ))}
           </ul>
         </div>
-        <div className="rounded-lg border bg-card p-5">
-          <h2 className="text-base font-bold">Destino</h2>
+        <div className="rounded-sm border bg-card p-5">
+          <h2 className="text-base font-semibold">Destino</h2>
           <p className="mt-2 text-sm text-muted-foreground">{destination}</p>
         </div>
       </section>
 
       <section aria-labelledby="comparar">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="comparar" className="text-lg font-bold">
+          <h2 id="comparar" className="text-lg font-semibold">
             Comparar propostas
           </h2>
           {proposals.length > 0 ? (
             <div
-              className="inline-flex rounded-none border bg-card p-1"
+              className="inline-flex rounded-sm border bg-card p-1"
               role="group"
               aria-label="Modo de comparação"
             >
@@ -231,7 +231,7 @@ function QuoteDetailPage() {
                   aria-pressed={view === value}
                   onClick={() => setView(value)}
                   className={cn(
-                    "cursor-pointer rounded-none px-3 py-1.5 text-sm font-medium",
+                    "cursor-pointer rounded-sm px-3 py-1.5 text-sm font-medium",
                     view === value ? "bg-primary text-primary-foreground" : "text-muted-foreground",
                   )}
                 >
@@ -254,7 +254,7 @@ function QuoteDetailPage() {
             </ul>
           </div>
         ) : view === "inteira" ? (
-          <div className="mt-4 overflow-x-auto rounded-lg border bg-card">
+          <div className="mt-4 overflow-x-auto rounded-sm border bg-card">
             <table className="w-full min-w-[640px] border-collapse text-sm">
               <thead>
                 <tr className="border-b align-top">
@@ -268,7 +268,7 @@ function QuoteDetailPage() {
                     const s = summaryOf(p.id);
                     return (
                       <th key={p.id} scope="col" className="min-w-52 p-4 text-left">
-                        <span className="block text-base font-bold">
+                        <span className="block text-base font-semibold">
                           {p.companies?.name ?? "Revenda"}
                         </span>
                         <span className="mt-1.5 flex flex-wrap gap-1.5">
@@ -412,7 +412,7 @@ function QuoteDetailPage() {
                   aria-pressed={focusItem.id === i.id}
                   onClick={() => setFocusItemId(i.id)}
                   className={cn(
-                    "cursor-pointer rounded-none border px-3 py-1.5 text-sm font-medium",
+                    "cursor-pointer rounded-sm border px-3 py-1.5 text-sm font-medium",
                     focusItem.id === i.id
                       ? "border-primary bg-primary text-primary-foreground"
                       : "bg-card hover:bg-secondary",
@@ -439,8 +439,8 @@ function QuoteDetailPage() {
                     Number(b.offer?.unit_price ?? Infinity),
                 )
                 .map(({ p, offer }, index) => (
-                  <li key={p.id} className="rounded-lg border bg-card p-4 text-sm">
-                    <p className="font-bold">{p.companies?.name ?? "Revenda"}</p>
+                  <li key={p.id} className="rounded-sm border bg-card p-4 text-sm">
+                    <p className="font-semibold">{p.companies?.name ?? "Revenda"}</p>
                     {offer ? (
                       <>
                         <p className="mt-2 font-medium">{offer.offered_product_name}</p>
@@ -457,7 +457,7 @@ function QuoteDetailPage() {
                             </span>
                           ) : null}
                         </p>
-                        <p className="mt-2 text-lg font-bold">
+                        <p className="mt-2 text-lg font-semibold">
                           {formatBRL(Number(offer.unit_price))}{" "}
                           <span className="text-sm font-normal">/ {focusItem.unit}</span>
                         </p>
@@ -498,11 +498,11 @@ function QuoteDetailPage() {
                   · {confirming?.payment_method}
                 </p>
                 <p>Confira o destino:</p>
-                <p className="rounded-lg bg-secondary p-3 text-secondary-foreground">
+                <p className="rounded-sm bg-secondary p-3 text-secondary-foreground">
                   {destination}
                 </p>
                 {confirming && summaryOf(confirming.id)?.complete === false ? (
-                  <p className="rounded-lg bg-warning p-3 text-warning-foreground">
+                  <p className="rounded-sm bg-warning p-3 text-warning-foreground">
                     Atenção: esta proposta não atende toda a sua lista.
                   </p>
                 ) : null}

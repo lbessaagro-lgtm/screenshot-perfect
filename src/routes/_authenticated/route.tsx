@@ -1,30 +1,117 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { LogOut, Menu } from "lucide-react";
-import { useState } from "react";
+import { Check, ChevronDown, LogOut, Menu, PanelLeft } from "lucide-react";
+import { useLayoutEffect, useState } from "react";
 
 import { AppSidebar } from "@/components/AppSidebar";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
+import { PROFILE_LABELS, canOpenPath, homeOf, type Profile } from "@/lib/profiles";
+import { pendingInvitationsQuery } from "@/lib/queries";
+import { cn } from "@/lib/utils";
+import { accessQuery, activeProfile, chooseProfile, useWorkspace } from "@/lib/workspace";
+
+const WELCOME = "/boas-vindas";
+const COLLAPSED_KEY = "wefarm:menu-recolhido";
 
 // Client-only gate: the session lives in the browser, so the server cannot check it.
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ context, location }) => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
+    // Every navigation is checked against the profile matrix, so a typed address cannot
+    // open another profile's screen. The data itself is protected again in the database.
+    let access = await context.queryClient.fetchQuery(accessQuery);
+    if (access.userId !== data.user.id)
+      access = await context.queryClient.fetchQuery({ ...accessQuery, staleTime: 0 });
+    const profile = activeProfile(access);
+    const path = location.pathname.replace(/\/+$/, "");
+    if (!profile) {
+      if (path !== WELCOME && path !== "/conta") throw redirect({ to: WELCOME });
+    } else if (
+      path === WELCOME ||
+      !canOpenPath(profile, path, access.memberships, access.permissions)
+    ) {
+      throw redirect({ to: homeOf(profile) });
+    }
     return { user: { id: data.user.id, email: data.user.email ?? "" } };
   },
   component: AppShell,
 });
 
+function EnvironmentSwitch() {
+  const { access, profiles, profile } = useWorkspace();
+  const navigate = useNavigate();
+  if (!profile) return null;
+  if (profiles.length < 2)
+    return (
+      <span className="hidden text-sm text-muted-foreground sm:block">
+        {PROFILE_LABELS[profile]}
+      </span>
+    );
+  function change(next: Profile) {
+    chooseProfile(access.userId, next);
+    void navigate({ to: homeOf(next) });
+  }
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" aria-label={`Ambiente: ${PROFILE_LABELS[profile]}`}>
+          {PROFILE_LABELS[profile]}
+          <ChevronDown aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+          Trocar de ambiente
+        </DropdownMenuLabel>
+        {profiles.map((item) => (
+          <DropdownMenuItem key={item} onSelect={() => change(item)}>
+            <Check
+              className={cn(item === profile ? "opacity-100" : "opacity-0")}
+              aria-hidden="true"
+            />
+            {PROFILE_LABELS[item]}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function AppShell() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { profile } = useWorkspace();
+  const { data: invitations } = useQuery(pendingInvitationsQuery);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(
+    () => window.localStorage.getItem(COLLAPSED_KEY) === "1",
+  );
+
+  // Working density of the signed-in area; see html.erp in styles.css.
+  useLayoutEffect(() => {
+    document.documentElement.classList.add("erp");
+    return () => document.documentElement.classList.remove("erp");
+  }, []);
+
+  function toggleCollapsed() {
+    setCollapsed((value) => {
+      window.localStorage.setItem(COLLAPSED_KEY, value ? "0" : "1");
+      return !value;
+    });
+  }
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
@@ -35,44 +122,69 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b bg-background">
-        <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-6">
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="lg:hidden" aria-label="Abrir menu">
-                <Menu aria-hidden="true" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="left"
-              className="w-72 overflow-y-auto border-0 bg-forest p-0 text-primary-foreground"
+      <header className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b bg-card px-3 lg:px-4">
+        {profile ? (
+          <>
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="icon" className="lg:hidden" aria-label="Abrir menu">
+                  <Menu aria-hidden="true" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="left"
+                className="w-[240px] overflow-y-auto border-0 bg-sidebar p-0 text-sidebar-foreground"
+              >
+                <SheetTitle className="px-4 pt-4 text-sm font-medium text-sidebar-accent-foreground">
+                  {PROFILE_LABELS[profile]}
+                </SheetTitle>
+                <AppSidebar onNavigate={() => setMenuOpen(false)} />
+              </SheetContent>
+            </Sheet>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="max-lg:hidden"
+              aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+              aria-pressed={collapsed}
+              onClick={toggleCollapsed}
             >
-              <SheetTitle className="px-5 pt-5 text-base text-primary-foreground">Menu</SheetTitle>
-              <AppSidebar onNavigate={() => setMenuOpen(false)} />
-            </SheetContent>
-          </Sheet>
-          <Link to="/" aria-label="WeFarm, página inicial" className="w-fit">
-            <Logo />
-          </Link>
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="hidden truncate text-sm text-muted-foreground sm:block">
-              {user.email}
-            </span>
-            <Button variant="outline" size="sm" onClick={handleSignOut}>
-              <LogOut aria-hidden="true" />
-              Sair
+              <PanelLeft aria-hidden="true" />
             </Button>
-          </div>
+          </>
+        ) : null}
+        <Link to="/" aria-label="WeFarm, página inicial" className="w-fit shrink-0">
+          <Logo compact />
+        </Link>
+        <div className="ml-auto flex min-w-0 items-center gap-3">
+          {invitations?.length ? (
+            <Link to="/conta" className="text-sm font-medium underline underline-offset-2">
+              {invitations.length === 1 ? "1 convite" : `${invitations.length} convites`}
+            </Link>
+          ) : null}
+          <EnvironmentSwitch />
+          <span className="hidden max-w-56 truncate text-sm text-muted-foreground md:block">
+            {user.email}
+          </span>
+          <Button variant="outline" size="sm" onClick={handleSignOut}>
+            <LogOut aria-hidden="true" />
+            Sair
+          </Button>
         </div>
       </header>
-      <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] overflow-y-auto bg-forest lg:block">
-          <AppSidebar />
-        </aside>
-        <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-[84rem]">
-            <Outlet />
-          </div>
+      <div className="flex">
+        {profile ? (
+          <aside
+            className={cn(
+              "sticky top-[52px] hidden h-[calc(100dvh-52px)] shrink-0 overflow-y-auto bg-sidebar lg:block",
+              collapsed ? "w-[52px]" : "w-[220px]",
+            )}
+          >
+            <AppSidebar collapsed={collapsed} />
+          </aside>
+        ) : null}
+        <main className="min-w-0 flex-1 px-4 py-4 lg:px-5">
+          <Outlet />
         </main>
       </div>
     </div>

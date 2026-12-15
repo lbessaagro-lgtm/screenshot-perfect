@@ -26,13 +26,13 @@ export function PendingInvitations() {
   });
   if (!invitations.length) return null;
   return (
-    <section className="mb-8 border-b pb-6" aria-labelledby="pending-invitations">
-      <h2 id="pending-invitations" className="text-lg font-bold">
+    <section className="rounded-sm border bg-card p-4" aria-labelledby="pending-invitations">
+      <h2 id="pending-invitations" className="text-lg font-semibold">
         Convites para você
       </h2>
-      <ul className="mt-4 divide-y">
+      <ul className="mt-2 divide-y">
         {invitations.map((invite) => (
-          <li key={invite.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
+          <li key={invite.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div className="min-w-0">
               <p className="break-words font-semibold">{invite.company_name}</p>
               <p className="text-sm text-muted-foreground">

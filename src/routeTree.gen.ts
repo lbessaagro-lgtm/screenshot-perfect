@@ -13,10 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedBoasVindasRouteImport } from './routes/_authenticated/boas-vindas'
 import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
 import { Route as AuthenticatedEmpresaIndexRouteImport } from './routes/_authenticated/empresa.index'
 import { Route as AuthenticatedEmpresaCatalogoRouteImport } from './routes/_authenticated/empresa.catalogo'
 import { Route as AuthenticatedEmpresaClientesRouteImport } from './routes/_authenticated/empresa.clientes'
+import { Route as AuthenticatedEmpresaConfiguracoesRouteImport } from './routes/_authenticated/empresa.configuracoes'
 import { Route as AuthenticatedEmpresaEquipeRouteImport } from './routes/_authenticated/empresa.equipe'
 import { Route as AuthenticatedEmpresaPedidosRouteImport } from './routes/_authenticated/empresa.pedidos'
 import { Route as AuthenticatedEmpresaVisitasRouteImport } from './routes/_authenticated/empresa.visitas'
@@ -48,6 +50,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBoasVindasRoute = AuthenticatedBoasVindasRouteImport.update({
+  id: '/boas-vindas',
+  path: '/boas-vindas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedContaRoute = AuthenticatedContaRouteImport.update({
   id: '/conta',
   path: '/conta',
@@ -69,6 +76,12 @@ const AuthenticatedEmpresaClientesRoute =
   AuthenticatedEmpresaClientesRouteImport.update({
     id: '/empresa/clientes',
     path: '/empresa/clientes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEmpresaConfiguracoesRoute =
+  AuthenticatedEmpresaConfiguracoesRouteImport.update({
+    id: '/empresa/configuracoes',
+    path: '/empresa/configuracoes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedEmpresaEquipeRoute =
@@ -142,9 +155,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/boas-vindas': typeof AuthenticatedBoasVindasRoute
   '/conta': typeof AuthenticatedContaRoute
   '/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/empresa/clientes': typeof AuthenticatedEmpresaClientesRoute
+  '/empresa/configuracoes': typeof AuthenticatedEmpresaConfiguracoesRoute
   '/empresa/equipe': typeof AuthenticatedEmpresaEquipeRoute
   '/empresa/pedidos': typeof AuthenticatedEmpresaPedidosRoute
   '/empresa/visitas': typeof AuthenticatedEmpresaVisitasRoute
@@ -162,9 +177,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/boas-vindas': typeof AuthenticatedBoasVindasRoute
   '/conta': typeof AuthenticatedContaRoute
   '/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/empresa/clientes': typeof AuthenticatedEmpresaClientesRoute
+  '/empresa/configuracoes': typeof AuthenticatedEmpresaConfiguracoesRoute
   '/empresa/equipe': typeof AuthenticatedEmpresaEquipeRoute
   '/empresa/pedidos': typeof AuthenticatedEmpresaPedidosRoute
   '/empresa/visitas': typeof AuthenticatedEmpresaVisitasRoute
@@ -184,9 +201,11 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/boas-vindas': typeof AuthenticatedBoasVindasRoute
   '/_authenticated/conta': typeof AuthenticatedContaRoute
   '/_authenticated/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/_authenticated/empresa/clientes': typeof AuthenticatedEmpresaClientesRoute
+  '/_authenticated/empresa/configuracoes': typeof AuthenticatedEmpresaConfiguracoesRoute
   '/_authenticated/empresa/equipe': typeof AuthenticatedEmpresaEquipeRoute
   '/_authenticated/empresa/pedidos': typeof AuthenticatedEmpresaPedidosRoute
   '/_authenticated/empresa/visitas': typeof AuthenticatedEmpresaVisitasRoute
@@ -206,9 +225,11 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/boas-vindas'
     | '/conta'
     | '/empresa/catalogo'
     | '/empresa/clientes'
+    | '/empresa/configuracoes'
     | '/empresa/equipe'
     | '/empresa/pedidos'
     | '/empresa/visitas'
@@ -226,9 +247,11 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/boas-vindas'
     | '/conta'
     | '/empresa/catalogo'
     | '/empresa/clientes'
+    | '/empresa/configuracoes'
     | '/empresa/equipe'
     | '/empresa/pedidos'
     | '/empresa/visitas'
@@ -247,9 +270,11 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/boas-vindas'
     | '/_authenticated/conta'
     | '/_authenticated/empresa/catalogo'
     | '/_authenticated/empresa/clientes'
+    | '/_authenticated/empresa/configuracoes'
     | '/_authenticated/empresa/equipe'
     | '/_authenticated/empresa/pedidos'
     | '/_authenticated/empresa/visitas'
@@ -301,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/boas-vindas': {
+      id: '/_authenticated/boas-vindas'
+      path: '/boas-vindas'
+      fullPath: '/boas-vindas'
+      preLoaderRoute: typeof AuthenticatedBoasVindasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/conta': {
       id: '/_authenticated/conta'
       path: '/conta'
@@ -327,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/empresa/clientes'
       fullPath: '/empresa/clientes'
       preLoaderRoute: typeof AuthenticatedEmpresaClientesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/empresa/configuracoes': {
+      id: '/_authenticated/empresa/configuracoes'
+      path: '/empresa/configuracoes'
+      fullPath: '/empresa/configuracoes'
+      preLoaderRoute: typeof AuthenticatedEmpresaConfiguracoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/empresa/equipe': {
@@ -410,9 +449,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBoasVindasRoute: typeof AuthenticatedBoasVindasRoute
   AuthenticatedContaRoute: typeof AuthenticatedContaRoute
   AuthenticatedEmpresaCatalogoRoute: typeof AuthenticatedEmpresaCatalogoRoute
   AuthenticatedEmpresaClientesRoute: typeof AuthenticatedEmpresaClientesRoute
+  AuthenticatedEmpresaConfiguracoesRoute: typeof AuthenticatedEmpresaConfiguracoesRoute
   AuthenticatedEmpresaEquipeRoute: typeof AuthenticatedEmpresaEquipeRoute
   AuthenticatedEmpresaPedidosRoute: typeof AuthenticatedEmpresaPedidosRoute
   AuthenticatedEmpresaVisitasRoute: typeof AuthenticatedEmpresaVisitasRoute
@@ -428,9 +469,12 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBoasVindasRoute: AuthenticatedBoasVindasRoute,
   AuthenticatedContaRoute: AuthenticatedContaRoute,
   AuthenticatedEmpresaCatalogoRoute: AuthenticatedEmpresaCatalogoRoute,
   AuthenticatedEmpresaClientesRoute: AuthenticatedEmpresaClientesRoute,
+  AuthenticatedEmpresaConfiguracoesRoute:
+    AuthenticatedEmpresaConfiguracoesRoute,
   AuthenticatedEmpresaEquipeRoute: AuthenticatedEmpresaEquipeRoute,
   AuthenticatedEmpresaPedidosRoute: AuthenticatedEmpresaPedidosRoute,
   AuthenticatedEmpresaVisitasRoute: AuthenticatedEmpresaVisitasRoute,

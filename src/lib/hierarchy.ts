@@ -10,7 +10,13 @@ export const PERMISSIONS = [
   { key: "aprovacoes", label: "Aprovar ou recusar pedidos antes da logística" },
 ] as const;
 export type PermissionKey = (typeof PERMISSIONS)[number]["key"];
-export const CONFIGURABLE_ROLES = ["gestor", "representante", "logistica"] as const;
+/** Profiles whose permissions a company may adjust. The RTV never holds a management permission. */
+export const CONFIGURABLE_ROLES = ["gestor", "logistica"] as const;
+
+/** Logistics may only be given (or denied) the order workflow. */
+export function isConfigurable(role: string, permission: PermissionKey) {
+  return role === "gestor" || (role === "logistica" && permission === "pedidos");
+}
 
 export type PermissionRow = { role: string; permission: string; allowed: boolean };
 
@@ -28,14 +34,14 @@ export function defaultPermission(role: string, permission: PermissionKey) {
   return false;
 }
 
-/** Administrators always may; clients never; the others follow the company's choice. */
+/** Administrators always may; clients and RTVs never; the others follow the company's choice. */
 export function roleAllows(
   rows: readonly PermissionRow[],
   role: string,
   permission: PermissionKey,
 ) {
   if (role === "administrador") return true;
-  if (!CONFIGURABLE_ROLES.some((item) => item === role)) return false;
+  if (!isConfigurable(role, permission)) return false;
   const row = rows.find((item) => item.role === role && item.permission === permission);
   return row ? row.allowed : defaultPermission(role, permission);
 }

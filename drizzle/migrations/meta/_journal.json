@@ -120,6 +120,20 @@
       "when": 1797371021468,
       "tag": "0016_wefarm_visibilidade_cadastro_revendas",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797373375723,
+      "tag": "0017_wefarm_separacao_perfis",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797374104602,
+      "tag": "0018_wefarm_rtv_somente_cotacoes_atribuidas",
+      "breakpoints": true
     }
   ]
 }

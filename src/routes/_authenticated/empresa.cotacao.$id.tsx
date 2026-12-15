@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { selectClass } from "@/components/fields";
+import { useProfileMemberships } from "@/lib/workspace";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Trail } from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -71,7 +72,7 @@ function RespondPage() {
   const { id } = Route.useParams();
   const queryClient = useQueryClient();
   const { data: request } = useSuspenseQuery(requestDetailQuery(id));
-  const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
+  const { data: memberships } = useProfileMemberships();
   const { userId } = Route.useLoaderData();
   // RLS shows a company only its own supplier row and its own proposal.
   const companyId = request.quote_request_suppliers[0]?.company_id;
@@ -211,8 +212,8 @@ function RespondPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <Trail trail={[{ label: "Vender", to: "/empresa" }, { label: "Cotação" }]} />
-        <h1 className="mt-3 text-2xl font-bold sm:text-[1.75rem]">
+        <Trail trail={[{ label: "Comercial", to: "/empresa" }, { label: "Cotação" }]} />
+        <h1 className="mt-3 text-2xl font-semibold">
           Cotação de {request.producer_name || "produtor"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -225,7 +226,7 @@ function RespondPage() {
         </p>
       </div>
 
-      <section className="rounded-lg border bg-card p-5 text-sm">
+      <section className="rounded-sm border bg-card p-5 text-sm">
         <dl className="grid gap-4 sm:grid-cols-2">
           <div>
             <dt className="text-muted-foreground">Destino</dt>
@@ -278,7 +279,7 @@ function RespondPage() {
       ) : null}
 
       {existing && existing.status !== "enviada" ? (
-        <div className="rounded-lg bg-accent p-4 text-sm font-medium text-accent-foreground">
+        <div className="rounded-sm bg-accent p-4 text-sm font-medium text-accent-foreground">
           <p>
             {existing.status === "aceita"
               ? "O produtor aceitou a sua proposta."
@@ -296,14 +297,14 @@ function RespondPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <fieldset disabled={!editable} className="space-y-4">
-          <legend className="text-lg font-bold">Sua proposta</legend>
+          <legend className="text-lg font-semibold">Sua proposta</legend>
           {items.map((item) => {
             const line = lines[item.id];
             if (!line) return null;
             return (
               <div
                 key={item.id}
-                className="rounded-lg border bg-card p-5"
+                className="rounded-sm border bg-card p-5"
                 data-testid="proposal-line"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -385,7 +386,7 @@ function RespondPage() {
             );
           })}
 
-          <div className="grid gap-3 rounded-lg border bg-card p-5 sm:grid-cols-2">
+          <div className="grid gap-3 rounded-sm border bg-card p-5 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="freight">Frete (R$)</Label>
               <Input
@@ -448,7 +449,7 @@ function RespondPage() {
           </div>
         </fieldset>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm bg-secondary p-5">
           <p className="text-sm">
             Total da proposta: <strong className="text-lg">{formatBRL(total)}</strong>
           </p>
@@ -499,7 +500,7 @@ function ProposalApproval({ proposalId, requestId }: { proposalId: string; reque
   }
   return (
     <section className="border border-primary bg-accent/50 p-5" aria-labelledby="aprovar-proposta">
-      <h2 id="aprovar-proposta" className="text-lg font-bold">
+      <h2 id="aprovar-proposta" className="text-lg font-semibold">
         Aprovação da gestão
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">

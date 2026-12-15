@@ -128,8 +128,8 @@ export function TeamLevels({ companyId, canEdit }: { companyId: string; canEdit:
     add.mutate();
   }
   return (
-    <section className="pt-4" aria-labelledby="team-levels">
-      <h2 id="team-levels" className="text-lg font-bold">
+    <section aria-labelledby="team-levels">
+      <h2 id="team-levels" className="text-lg font-semibold">
         Níveis da empresa
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">

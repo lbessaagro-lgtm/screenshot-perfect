@@ -3,9 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Copy, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { PendingInvitations } from "@/components/company/PendingInvitations";
 import { PriceAutonomy } from "@/components/company/PriceAutonomy";
-import { RolePermissions } from "@/components/company/RolePermissions";
 import { TeamLevels } from "@/components/company/TeamLevels";
 import { TeamStructure } from "@/components/company/TeamStructure";
 import { selectClass } from "@/components/fields";
@@ -17,7 +15,10 @@ import {
   StatusTag,
   Toolbar,
   recordCount,
+  Panel,
+  TabBar,
 } from "@/components/layout";
+import { useProfileMemberships } from "@/lib/workspace";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import {
@@ -94,6 +95,7 @@ export const Route = createFileRoute("/_authenticated/empresa/equipe")({
   notFoundComponent: RouteNotFound,
 });
 
+type TeamTab = "integrantes" | "estrutura" | "niveis" | "autonomia" | "convites";
 type Member = Database["public"]["Tables"]["company_members"]["Row"];
 type Invitation = Database["public"]["Tables"]["company_invitations"]["Row"];
 type Role = Database["public"]["Enums"]["company_role"];
@@ -108,7 +110,7 @@ function memberPeriodLabel(member: Member) {
 }
 
 function TeamPage() {
-  const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
+  const { data: memberships } = useProfileMemberships();
   const [selected, setSelected] = useState("");
   const companies = memberships
     .flatMap((membership) => (membership.companies ? [membership.companies] : []))
@@ -122,8 +124,7 @@ function TeamPage() {
       )
     : false;
   return (
-    <div className="space-y-6">
-      <PendingInvitations />
+    <div className="space-y-3">
       {companies.length > 1 && company ? (
         <div className="max-w-sm space-y-2">
           <Label htmlFor="team-company">Empresa</Label>
@@ -150,11 +151,10 @@ function TeamPage() {
         />
       ) : (
         <div>
-          <h1 className="text-2xl font-bold sm:text-[1.75rem]">Equipe da revenda</h1>
-          <p className="mt-4 text-muted-foreground">Você ainda não faz parte de uma empresa.</p>
-          <Button asChild className="mt-6">
-            <Link to="/empresa">Cadastrar empresa</Link>
-          </Button>
+          <h1 className="text-2xl font-semibold">Equipe da revenda</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Você ainda não faz parte de uma empresa.
+          </p>
         </div>
       )}
     </div>
@@ -181,6 +181,7 @@ function CompanyTeam({
   const [removing, setRemoving] = useState<Member | null>(null);
   const [cancelling, setCancelling] = useState<Invitation | null>(null);
   const [search, setSearch] = useState("");
+  const [aba, setAba] = useState<TeamTab>("integrantes");
   const administratorCount = members.filter((member) => member.role === "administrador").length;
   const refresh = () =>
     Promise.all([
@@ -236,7 +237,7 @@ function CompanyTeam({
   return (
     <>
       <PageHeader
-        trail={[{ label: "Vender", to: "/empresa" }, { label: "Equipe" }]}
+        trail={[{ label: "Administração" }, { label: "Equipe" }]}
         eyebrow={companyName}
         title="Equipe da revenda"
         summary={`${new Set(members.map((member) => member.user_id)).size} pessoas · ${members.length} vínculos`}
@@ -248,91 +249,120 @@ function CompanyTeam({
           ) : null
         }
       />
-      <Toolbar count={recordCount(filtered.length, members.length)}>
-        <FilterField label="Pesquisar" htmlFor="team-search" className="sm:max-w-xl sm:flex-1">
-          <Input
-            id="team-search"
-            type="search"
-            placeholder="Nome, cargo ou perfil"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </FilterField>
-      </Toolbar>
-      <DataTable
-        caption="Integrantes da equipe"
-        rows={filtered}
-        rowKey={(member) => member.id}
-        empty="Nenhum integrante encontrado."
-        columns={[
-          {
-            key: "nome",
-            header: "Nome",
-            bare: true,
-            cell: (member) => (
-              <span className="font-semibold">
-                {member.display_name || member.title || "Integrante da equipe"}
-              </span>
-            ),
-          },
-          { key: "perfil", header: "Perfil", cell: (member) => TEAM_ROLE_LABELS[member.role] },
-          { key: "cargo", header: "Cargo", cell: (member) => member.title || "—" },
-          {
-            key: "nivel",
-            header: "Nível",
-            cell: (member) => levels.find((level) => level.id === member.level_id)?.name ?? "—",
-          },
-          {
-            key: "lider",
-            header: "Responde a",
-            cell: (member) => {
-              const leader = members.find((other) => other.id === member.leader_member_id);
-              return leader ? memberName(leader) : "—";
-            },
-          },
-          { key: "vinculo", header: "Vínculo", cell: (member) => memberPeriodLabel(member) },
+      <TabBar<TeamTab>
+        label="Equipe"
+        value={aba}
+        onChange={setAba}
+        tabs={[
+          { key: "integrantes", label: "Integrantes", count: members.length },
+          { key: "estrutura", label: "Estrutura" },
+          { key: "niveis", label: "Níveis", count: levels.length },
+          { key: "autonomia", label: "Autonomia de preços" },
           ...(canEdit
-            ? [
-                {
-                  key: "acoes",
-                  header: "Ações",
-                  bare: true,
-                  align: "right" as const,
-                  cell: (member: Member) => (
-                    <RowActions>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        title="Editar vínculo"
-                        aria-label={`Editar ${member.display_name || member.title || "integrante"}`}
-                        onClick={() => setEditing(member)}
-                      >
-                        <Pencil aria-hidden="true" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        title="Remover vínculo"
-                        aria-label={`Remover ${member.display_name || member.title || "integrante"}`}
-                        disabled={!canChangeMemberRole(member.role, null, administratorCount)}
-                        onClick={() => setRemoving(member)}
-                      >
-                        <Trash2 aria-hidden="true" />
-                      </Button>
-                    </RowActions>
-                  ),
-                },
-              ]
+            ? [{ key: "convites" as const, label: "Convites", count: invitations.length }]
             : []),
         ]}
       />
-      <TeamStructure members={members} levels={levels} />
-      <TeamLevels companyId={companyId} canEdit={canEdit} />
-      <RolePermissions companyId={companyId} canEdit={canEdit} />
-      <PriceAutonomy companyId={companyId} />
-      {canEdit ? (
-        <section className="pt-4" aria-labelledby="team-invitations">
-          <h2 id="team-invitations" className="text-lg font-bold">
+      {aba === "integrantes" ? (
+        <>
+          <Toolbar count={recordCount(filtered.length, members.length)}>
+            <FilterField label="Pesquisar" htmlFor="team-search" className="sm:max-w-xl sm:flex-1">
+              <Input
+                id="team-search"
+                type="search"
+                placeholder="Nome, cargo ou perfil"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </FilterField>
+          </Toolbar>
+          <DataTable
+            caption="Integrantes da equipe"
+            rows={filtered}
+            rowKey={(member) => member.id}
+            empty="Nenhum integrante encontrado."
+            columns={[
+              {
+                key: "nome",
+                header: "Nome",
+                bare: true,
+                cell: (member) => (
+                  <span className="font-medium">
+                    {member.display_name || member.title || "Integrante da equipe"}
+                  </span>
+                ),
+              },
+              { key: "perfil", header: "Perfil", cell: (member) => TEAM_ROLE_LABELS[member.role] },
+              { key: "cargo", header: "Cargo", cell: (member) => member.title || "—" },
+              {
+                key: "nivel",
+                header: "Nível",
+                cell: (member) => levels.find((level) => level.id === member.level_id)?.name ?? "—",
+              },
+              {
+                key: "lider",
+                header: "Responde a",
+                cell: (member) => {
+                  const leader = members.find((other) => other.id === member.leader_member_id);
+                  return leader ? memberName(leader) : "—";
+                },
+              },
+              { key: "vinculo", header: "Vínculo", cell: (member) => memberPeriodLabel(member) },
+              ...(canEdit
+                ? [
+                    {
+                      key: "acoes",
+                      header: "Ações",
+                      bare: true,
+                      align: "right" as const,
+                      cell: (member: Member) => (
+                        <RowActions>
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            title="Editar vínculo"
+                            aria-label={`Editar ${member.display_name || member.title || "integrante"}`}
+                            onClick={() => setEditing(member)}
+                          >
+                            <Pencil aria-hidden="true" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            title="Remover vínculo"
+                            aria-label={`Remover ${member.display_name || member.title || "integrante"}`}
+                            disabled={!canChangeMemberRole(member.role, null, administratorCount)}
+                            onClick={() => setRemoving(member)}
+                          >
+                            <Trash2 aria-hidden="true" />
+                          </Button>
+                        </RowActions>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        </>
+      ) : null}
+      {aba === "estrutura" ? (
+        <Panel>
+          <TeamStructure members={members} levels={levels} />
+        </Panel>
+      ) : null}
+      {aba === "niveis" ? (
+        <Panel>
+          <TeamLevels companyId={companyId} canEdit={canEdit} />
+        </Panel>
+      ) : null}
+      {aba === "autonomia" ? (
+        <Panel>
+          <PriceAutonomy companyId={companyId} />
+        </Panel>
+      ) : null}
+      {canEdit && aba === "convites" ? (
+        <section aria-labelledby="team-invitations">
+          <h2 id="team-invitations" className="text-lg font-semibold">
             Convites da empresa
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -350,7 +380,7 @@ function CompanyTeam({
                   key: "email",
                   header: "E-mail",
                   bare: true,
-                  cell: (invite) => <span className="font-semibold break-all">{invite.email}</span>,
+                  cell: (invite) => <span className="font-medium break-all">{invite.email}</span>,
                 },
                 {
                   key: "perfil",

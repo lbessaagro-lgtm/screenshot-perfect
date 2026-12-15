@@ -4,7 +4,13 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-type CrumbTo = "/produtor" | "/empresa" | "/empresa/visitas" | "/empresa/pedidos" | "/conta";
+type CrumbTo =
+  | "/produtor"
+  | "/empresa"
+  | "/empresa/visitas"
+  | "/empresa/pedidos"
+  | "/empresa/configuracoes"
+  | "/conta";
 export type Crumb = { label: string; to?: CrumbTo };
 
 /** Breadcrumb: the module and the screen, in place of loose "back" links. */
@@ -20,7 +26,7 @@ export function Trail({ trail }: { trail: Crumb[] }) {
                 {crumb.label}
               </Link>
             ) : (
-              <span className="truncate font-semibold text-foreground" aria-current="page">
+              <span className="truncate text-foreground" aria-current="page">
                 {crumb.label}
               </span>
             )}
@@ -31,7 +37,7 @@ export function Trail({ trail }: { trail: Crumb[] }) {
   );
 }
 
-/** Page title block shared by every signed-in screen: where you are, what it is, what you can do. */
+/** Compact operational header: where you are, the title with its context, commands on the right. */
 export function PageHeader({
   trail,
   eyebrow,
@@ -46,19 +52,18 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="border-b pb-4">
+    <header>
       <Trail trail={trail} />
-      <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+      <div className="mt-1.5 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="min-w-0">
-          {eyebrow ? (
-            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <h1 className="text-2xl leading-7 font-semibold break-words">{title}</h1>
+          {eyebrow || summary ? (
+            <p className="mt-0.5 text-sm text-muted-foreground">
               {eyebrow}
+              {eyebrow && summary ? " · " : null}
+              {summary}
             </p>
           ) : null}
-          <h1 className="mt-0.5 text-2xl font-bold break-words sm:text-[1.75rem] sm:leading-9">
-            {title}
-          </h1>
-          {summary ? <p className="mt-1 text-sm text-muted-foreground">{summary}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
@@ -66,47 +71,28 @@ export function PageHeader({
   );
 }
 
-/** Dark green title band of the two home panels, with the main command on the right. */
-export function AreaBanner({
-  eyebrow,
-  title,
-  description,
-  action,
+/** Row of indicators on one line: figure and label side by side, separated by hairlines. */
+export function StatStrip({
+  stats,
 }: {
-  eyebrow?: ReactNode;
-  title: ReactNode;
-  description?: ReactNode;
-  action?: ReactNode;
+  stats: { label: string; value: ReactNode; attention?: boolean }[];
 }) {
   return (
-    <div className="grid gap-4 bg-forest px-5 py-5 text-primary-foreground sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-6">
-      <div className="min-w-0">
-        {eyebrow ? (
-          <p className="text-xs font-semibold tracking-wide text-lime uppercase">{eyebrow}</p>
-        ) : null}
-        <h1 className="mt-0.5 text-2xl font-bold break-words sm:text-3xl">{title}</h1>
-        {description ? (
-          <p className="mt-1 max-w-2xl text-sm text-primary-foreground/85">{description}</p>
-        ) : null}
-      </div>
-      {action}
-    </div>
-  );
-}
-
-/** Row of indicators: label above, figure below, separated by hairlines. */
-export function StatStrip({ stats }: { stats: { label: string; value: ReactNode }[] }) {
-  return (
-    <dl className="grid grid-cols-2 gap-px border bg-border lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
+    <dl className="grid grid-cols-2 gap-px rounded-sm border bg-border sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className="flex flex-col-reverse justify-end bg-card px-4 py-3 max-lg:last:odd:col-span-2"
+          className="flex flex-col-reverse justify-end bg-card px-3 py-2 max-sm:last:odd:col-span-2"
         >
-          <dd className="mt-1 text-2xl font-bold tabular-nums">{stat.value}</dd>
-          <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {stat.label}
-          </dt>
+          <dd
+            className={cn(
+              "text-xl leading-6 font-semibold tabular-nums",
+              stat.attention && "text-caution",
+            )}
+          >
+            {stat.value}
+          </dd>
+          <dt className="text-xs text-muted-foreground">{stat.label}</dt>
         </div>
       ))}
     </dl>
@@ -126,25 +112,73 @@ export function SectionHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+    <div className="mb-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
       <div className="min-w-0">
-        <h2 id={id} className="text-lg font-bold">
+        <h2 id={id} className="text-lg leading-6 font-semibold">
           {title}
         </h2>
-        {hint ? <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p> : null}
+        {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
   );
 }
 
-/** Gray bar that holds the search and filter fields of a list. */
+/** White surface that groups one subject of a settings or detail screen. */
+export function Panel({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("rounded-sm border bg-card p-4", className)}>{children}</div>;
+}
+
+export type TabItem<T extends string> = { key: T; label: string; count?: number };
+
+/** Underlined tabs with counters, for the queues or subjects of one screen. */
+export function TabBar<T extends string>({
+  label,
+  tabs,
+  value,
+  onChange,
+}: {
+  label: string;
+  tabs: TabItem<T>[];
+  value: T;
+  onChange: (key: T) => void;
+}) {
+  return (
+    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b">
+      {tabs.map((tab) => {
+        const active = tab.key === value;
+        return (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(tab.key)}
+            className={cn(
+              "-mb-px flex h-10 shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3 text-sm whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:bg-secondary focus-visible:outline-hidden",
+              active && "border-primary font-medium text-foreground",
+            )}
+          >
+            {tab.label}
+            {tab.count !== undefined ? (
+              <span className="rounded-sm bg-secondary px-1.5 text-xs leading-5 text-muted-foreground tabular-nums">
+                {tab.count}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Bar that holds the search, the filters and the record count of a list. */
 export function Toolbar({ children, count }: { children: ReactNode; count?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 border bg-secondary p-3 sm:flex-row sm:items-end">
+    <div className="flex flex-col gap-2 rounded-sm border bg-card px-3 py-2 sm:flex-row sm:items-end">
       {children}
       {count !== undefined ? (
-        <p className="text-sm whitespace-nowrap text-muted-foreground sm:ml-auto sm:pb-2.5">
+        <p className="text-xs whitespace-nowrap text-muted-foreground sm:ml-auto sm:pb-2">
           {count}
         </p>
       ) : null}
@@ -165,10 +199,7 @@ export function FilterField({
 }) {
   return (
     <div className={cn("min-w-0 space-y-1", className)}>
-      <label
-        htmlFor={htmlFor}
-        className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-      >
+      <label htmlFor={htmlFor} className="block text-xs text-muted-foreground">
         {label}
       </label>
       {children}
@@ -183,21 +214,24 @@ export function recordCount(shown: number, total: number) {
 
 export function EmptyState({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cn("border bg-card px-4 py-5 text-sm text-muted-foreground", className)}>
+    <p
+      className={cn("rounded-sm border bg-card px-3 py-3 text-sm text-muted-foreground", className)}
+    >
       {children}
     </p>
   );
 }
 
 type Tone = "neutral" | "positive" | "warning" | "negative";
+/** Color lives only in the small marker; the wording stays in the text color. */
 const TONES: Record<Tone, string> = {
-  neutral: "border-border bg-secondary text-secondary-foreground",
-  positive: "border-primary/30 bg-accent text-accent-foreground",
-  warning: "border-warning-foreground/30 bg-warning text-warning-foreground",
-  negative: "border-destructive/40 bg-background text-destructive",
+  neutral: "bg-input",
+  positive: "bg-positive",
+  warning: "bg-caution",
+  negative: "bg-destructive",
 };
 
-/** Picks the tag color from the wording the screens already use for each situation. */
+/** Picks the marker color from the wording the screens already use for each situation. */
 export function statusTone(label: string): Tone {
   const text = label.toLocaleLowerCase("pt-BR");
   if (/recusad|cancelad|atrasad|expirad/.test(text)) return "negative";
@@ -218,13 +252,14 @@ export function StatusTag({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        "inline-block border px-2 py-0.5 text-xs leading-5 font-semibold md:whitespace-nowrap",
-        TONES[tone ?? statusTone(children)],
-        className,
-      )}
-    >
+    <span className={cn("inline-flex items-baseline gap-1.5 text-sm", className)}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "size-2 shrink-0 translate-y-[-1px] rounded-full",
+          TONES[tone ?? statusTone(children)],
+        )}
+      />
       {children}
     </span>
   );
@@ -260,7 +295,7 @@ export function DataTable<T>({
 }) {
   if (!rows.length) return empty ? <EmptyState>{empty}</EmptyState> : null;
   return (
-    <div className="border bg-card md:overflow-x-auto">
+    <div className="rounded-sm border bg-card md:overflow-x-auto">
       <table className="w-full text-sm max-md:block">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-secondary max-md:hidden">
@@ -270,7 +305,7 @@ export function DataTable<T>({
                 key={column.key}
                 scope="col"
                 className={cn(
-                  "h-9 border-b px-3 text-left text-xs font-semibold tracking-wide whitespace-nowrap text-muted-foreground uppercase",
+                  "h-9 border-b px-3 text-left text-xs font-medium whitespace-nowrap text-muted-foreground",
                   column.align === "right" && "text-right",
                 )}
               >
@@ -290,10 +325,10 @@ export function DataTable<T>({
                   key={column.key}
                   data-label={column.header}
                   className={cn(
-                    "min-w-0 align-top break-words md:px-3 md:py-2.5",
+                    "min-w-0 align-top break-words md:px-3 md:py-2",
                     column.bare
                       ? "max-md:block"
-                      : "max-md:grid max-md:grid-cols-[6.5rem_minmax(0,1fr)] max-md:gap-3 max-md:before:pt-0.5 max-md:before:text-xs max-md:before:font-semibold max-md:before:text-muted-foreground max-md:before:uppercase max-md:before:content-[attr(data-label)]",
+                      : "max-md:grid max-md:grid-cols-[6.5rem_minmax(0,1fr)] max-md:gap-3 max-md:before:pt-0.5 max-md:before:text-xs max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)]",
                     column.align === "right" && "md:text-right md:whitespace-nowrap",
                     column.className,
                   )}

@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { useProfileMemberships } from "@/lib/workspace";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { OrderDetails } from "@/components/orders/OrderDetails";
 import { anyRoleAllows } from "@/lib/hierarchy";
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/_authenticated/empresa/pedido/$id")({
 function CompanyOrderPage() {
   const { id } = Route.useParams();
   const { data: order } = useSuspenseQuery(orderDetailQuery(id));
-  const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
+  const { data: memberships } = useProfileMemberships();
   const { data: permissions } = useSuspenseQuery(companyPermissionsQuery(order.company_id));
   const roles = memberships
     .filter((membership) => membership.companies?.id === order.company_id)

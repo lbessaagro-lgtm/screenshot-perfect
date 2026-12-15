@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_profiles: {
+        Row: {
+          created_at: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          kind: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       catalog_products: {
         Row: {
           active_ingredient: string | null
@@ -1234,6 +1253,7 @@ export type Database = {
         Returns: string
       }
       accept_proposal: { Args: { p_proposal_id: string }; Returns: string }
+      account_kind_is: { Args: { p_kind: string }; Returns: boolean }
       add_field_visit_photo: {
         Args: { p_caption?: string; p_path: string; p_visit_id: string }
         Returns: string
@@ -1265,6 +1285,7 @@ export type Database = {
         Returns: undefined
       }
       cancel_field_visit: { Args: { p_visit_id: string }; Returns: undefined }
+      choose_account_profile: { Args: { p_kind: string }; Returns: string }
       company_client_candidates: {
         Args: { p_company_id: string }
         Returns: {
@@ -1447,6 +1468,10 @@ export type Database = {
         Returns: string[]
       }
       user_company_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      user_order_company_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       visit_rtv_name: {
         Args: { p_company: string; p_user: string }
         Returns: string

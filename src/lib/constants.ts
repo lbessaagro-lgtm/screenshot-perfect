@@ -3,11 +3,41 @@ import type { Database } from "@/integrations/supabase/types";
 export type DeliveryType = Database["public"]["Enums"]["delivery_type"];
 
 export const UFS = [
-  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
-  "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+  "AC",
+  "AL",
+  "AP",
+  "AM",
+  "BA",
+  "CE",
+  "DF",
+  "ES",
+  "GO",
+  "MA",
+  "MT",
+  "MS",
+  "MG",
+  "PA",
+  "PB",
+  "PR",
+  "PE",
+  "PI",
+  "RJ",
+  "RN",
+  "RS",
+  "RO",
+  "RR",
+  "SC",
+  "SP",
+  "SE",
+  "TO",
 ] as const;
 
-export const PAYMENT_METHODS = ["Pix", "Transferência", "Compra a prazo", "Troca por produção"] as const;
+export const PAYMENT_METHODS = [
+  "Pix",
+  "Transferência",
+  "Compra a prazo",
+  "Troca por produção",
+] as const;
 
 export const RESPONSE_HOURS = [24, 48, 72] as const;
 

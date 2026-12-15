@@ -18,7 +18,13 @@
 - Autonomia de preços por pessoa: a gestão escolhe quem envia propostas direto e quem precisa de aprovação antes de o produtor ver
 - Conta e segurança de acesso: troca de senha com senha atual, confirmação da nova senha e recuperação separada por link de e-mail
 
+- Separação de perfis: ambiente próprio para produtor, RTV, gerente, revenda e logística, com troca explícita de ambiente, proteção por endereço e regras no banco
+- Identidade visual neutra e compacta: paleta grafite, Source Sans 3, menu de 220 px recolhível, abas com contadores e configurações da empresa em tela própria
+
 ## Próximos
+
+- Módulos da matriz de perfis ainda não construídos: Fornecedores, Histórico de compras, Conversas, Relatórios, Desempenho comercial e Entregas
+- Agrupar ações secundárias em “Outras ações” e reorganizar o miolo das telas de detalhe (cotação, pedido, visita)
 
 - Envio automático dos convites por e-mail, com remetente “WeFarm” (aguarda um domínio próprio configurado)
 

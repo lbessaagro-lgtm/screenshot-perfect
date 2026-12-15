@@ -9,11 +9,12 @@ import {
   FilterField,
   PageHeader,
   RowActions,
-  SectionHeader,
   StatusTag,
+  TabBar,
   Toolbar,
   recordCount,
 } from "@/components/layout";
+import { useProfileMemberships } from "@/lib/workspace";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +26,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { VisitChecklistSettings } from "@/components/visits/VisitChecklistSettings";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDateTime } from "@/lib/format";
 import { anyRoleAllows } from "@/lib/hierarchy";
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/_authenticated/empresa/visitas")({
 
 function VisitsPage() {
   const { userId } = Route.useLoaderData();
-  const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
+  const { data: memberships } = useProfileMemberships();
   const [selected, setSelected] = useState("");
   const companies = memberships
     .flatMap((membership) => (membership.companies ? [membership.companies] : []))
@@ -106,7 +106,7 @@ function VisitsPage() {
     : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {companies.length > 1 && company ? (
         <div className="max-w-sm space-y-2">
           <Label htmlFor="visits-company">Empresa</Label>
@@ -134,11 +134,10 @@ function VisitsPage() {
         />
       ) : (
         <div>
-          <h1 className="text-2xl font-bold sm:text-[1.75rem]">Visitas de campo</h1>
-          <p className="mt-4 text-muted-foreground">Você ainda não faz parte de uma empresa.</p>
-          <Button asChild className="mt-6">
-            <Link to="/empresa">Cadastrar empresa</Link>
-          </Button>
+          <h1 className="text-2xl font-semibold">Visitas de campo</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Você ainda não faz parte de uma empresa.
+          </p>
         </div>
       )}
     </div>
@@ -163,6 +162,7 @@ function CompanyVisits({
   const [search, setSearch] = useState("");
   const [rtvFilter, setRtvFilter] = useState("");
   const [scheduling, setScheduling] = useState(false);
+  const [aba, setAba] = useState<"agenda" | "historico">("agenda");
   const canManage = anyRoleAllows(permissions, roles, "visitas");
   const members = commercialMembers(team).filter((member) => membershipStatus(member) === "ativo");
   // Without the team-wide permission a person schedules only for clients assigned to them.
@@ -183,7 +183,7 @@ function CompanyVisits({
   return (
     <>
       <PageHeader
-        trail={[{ label: "Vender", to: "/empresa" }, { label: "Visitas de campo" }]}
+        trail={[{ label: "Comercial", to: "/empresa" }, { label: "Visitas de campo" }]}
         eyebrow={companyName}
         title="Visitas de campo"
         summary={`${agenda.length} ${agenda.length === 1 ? "visita agendada" : "visitas agendadas"}${
@@ -235,23 +235,34 @@ function CompanyVisits({
           </FilterField>
         ) : null}
       </Toolbar>
-      <VisitList
-        id="agenda"
-        title="Agenda"
-        visits={agenda}
-        empty={
-          visits.length && (wanted || rtvFilter)
-            ? "Nenhuma visita agendada com estes filtros."
-            : "Nenhuma visita agendada."
-        }
+      <TabBar<"agenda" | "historico">
+        label="Visitas"
+        value={aba}
+        onChange={setAba}
+        tabs={[
+          { key: "agenda", label: "Agenda", count: agenda.length },
+          { key: "historico", label: "Histórico", count: history.length },
+        ]}
       />
-      <VisitList
-        id="historico"
-        title="Histórico"
-        visits={history}
-        empty="Visitas realizadas e canceladas aparecem aqui."
-      />
-      <VisitChecklistSettings companyId={companyId} canEdit={canManage} />
+      {aba === "agenda" ? (
+        <VisitList
+          id="agenda"
+          title="Agenda"
+          visits={agenda}
+          empty={
+            visits.length && (wanted || rtvFilter)
+              ? "Nenhuma visita agendada com estes filtros."
+              : "Nenhuma visita agendada."
+          }
+        />
+      ) : (
+        <VisitList
+          id="historico"
+          title="Histórico"
+          visits={history}
+          empty="Visitas realizadas e canceladas aparecem aqui."
+        />
+      )}
       <Dialog open={scheduling} onOpenChange={setScheduling}>
         <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
           <DialogHeader>
@@ -298,8 +309,7 @@ function VisitList({
   empty: string;
 }) {
   return (
-    <section aria-labelledby={id}>
-      <SectionHeader id={id} title={`${title} (${visits.length})`} />
+    <section id={id} aria-label={title}>
       <DataTable
         caption={title}
         rows={visits}
@@ -319,7 +329,7 @@ function VisitList({
             key: "produtor",
             header: "Produtor",
             bare: true,
-            cell: (visit) => <span className="font-semibold">{visit.producer_name}</span>,
+            cell: (visit) => <span className="font-medium">{visit.producer_name}</span>,
           },
           {
             key: "municipio",

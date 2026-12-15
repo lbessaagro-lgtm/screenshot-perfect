@@ -4,19 +4,17 @@ import { ArrowRight } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { CompanyLocation } from "@/components/company/CompanyLocation";
 import { QuoteAssignment } from "@/components/company/QuoteAssignment";
-import { ServiceAreas } from "@/components/company/ServiceAreas";
-import { PendingInvitations } from "@/components/company/PendingInvitations";
-import { CityInput, UfSelect } from "@/components/fields";
+import { CityInput, UfSelect, selectClass } from "@/components/fields";
 import {
-  AreaBanner,
   DataTable,
   EmptyState,
+  FilterField,
+  PageHeader,
   RowActions,
-  SectionHeader,
   StatStrip,
   StatusTag,
+  Toolbar,
   recordCount,
 } from "@/components/layout";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
@@ -26,20 +24,20 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { DELIVERY_LABELS } from "@/lib/constants";
-import { formatBRL, hoursLeft } from "@/lib/format";
+import { hoursLeft } from "@/lib/format";
 import { anyRoleAllows } from "@/lib/hierarchy";
-import { awaitsApproval, orderSituationLabel } from "@/lib/orders";
+import { awaitsApproval } from "@/lib/orders";
+import { moduleLabel } from "@/lib/profiles";
 import { proposalApprovalLabel } from "@/lib/proposals";
 import { canAssignQuotes, canRespondAssignedQuote } from "@/lib/territories";
 import {
-  companyAreasQuery,
   companyInboxQuery,
   companyPermissionsQuery,
   companyTeamQuery,
   currentUserId,
   myCompaniesQuery,
-  pendingInvitationsQuery,
 } from "@/lib/queries";
+import { useProfileMemberships, useWorkspace } from "@/lib/workspace";
 
 export const Route = createFileRoute("/_authenticated/empresa/")({
   head: () => ({
@@ -59,16 +57,11 @@ export const Route = createFileRoute("/_authenticated/empresa/")({
     ],
   }),
   loader: async ({ context }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(myCompaniesQuery),
-      context.queryClient.ensureQueryData(pendingInvitationsQuery),
-    ]);
     const memberships = await context.queryClient.ensureQueryData(myCompaniesQuery);
     await Promise.all(
       memberships.flatMap((membership) =>
         membership.companies
           ? [
-              context.queryClient.ensureQueryData(companyAreasQuery(membership.companies.id)),
               context.queryClient.ensureQueryData(companyTeamQuery(membership.companies.id)),
               context.queryClient.ensureQueryData(companyPermissionsQuery(membership.companies.id)),
             ]
@@ -92,7 +85,7 @@ const ROLE_LABELS: Record<string, string> = {
 
 function CompanyHome() {
   const { userId } = Route.useLoaderData();
-  const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
+  const { data: memberships } = useProfileMemberships();
   const membership = [...memberships]
     .sort(
       (a, b) =>
@@ -100,22 +93,17 @@ function CompanyHome() {
         ["administrador", "gestor", "representante", "logistica", "cliente"].indexOf(b.role),
     )
     .find((m) => m.companies);
-  return (
-    <>
-      <PendingInvitations />
-      {membership?.companies ? (
-        <CompanyDashboard
-          company={membership.companies}
-          role={membership.role}
-          userId={userId}
-          roles={memberships
-            .filter((other) => other.companies?.id === membership.companies?.id)
-            .map((other) => other.role)}
-        />
-      ) : (
-        <CreateCompany />
-      )}
-    </>
+  return membership?.companies ? (
+    <CompanyDashboard
+      company={membership.companies}
+      role={membership.role}
+      userId={userId}
+      roles={memberships
+        .filter((other) => other.companies?.id === membership.companies?.id)
+        .map((other) => other.role)}
+    />
+  ) : (
+    <CreateCompany />
   );
 }
 
@@ -165,12 +153,12 @@ function CreateCompany() {
 
   return (
     <div className="max-w-xl">
-      <h1 className="text-2xl font-bold sm:text-[1.75rem]">Cadastre sua empresa</h1>
-      <p className="mt-2 text-muted-foreground">
+      <h1 className="text-2xl font-semibold">Cadastre sua empresa</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
         Você será o responsável pela empresa na WeFarm e passará a receber as cotações da sua
         região.
       </p>
-      <form onSubmit={handleSubmit} className="mt-6 grid gap-4 border bg-card p-6">
+      <form onSubmit={handleSubmit} className="mt-4 grid gap-4 rounded-sm border bg-card p-4">
         <div className="space-y-1.5">
           <Label htmlFor="company-name">Nome da empresa</Label>
           <Input id="company-name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -229,7 +217,9 @@ function CompanyDashboard({
   const inbox = inboxQuery.data?.inbox ?? [];
   const proposals = inboxQuery.data?.proposals ?? [];
   const orders = inboxQuery.data?.orders ?? [];
-  const isAdmin = roles.includes("administrador");
+  const { profile } = useWorkspace();
+  const [search, setSearch] = useState("");
+  const [situation, setSituation] = useState("");
   const canAssign = canAssignQuotes(roles);
   const { data: team } = useSuspenseQuery(companyTeamQuery(company.id));
   const { data: permissions } = useSuspenseQuery(companyPermissionsQuery(company.id));
@@ -261,55 +251,92 @@ function CompanyDashboard({
   const waiting = rows.filter((r) => r.state === "Aguardando sua resposta").length;
 
   const ordersAwaiting = orders.filter(awaitsApproval).length;
+  const proposalsAwaiting = proposals.filter(
+    (p) => p.status === "enviada" && p.approval_status === "pendente",
+  ).length;
+  const wanted = search.trim().toLocaleLowerCase("pt-BR");
+  const situations = [...new Set(rows.map((row) => row.state))].sort();
+  const shown = rows.filter(
+    (row) =>
+      (!situation || row.state === situation) &&
+      `${row.req.producer_name} ${row.req.city} ${row.req.state}`
+        .toLocaleLowerCase("pt-BR")
+        .includes(wanted),
+  );
+  const title = profile ? moduleLabel(profile, "painel") : "Painel";
 
   return (
-    <div className="space-y-8">
-      <div>
-        <AreaBanner
-          eyebrow={`${ROLE_LABELS[role] ?? role} · ${company.city}/${company.state}`}
-          title={company.name}
-        />
-        <StatStrip
-          stats={[
-            { label: "Cotações aguardando resposta", value: waiting },
-            { label: "Propostas enviadas", value: proposals.length },
-            ...(canApprove
-              ? [
-                  {
-                    label: "Propostas aguardando aprovação",
-                    value: proposals.filter(
-                      (p) => p.status === "enviada" && p.approval_status === "pendente",
-                    ).length,
-                  },
-                ]
-              : []),
-            { label: "Pedidos recebidos", value: orders.length },
-            ...(canApprove || ordersAwaiting > 0
-              ? [{ label: "Pedidos aguardando aprovação", value: ordersAwaiting }]
-              : []),
-          ]}
-        />
-      </div>
+    <div className="space-y-3">
+      <PageHeader
+        trail={[{ label: "Comercial" }, { label: title }]}
+        title={title}
+        eyebrow={company.name}
+        summary={`${ROLE_LABELS[role] ?? role} · ${company.city}/${company.state}`}
+      />
+      <StatStrip
+        stats={[
+          { label: "Cotações aguardando resposta", value: waiting, attention: waiting > 0 },
+          { label: "Propostas enviadas", value: proposals.length },
+          ...(canApprove
+            ? [
+                {
+                  label: "Propostas aguardando aprovação",
+                  value: proposalsAwaiting,
+                  attention: proposalsAwaiting > 0,
+                },
+                {
+                  label: "Pedidos aguardando aprovação",
+                  value: ordersAwaiting,
+                  attention: ordersAwaiting > 0,
+                },
+              ]
+            : []),
+          ...(profile === "rtv" ? [] : [{ label: "Pedidos recebidos", value: orders.length }]),
+        ]}
+      />
+      <Toolbar count={recordCount(shown.length, rows.length)}>
+        <FilterField label="Pesquisar" htmlFor="quotes-search" className="sm:w-80">
+          <Input
+            id="quotes-search"
+            type="search"
+            placeholder="Produtor ou município"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </FilterField>
+        <FilterField label="Situação" htmlFor="quotes-situation" className="sm:w-64">
+          <select
+            id="quotes-situation"
+            className={selectClass}
+            value={situation}
+            onChange={(event) => setSituation(event.target.value)}
+          >
+            <option value="">Todas</option>
+            {situations.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </FilterField>
+      </Toolbar>
 
-      <section aria-labelledby="recebidas">
-        <SectionHeader
-          id="recebidas"
-          title="Cotações recebidas"
-          hint={rows.length ? recordCount(rows.length, rows.length) : undefined}
-        />
+      <section aria-label="Cotações recebidas">
         {inboxQuery.isLoading ? (
           <EmptyState>Carregando…</EmptyState>
         ) : (
           <DataTable
             caption="Cotações recebidas"
-            rows={rows}
+            rows={shown}
             rowKey={(row) => row.req.id}
             empty={
-              !canViewAllQuotes && roles.includes("representante")
-                ? "Nenhuma cotação direcionada a você. A gestão define os responsáveis por região."
-                : !canViewAllQuotes && roles.includes("logistica")
-                  ? "Nenhuma cotação com pedido aceito. Para acompanhar todas, peça essa permissão ao administrador."
-                  : "Nenhuma cotação disponível. Elas chegam quando um produtor da região escolher sua empresa."
+              rows.length
+                ? "Nenhuma cotação com estes filtros."
+                : !canViewAllQuotes && roles.includes("representante")
+                  ? "Nenhuma cotação direcionada a você. A gestão define os responsáveis por região."
+                  : !canViewAllQuotes && roles.includes("logistica")
+                    ? "Nenhuma cotação com pedido aceito. Para acompanhar todas, peça essa permissão ao administrador."
+                    : "Nenhuma cotação disponível. Elas chegam quando um produtor da região escolher sua empresa."
             }
             columns={[
               {
@@ -317,7 +344,7 @@ function CompanyDashboard({
                 header: "Produtor",
                 bare: true,
                 cell: ({ req }) => (
-                  <span className="font-semibold">{req.producer_name || "Produtor"}</span>
+                  <span className="font-medium">{req.producer_name || "Produtor"}</span>
                 ),
               },
               {
@@ -399,84 +426,6 @@ function CompanyDashboard({
           />
         )}
       </section>
-
-      {orders.length > 0 ? (
-        <section aria-labelledby="pedidos-empresa">
-          <SectionHeader
-            id="pedidos-empresa"
-            title="Pedidos"
-            hint={recordCount(orders.length, orders.length)}
-            actions={
-              <Button asChild size="sm" variant="outline">
-                <Link to="/empresa/pedidos">
-                  Abrir pedidos e logística <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            }
-          />
-          <DataTable
-            caption="Pedidos"
-            rows={orders}
-            rowKey={(o) => o.id}
-            columns={[
-              {
-                key: "destino",
-                header: "Destino",
-                bare: true,
-                cell: (o) => (
-                  <>
-                    <span className="font-semibold">
-                      {o.city}/{o.state}
-                    </span>
-                    {o.delivery_address ? (
-                      <span className="block text-xs text-muted-foreground">
-                        {o.delivery_address}
-                      </span>
-                    ) : null}
-                  </>
-                ),
-              },
-              {
-                key: "modalidade",
-                header: "Modalidade",
-                cell: (o) => DELIVERY_LABELS[o.delivery_type],
-              },
-              { key: "pagamento", header: "Pagamento", cell: (o) => o.payment_method },
-              {
-                key: "situacao",
-                header: "Situação",
-                cell: (o) => <StatusTag>{orderSituationLabel(o)}</StatusTag>,
-              },
-              {
-                key: "valor",
-                header: "Valor",
-                align: "right",
-                cell: (o) => (
-                  <span className="font-semibold tabular-nums">{formatBRL(Number(o.total))}</span>
-                ),
-              },
-              {
-                key: "acao",
-                header: "Ação",
-                bare: true,
-                align: "right",
-                cell: (o) => (
-                  <RowActions>
-                    <Button asChild size="sm" variant="outline">
-                      <Link to="/empresa/pedido/$id" params={{ id: o.id }}>
-                        Gerenciar <ArrowRight aria-hidden="true" />
-                      </Link>
-                    </Button>
-                  </RowActions>
-                ),
-              },
-            ]}
-          />
-        </section>
-      ) : null}
-
-      <ServiceAreas companyId={company.id} canEdit={anyRoleAllows(permissions, roles, "regioes")} />
-      <CompanyLocation key={company.id} company={company} canEdit={isAdmin} />
     </div>
   );
 }

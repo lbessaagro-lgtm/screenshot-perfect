@@ -17,49 +17,57 @@ const team = [
 ];
 
 describe("permissões por perfil", () => {
-  it("sem configuração mantém o padrão inicial de cada perfil", () => {
-    expect(roleAllows([], "gestor", "catalogo")).toBe(true);
-    expect(roleAllows([], "representante", "catalogo")).toBe(false);
-    for (const role of ["gestor", "representante", "logistica"])
-      expect(roleAllows([], role, "pedidos")).toBe(true);
-    for (const role of ["gestor", "representante", "logistica"])
-      expect(roleAllows([], role, "regioes")).toBe(false);
-    expect(roleAllows([], "gestor", "cotacoes")).toBe(true);
-    expect(roleAllows([], "representante", "cotacoes")).toBe(false);
-    expect(roleAllows([], "logistica", "cotacoes")).toBe(false);
-    expect(roleAllows([], "gestor", "clientes")).toBe(true);
-    expect(roleAllows([], "representante", "clientes")).toBe(false);
-    expect(roleAllows([], "logistica", "clientes")).toBe(false);
-    expect(roleAllows([], "gestor", "visitas")).toBe(true);
-    expect(roleAllows([], "representante", "visitas")).toBe(false);
-    expect(roleAllows([], "logistica", "visitas")).toBe(false);
-    expect(roleAllows([], "gestor", "aprovacoes")).toBe(true);
-    expect(roleAllows([], "representante", "aprovacoes")).toBe(false);
-    expect(roleAllows([], "logistica", "aprovacoes")).toBe(false);
+  it("sem configuração o gerente recebe a gestão comercial e a logística só os pedidos", () => {
+    for (const permission of [
+      "catalogo",
+      "pedidos",
+      "cotacoes",
+      "clientes",
+      "visitas",
+      "aprovacoes",
+    ] as const)
+      expect(roleAllows([], "gestor", permission)).toBe(true);
+    expect(roleAllows([], "gestor", "regioes")).toBe(false);
+    expect(roleAllows([], "logistica", "pedidos")).toBe(true);
     expect(roleAllows([], "administrador", "aprovacoes")).toBe(true);
   });
-  it("a escolha da empresa substitui o padrão do perfil", () => {
+  it("o RTV nunca recebe permissão de gestão, mesmo que a empresa tenha marcado", () => {
+    for (const permission of [
+      "catalogo",
+      "pedidos",
+      "regioes",
+      "cotacoes",
+      "clientes",
+      "visitas",
+      "aprovacoes",
+    ] as const) {
+      expect(roleAllows([], "representante", permission)).toBe(false);
+      expect(
+        roleAllows(
+          [{ role: "representante", permission, allowed: true }],
+          "representante",
+          permission,
+        ),
+      ).toBe(false);
+    }
+  });
+  it("a logística fica restrita ao andamento dos pedidos", () => {
+    const rows = [
+      { role: "logistica", permission: "catalogo", allowed: true },
+      { role: "logistica", permission: "aprovacoes", allowed: true },
+      { role: "logistica", permission: "pedidos", allowed: false },
+    ];
+    expect(roleAllows(rows, "logistica", "catalogo")).toBe(false);
+    expect(roleAllows(rows, "logistica", "aprovacoes")).toBe(false);
+    expect(roleAllows(rows, "logistica", "pedidos")).toBe(false);
+  });
+  it("a escolha da empresa substitui o padrão do gerente", () => {
     const rows = [
       { role: "gestor", permission: "catalogo", allowed: false },
-      { role: "representante", permission: "catalogo", allowed: true },
       { role: "gestor", permission: "regioes", allowed: true },
-      { role: "representante", permission: "cotacoes", allowed: true },
-      { role: "gestor", permission: "cotacoes", allowed: false },
     ];
     expect(roleAllows(rows, "gestor", "catalogo")).toBe(false);
-    expect(roleAllows(rows, "representante", "catalogo")).toBe(true);
     expect(roleAllows(rows, "gestor", "regioes")).toBe(true);
-    expect(roleAllows(rows, "logistica", "regioes")).toBe(false);
-    expect(roleAllows(rows, "representante", "cotacoes")).toBe(true);
-    expect(roleAllows(rows, "gestor", "cotacoes")).toBe(false);
-    expect(roleAllows(rows, "representante", "clientes")).toBe(false);
-    expect(
-      roleAllows(
-        [{ role: "representante", permission: "clientes", allowed: true }],
-        "representante",
-        "clientes",
-      ),
-    ).toBe(true);
   });
   it("administrador sempre pode e cliente nunca recebe essas permissões", () => {
     const rows = [

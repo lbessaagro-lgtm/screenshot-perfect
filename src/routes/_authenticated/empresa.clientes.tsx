@@ -12,6 +12,7 @@ import {
   Toolbar,
   recordCount,
 } from "@/components/layout";
+import { useProfileMemberships } from "@/lib/workspace";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import {
@@ -100,7 +101,7 @@ type Candidate = {
 };
 
 function ClientsPage() {
-  const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
+  const { data: memberships } = useProfileMemberships();
   const [selected, setSelected] = useState("");
   const companies = memberships
     .flatMap((membership) => (membership.companies ? [membership.companies] : []))
@@ -113,7 +114,7 @@ function ClientsPage() {
     : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {companies.length > 1 && company ? (
         <div className="max-w-sm space-y-2">
           <Label htmlFor="clients-company">Empresa</Label>
@@ -140,11 +141,10 @@ function ClientsPage() {
         />
       ) : (
         <div>
-          <h1 className="text-2xl font-bold sm:text-[1.75rem]">Carteira de clientes</h1>
-          <p className="mt-4 text-muted-foreground">Você ainda não faz parte de uma empresa.</p>
-          <Button asChild className="mt-6">
-            <Link to="/empresa">Cadastrar empresa</Link>
-          </Button>
+          <h1 className="text-2xl font-semibold">Carteira de clientes</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Você ainda não faz parte de uma empresa.
+          </p>
         </div>
       )}
     </div>
@@ -201,7 +201,7 @@ function CompanyClients({
   return (
     <>
       <PageHeader
-        trail={[{ label: "Vender", to: "/empresa" }, { label: "Carteira de clientes" }]}
+        trail={[{ label: "Comercial", to: "/empresa" }, { label: "Carteira de clientes" }]}
         eyebrow={companyName}
         title="Carteira de clientes"
         summary={
@@ -266,9 +266,7 @@ function CompanyClients({
             key: "produtor",
             header: "Produtor",
             bare: true,
-            cell: (item) => (
-              <span className="font-semibold">{item.producer_name || "Produtor"}</span>
-            ),
+            cell: (item) => <span className="font-medium">{item.producer_name || "Produtor"}</span>,
           },
           {
             key: "municipio",

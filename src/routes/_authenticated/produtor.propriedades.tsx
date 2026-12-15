@@ -86,9 +86,9 @@ function PropertiesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
-        trail={[{ label: "Comprar", to: "/produtor" }, { label: "Propriedades" }]}
+        trail={[{ label: "Compras", to: "/produtor" }, { label: "Propriedades" }]}
         title="Minhas propriedades"
         summary={`${properties.length} ${
           properties.length === 1 ? "propriedade cadastrada" : "propriedades cadastradas"
@@ -127,7 +127,7 @@ function PropertiesPage() {
         <section className="border-b pb-6" aria-labelledby="importacao">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 id="importacao" className="text-lg font-bold">
+              <h2 id="importacao" className="text-lg font-semibold">
                 Propriedades do arquivo
               </h2>
               <p className="mt-1 break-all text-sm text-muted-foreground">
@@ -204,7 +204,7 @@ function PropertiesPage() {
                   key: "nome",
                   header: "Propriedade",
                   bare: true,
-                  cell: (property) => <span className="font-semibold">{property.name}</span>,
+                  cell: (property) => <span className="font-medium">{property.name}</span>,
                 },
                 {
                   key: "municipio",

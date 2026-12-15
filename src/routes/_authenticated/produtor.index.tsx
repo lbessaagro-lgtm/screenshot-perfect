@@ -4,13 +4,12 @@ import { ArrowRight, Plus } from "lucide-react";
 
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import {
-  AreaBanner,
   DataTable,
+  PageHeader,
   RowActions,
-  SectionHeader,
   StatStrip,
   StatusTag,
-  recordCount,
+  TabBar,
 } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { DELIVERY_LABELS } from "@/lib/constants";
@@ -18,7 +17,13 @@ import { formatBRL, formatDate, formatDateTime, formatQty, hoursLeft } from "@/l
 import { aggregateReceivedStock, orderSituationLabel } from "@/lib/orders";
 import { myOrdersQuery, myRequestsQuery } from "@/lib/queries";
 
+type Aba = "cotacoes" | "pedidos" | "estoque";
+
 export const Route = createFileRoute("/_authenticated/produtor/")({
+  validateSearch: (search: Record<string, unknown>): { aba?: "pedidos" | "estoque" } => {
+    const aba = search["aba"];
+    return aba === "pedidos" || aba === "estoque" ? { aba } : {};
+  },
   head: () => ({
     meta: [
       { title: "Painel do produtor — WeFarm" },
@@ -48,6 +53,8 @@ export const Route = createFileRoute("/_authenticated/produtor/")({
 });
 
 function ProducerDashboard() {
+  const aba: Aba = Route.useSearch().aba ?? "cotacoes";
+  const navigate = Route.useNavigate();
   const { data: requests } = useSuspenseQuery(myRequestsQuery);
   const { data: orders } = useSuspenseQuery(myOrdersQuery);
   const today = new Date().toLocaleDateString("en-CA");
@@ -64,40 +71,44 @@ function ProducerDashboard() {
   const stock = aggregateReceivedStock(orders);
 
   return (
-    <div className="space-y-8">
-      <div>
-        <AreaBanner
-          eyebrow="Painel de compras"
-          title="O que você precisa comprar?"
-          description="Descreva a compra uma vez e receba propostas das revendas que atendem a sua região."
-          action={
-            <Button
-              asChild
-              size="lg"
-              className="w-fit bg-lime text-lime-foreground hover:bg-lime/90"
-            >
-              <Link to="/produtor/cotacao/nova">
-                <Plus aria-hidden="true" />
-                Solicitar cotação
-              </Link>
-            </Button>
-          }
-        />
-        <StatStrip
-          stats={[
-            { label: "Solicitações abertas", value: open.length },
-            { label: "Propostas que você pode aceitar", value: acceptableTotal },
-            { label: "Pedidos com entrega ou retirada pendente", value: pendingOrders.length },
-          ]}
-        />
-      </div>
+    <div className="space-y-3">
+      <PageHeader
+        trail={[{ label: "Compras" }, { label: "Painel de compras" }]}
+        title="Painel de compras"
+        actions={
+          <Button asChild>
+            <Link to="/produtor/cotacao/nova">
+              <Plus aria-hidden="true" />
+              Solicitar cotação
+            </Link>
+          </Button>
+        }
+      />
+      <StatStrip
+        stats={[
+          { label: "Cotações abertas", value: open.length },
+          {
+            label: "Propostas para avaliar",
+            value: acceptableTotal,
+            attention: acceptableTotal > 0,
+          },
+          { label: "Pedidos com entrega pendente", value: pendingOrders.length },
+        ]}
+      />
+      <TabBar<Aba>
+        label="Compras"
+        value={aba}
+        onChange={(key) =>
+          void navigate({ to: ".", search: key === "cotacoes" ? {} : { aba: key } })
+        }
+        tabs={[
+          { key: "cotacoes", label: "Minhas cotações", count: requests.length },
+          { key: "pedidos", label: "Meus pedidos", count: orders.length },
+          { key: "estoque", label: "Estoque", count: stock.length },
+        ]}
+      />
 
-      <section aria-labelledby="solicitacoes">
-        <SectionHeader
-          id="solicitacoes"
-          title="Suas solicitações"
-          hint={requests.length ? recordCount(requests.length, requests.length) : undefined}
-        />
+      {aba === "cotacoes" ? (
         <DataTable
           caption="Suas solicitações de cotação"
           rows={requests}
@@ -114,7 +125,7 @@ function ProducerDashboard() {
               header: "Município",
               bare: true,
               cell: (r) => (
-                <span className="font-semibold">
+                <span className="font-medium">
                   {r.city}/{r.state}
                 </span>
               ),
@@ -199,14 +210,9 @@ function ProducerDashboard() {
             },
           ]}
         />
-      </section>
+      ) : null}
 
-      <section aria-labelledby="pedidos">
-        <SectionHeader
-          id="pedidos"
-          title="Pedidos"
-          hint={orders.length ? recordCount(orders.length, orders.length) : undefined}
-        />
+      {aba === "pedidos" ? (
         <DataTable
           caption="Seus pedidos"
           rows={orders}
@@ -217,7 +223,7 @@ function ProducerDashboard() {
               key: "revenda",
               header: "Revenda",
               bare: true,
-              cell: (o) => <span className="font-semibold">{o.companies?.name ?? "Revenda"}</span>,
+              cell: (o) => <span className="font-medium">{o.companies?.name ?? "Revenda"}</span>,
             },
             {
               key: "modalidade",
@@ -244,7 +250,7 @@ function ProducerDashboard() {
               header: "Valor",
               align: "right",
               cell: (o) => (
-                <span className="font-semibold tabular-nums">{formatBRL(Number(o.total))}</span>
+                <span className="font-medium tabular-nums">{formatBRL(Number(o.total))}</span>
               ),
             },
             {
@@ -264,18 +270,14 @@ function ProducerDashboard() {
             },
           ]}
         />
-      </section>
+      ) : null}
 
-      {stock.length > 0 ? (
-        <section aria-labelledby="estoque-recebido">
-          <SectionHeader
-            id="estoque-recebido"
-            title="Estoque recebido"
-            hint="Somente as quantidades que você confirmou como recebidas entram neste estoque."
-          />
+      {aba === "estoque" ? (
+        <section aria-label="Estoque recebido">
           <div className="max-w-2xl">
             <DataTable
               caption="Estoque recebido"
+              empty="O estoque mostra as quantidades que você confirmar como recebidas."
               rows={stock}
               rowKey={(item) => `${item.product_name}-${item.unit}`}
               columns={[
@@ -283,14 +285,14 @@ function ProducerDashboard() {
                   key: "produto",
                   header: "Produto",
                   bare: true,
-                  cell: (item) => <span className="font-semibold">{item.product_name}</span>,
+                  cell: (item) => <span className="font-medium">{item.product_name}</span>,
                 },
                 {
                   key: "quantidade",
                   header: "Quantidade",
                   align: "right",
                   cell: (item) => (
-                    <span className="font-semibold tabular-nums">{formatQty(item.quantity)}</span>
+                    <span className="font-medium tabular-nums">{formatQty(item.quantity)}</span>
                   ),
                 },
                 { key: "unidade", header: "Unidade", cell: (item) => item.unit },

@@ -77,8 +77,8 @@ export function VisitChecklistSettings({
     add.mutate();
   }
   return (
-    <section aria-labelledby="visit-checklist" className="border-t pt-6">
-      <h2 id="visit-checklist" className="text-lg font-bold">
+    <section aria-labelledby="visit-checklist">
+      <h2 id="visit-checklist" className="text-lg font-semibold">
         Checklist da empresa
       </h2>
       <p className="mt-2 max-w-3xl text-sm text-muted-foreground">

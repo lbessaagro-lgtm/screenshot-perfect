@@ -14,6 +14,7 @@ import {
   Toolbar,
   recordCount,
 } from "@/components/layout";
+import { useProfileMemberships } from "@/lib/workspace";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,7 +72,7 @@ export const Route = createFileRoute("/_authenticated/empresa/catalogo")({
   notFoundComponent: RouteNotFound,
 });
 function CatalogPage() {
-  const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
+  const { data: memberships } = useProfileMemberships();
   const [selected, setSelected] = useState("");
   const companies = memberships
     .flatMap((m) => (m.companies ? [m.companies] : []))
@@ -80,14 +81,14 @@ function CatalogPage() {
   if (!company)
     return (
       <div>
-        <h1 className="text-2xl font-bold sm:text-[1.75rem]">Catálogo comercial</h1>
-        <Button asChild className="mt-6">
-          <Link to="/empresa">Cadastrar empresa</Link>
-        </Button>
+        <h1 className="text-2xl font-semibold">Catálogo comercial</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Você ainda não faz parte de uma empresa.
+        </p>
       </div>
     );
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {companies.length > 1 ? (
         <div className="max-w-sm space-y-2">
           <Label htmlFor="catalog-company">Empresa</Label>
@@ -160,7 +161,7 @@ function CompanyCatalog({
   return (
     <>
       <PageHeader
-        trail={[{ label: "Vender", to: "/empresa" }, { label: "Catálogo comercial" }]}
+        trail={[{ label: "Comercial", to: "/empresa" }, { label: "Catálogo comercial" }]}
         eyebrow={companyName}
         title="Catálogo comercial"
         summary={`${products.length} ${products.length === 1 ? "produto" : "produtos"} · ${
@@ -218,7 +219,7 @@ function CompanyCatalog({
               key: "produto",
               header: "Produto",
               bare: true,
-              cell: (p) => <span className="font-semibold">{p.name}</span>,
+              cell: (p) => <span className="font-medium">{p.name}</span>,
             },
             { key: "marca", header: "Marca", cell: (p) => p.brand || "—" },
             { key: "embalagem", header: "Embalagem", cell: (p) => p.package || "—" },
@@ -233,7 +234,7 @@ function CompanyCatalog({
               align: "right",
               cell: (p) => (
                 <>
-                  <span className="font-semibold tabular-nums">
+                  <span className="font-medium tabular-nums">
                     {formatBRL(Number(p.unit_price))}
                   </span>
                   <span className="text-muted-foreground"> / {p.unit}</span>

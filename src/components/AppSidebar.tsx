@@ -1,4 +1,3 @@
-import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
   CalendarCheck,
@@ -7,136 +6,81 @@ import {
   LayoutDashboard,
   MapPin,
   Package,
-  Store,
+  Settings,
+  SlidersHorizontal,
   Truck,
-  UserRound,
   Users,
   type LucideIcon,
 } from "lucide-react";
 
-import { anyRoleAllows } from "@/lib/hierarchy";
-import { companyPermissionsQuery, myCompaniesQuery } from "@/lib/queries";
-import { isCommercialRole } from "@/lib/territories";
+import { MODULE_PATHS, moduleOfPath, type ModuleKey } from "@/lib/profiles";
 import { cn } from "@/lib/utils";
+import { useWorkspace } from "@/lib/workspace";
 
-type ModuleTo =
-  | "/produtor"
-  | "/produtor/cotacao/nova"
-  | "/produtor/propriedades"
-  | "/empresa"
-  | "/empresa/pedidos"
-  | "/empresa/clientes"
-  | "/empresa/visitas"
-  | "/empresa/catalogo"
-  | "/empresa/equipe"
-  | "/conta";
-
-type Module = {
-  to: ModuleTo;
-  label: string;
-  icon: LucideIcon;
-  /** Detail screens that belong to this module keep it highlighted. */
-  also?: string[];
-  except?: string;
+const ICONS: Record<ModuleKey, LucideIcon> = {
+  compras: LayoutDashboard,
+  "nova-cotacao": FilePlus2,
+  propriedades: MapPin,
+  painel: LayoutDashboard,
+  pedidos: Truck,
+  clientes: ContactRound,
+  visitas: CalendarCheck,
+  catalogo: Package,
+  equipe: Users,
+  configuracoes: SlidersHorizontal,
+  conta: Settings,
 };
 
-const BUY: Module[] = [
-  {
-    to: "/produtor",
-    label: "Painel de compras",
-    icon: LayoutDashboard,
-    also: ["/produtor/cotacao/", "/produtor/pedido/"],
-    except: "/produtor/cotacao/nova",
-  },
-  { to: "/produtor/cotacao/nova", label: "Nova cotação", icon: FilePlus2 },
-  { to: "/produtor/propriedades", label: "Propriedades", icon: MapPin },
-];
-const SELL: Module[] = [
-  { to: "/empresa", label: "Painel da revenda", icon: Store, also: ["/empresa/cotacao/"] },
-  { to: "/empresa/pedidos", label: "Pedidos e logística", icon: Truck, also: ["/empresa/pedido/"] },
-  { to: "/empresa/clientes", label: "Carteira de clientes", icon: ContactRound },
-  {
-    to: "/empresa/visitas",
-    label: "Visitas de campo",
-    icon: CalendarCheck,
-    also: ["/empresa/visita/"],
-  },
-  { to: "/empresa/catalogo", label: "Catálogo comercial", icon: Package },
-  { to: "/empresa/equipe", label: "Equipe", icon: Users },
-];
-const ACCOUNT: Module[] = [{ to: "/conta", label: "Sua conta", icon: UserRound }];
-
-function isCurrent(module: Module, path: string) {
-  if (path === module.to) return true;
-  if (module.except && path === module.except) return false;
-  return (module.also ?? []).some((prefix) => path.startsWith(prefix));
-}
-
-/** Which selling modules this person can open, mirroring what each screen already allows. */
-function useSellModules() {
-  const { data: memberships } = useQuery(myCompaniesQuery);
-  const companies = new Map<string, string[]>();
-  for (const membership of memberships ?? []) {
-    if (!membership.companies) continue;
-    companies.set(membership.companies.id, [
-      ...(companies.get(membership.companies.id) ?? []),
-      membership.role,
-    ]);
-  }
-  const ids = [...companies.keys()];
-  const permissions = useQueries({ queries: ids.map((id) => companyPermissionsQuery(id)) });
-  if (!memberships) return SELL;
-  if (!ids.length) return SELL.filter((module) => module.to === "/empresa");
-  const allows = (permission: "clientes" | "visitas") =>
-    ids.some((id, index) => {
-      const roles = companies.get(id) ?? [];
-      return (
-        roles.some(isCommercialRole) ||
-        anyRoleAllows(permissions[index]?.data ?? [], roles, permission)
-      );
-    });
-  return SELL.filter(
-    (module) =>
-      (module.to !== "/empresa/clientes" || allows("clientes")) &&
-      (module.to !== "/empresa/visitas" || allows("visitas")),
-  );
-}
-
-export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const path = useLocation({ select: (location) => location.pathname.replace(/\/+$/, "") });
-  const groups = [
-    { title: "Comprar", modules: BUY },
-    { title: "Vender", modules: useSellModules() },
-    { title: "Conta", modules: ACCOUNT },
-  ];
+/** Module menu of the active environment only; what it lists comes from the profile matrix. */
+export function AppSidebar({
+  collapsed = false,
+  onNavigate,
+}: {
+  collapsed?: boolean;
+  onNavigate?: () => void;
+}) {
+  const current = useLocation({ select: (location) => moduleOfPath(location.pathname) });
+  const { modules } = useWorkspace();
+  const groups = [...new Set(modules.map((item) => item.group))];
   return (
-    <nav aria-label="Módulos" className="pb-6">
-      {groups.map((group) => (
-        <div key={group.title}>
-          <p className="px-5 pt-6 pb-2 text-xs font-semibold tracking-wider text-lime uppercase">
-            {group.title}
-          </p>
+    <nav aria-label="Módulos" className="py-2">
+      {groups.map((group, index) => (
+        <div key={group} className={cn(index > 0 && "mt-2 border-t border-sidebar-border pt-2")}>
+          {collapsed ? null : (
+            <p className="px-4 pt-1 pb-1 text-[11px] leading-4 tracking-wide text-sidebar-foreground/60 uppercase">
+              {group}
+            </p>
+          )}
           <ul>
-            {group.modules.map((module) => {
-              const current = isCurrent(module, path);
-              return (
-                <li key={module.to}>
-                  <Link
-                    to={module.to}
-                    {...(onNavigate ? { onClick: onNavigate } : {})}
-                    aria-current={current ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center gap-3 border-l-4 border-transparent py-2 pr-4 pl-4 text-[0.9375rem] leading-5 font-medium text-primary-foreground/90 transition-colors hover:bg-primary-foreground/10 focus-visible:bg-primary-foreground/10 focus-visible:outline-hidden",
-                      current &&
-                        "border-lime bg-primary-foreground/15 font-semibold text-primary-foreground",
-                    )}
-                  >
-                    <module.icon className="size-[1.125rem] shrink-0" aria-hidden="true" />
-                    {module.label}
-                  </Link>
-                </li>
-              );
-            })}
+            {modules
+              .filter((item) => item.group === group)
+              .map((item) => {
+                const active = item.module === current;
+                const Icon = ICONS[item.module];
+                return (
+                  <li key={item.module}>
+                    <Link
+                      to={MODULE_PATHS[item.module].to}
+                      {...(onNavigate ? { onClick: onNavigate } : {})}
+                      aria-current={active ? "page" : undefined}
+                      aria-label={collapsed ? item.label : undefined}
+                      title={collapsed ? item.label : undefined}
+                      className={cn(
+                        "flex h-[38px] items-center gap-2.5 text-[14px] leading-5 text-sidebar-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:outline-hidden",
+                        collapsed ? "justify-center" : "px-4",
+                        active && "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
+                      )}
+                    >
+                      <Icon
+                        className="size-[17px] shrink-0"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      {collapsed ? null : <span className="truncate">{item.label}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
           </ul>
         </div>
       ))}

@@ -69,7 +69,13 @@ function ComparisonPreview() {
           <div key={r.item} className="contents">
             <span className="min-w-0 truncate text-muted-foreground">{r.item}</span>
             <span>{r.a}</span>
-            <span className={r.b === "Não ofertado" ? "w-fit rounded-sm bg-warning px-1.5 font-medium text-warning-foreground" : undefined}>
+            <span
+              className={
+                r.b === "Não ofertado"
+                  ? "w-fit rounded-sm bg-warning px-1.5 font-medium text-warning-foreground"
+                  : undefined
+              }
+            >
               {r.b}
             </span>
           </div>
@@ -112,10 +118,19 @@ function Index() {
           )}
         </div>
         <div className="border-y">
-          <nav className="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-4 sm:px-6" aria-label="Seções">
-            <a href="#como-funciona" className={navItem}>Como funciona</a>
-            <a href="#comparacao" className={navItem}>Comparação</a>
-            <a href="#revendas" className={navItem}>Para revendas</a>
+          <nav
+            className="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-4 sm:px-6"
+            aria-label="Seções"
+          >
+            <a href="#como-funciona" className={navItem}>
+              Como funciona
+            </a>
+            <a href="#comparacao" className={navItem}>
+              Comparação
+            </a>
+            <a href="#revendas" className={navItem}>
+              Para revendas
+            </a>
           </nav>
         </div>
       </header>
@@ -137,11 +152,15 @@ function Index() {
                 Peça uma vez. Compare todas as propostas.
               </h1>
               <p className="mt-5 max-w-xl text-lg">
-                Descreva os insumos de que precisa, receba respostas das revendas que atendem a sua região e veja
-                lado a lado preço, frete, prazo e pagamento antes de fechar.
+                Descreva os insumos de que precisa, receba respostas das revendas que atendem a sua
+                região e veja lado a lado preço, frete, prazo e pagamento antes de fechar.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Button asChild size="lg" className="bg-background text-foreground hover:bg-secondary">
+                <Button
+                  asChild
+                  size="lg"
+                  className="bg-background text-foreground hover:bg-secondary"
+                >
                   <Link to="/auth" search={{ destino: "produtor" }}>
                     Quero comprar como produtor
                   </Link>
@@ -161,9 +180,17 @@ function Index() {
           </div>
         </section>
 
-        <section className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-5 gap-y-8 px-4 py-12 sm:gap-x-12 sm:px-6" aria-label="Por onde começar">
+        <section
+          className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-5 gap-y-8 px-4 py-12 sm:gap-x-12 sm:px-6"
+          aria-label="Por onde começar"
+        >
           {circles.map((c) => (
-            <Link key={c.label} to="/auth" search={{ destino: c.destino }} className="group w-24 text-center sm:w-40">
+            <Link
+              key={c.label}
+              to="/auth"
+              search={{ destino: c.destino }}
+              className="group w-24 text-center sm:w-40"
+            >
               <img
                 src={c.img}
                 alt=""
@@ -171,7 +198,9 @@ function Index() {
                 height={768}
                 className="mx-auto size-24 object-contain sm:size-40"
               />
-              <span className="mt-4 block font-semibold text-shortcut-foreground group-hover:underline sm:text-lg">{c.label}</span>
+              <span className="mt-4 block font-semibold text-shortcut-foreground group-hover:underline sm:text-lg">
+                {c.label}
+              </span>
             </Link>
           ))}
           <a href="#como-funciona" className="group w-24 text-center sm:w-40">
@@ -182,7 +211,9 @@ function Index() {
               height={768}
               className="mx-auto size-24 object-contain sm:size-40"
             />
-            <span className="mt-4 block font-semibold text-shortcut-foreground group-hover:underline sm:text-lg">Como funciona</span>
+            <span className="mt-4 block font-semibold text-shortcut-foreground group-hover:underline sm:text-lg">
+              Como funciona
+            </span>
           </a>
         </section>
 
@@ -191,8 +222,8 @@ function Index() {
             Uma cotação, todas as revendas que atendem a sua região.
           </h2>
           <p className="mt-4 max-w-3xl text-lg text-muted-foreground">
-            A WeFarm conecta produtores rurais e revendas de insumos. O produtor descreve a compra uma única vez; as
-            empresas da região respondem com preço, frete e condições.
+            A WeFarm conecta produtores rurais e revendas de insumos. O produtor descreve a compra
+            uma única vez; as empresas da região respondem com preço, frete e condições.
           </p>
         </section>
 
@@ -201,12 +232,19 @@ function Index() {
             <h2 className="text-3xl font-bold">Como funciona</h2>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
               <article className="flex flex-col overflow-hidden rounded-lg border bg-card">
-                <img src={produtorAsset.url} alt="Produtor consulta o celular ao lado do canavial" loading="lazy" width={1536} height={1024} className="aspect-16/9 w-full object-cover" />
+                <img
+                  src={produtorAsset.url}
+                  alt="Produtor consulta o celular ao lado do canavial"
+                  loading="lazy"
+                  width={1536}
+                  height={1024}
+                  className="aspect-16/9 w-full object-cover"
+                />
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="text-lg font-bold">O produtor pede a cotação</h3>
                   <p className="mt-3 flex-1 text-muted-foreground">
-                    O município já basta para começar; cadastrar fazenda é opcional. A lista de produtos é única, com
-                    quantidade e indicação de similares.
+                    O município já basta para começar; cadastrar fazenda é opcional. A lista de
+                    produtos é única, com quantidade e indicação de similares.
                   </p>
                   <Link to="/auth" search={{ destino: "produtor" }} className={`mt-5 ${textLink}`}>
                     Solicitar cotação
@@ -214,12 +252,19 @@ function Index() {
                 </div>
               </article>
               <article className="flex flex-col overflow-hidden rounded-lg border bg-card">
-                <img src={revendaAsset.url} alt="Funcionário de revenda confere o estoque de insumos" loading="lazy" width={1536} height={1024} className="aspect-16/9 w-full object-cover" />
+                <img
+                  src={revendaAsset.url}
+                  alt="Funcionário de revenda confere o estoque de insumos"
+                  loading="lazy"
+                  width={1536}
+                  height={1024}
+                  className="aspect-16/9 w-full object-cover"
+                />
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="text-lg font-bold">As revendas respondem</h3>
                   <p className="mt-3 flex-1 text-muted-foreground">
-                    As solicitações da região chegam direto à equipe da revenda, que responde com produto, quantidade,
-                    preço e condições.
+                    As solicitações da região chegam direto à equipe da revenda, que responde com
+                    produto, quantidade, preço e condições.
                   </p>
                   <Link to="/auth" search={{ destino: "empresa" }} className={`mt-5 ${textLink}`}>
                     Cadastrar minha empresa
@@ -227,12 +272,19 @@ function Index() {
                 </div>
               </article>
               <article className="flex flex-col overflow-hidden rounded-lg border bg-card">
-                <img src={entregaAsset.url} alt="Caminhão com insumos chega à porteira da fazenda" loading="lazy" width={1536} height={1024} className="aspect-16/9 w-full object-cover" />
+                <img
+                  src={entregaAsset.url}
+                  alt="Caminhão com insumos chega à porteira da fazenda"
+                  loading="lazy"
+                  width={1536}
+                  height={1024}
+                  className="aspect-16/9 w-full object-cover"
+                />
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="text-lg font-bold">O produtor compara e fecha</h3>
                   <p className="mt-3 flex-1 text-muted-foreground">
-                    Ao aceitar uma proposta, o produtor confere o destino e confirma o pedido, com entrega na fazenda
-                    ou retirada na revenda.
+                    Ao aceitar uma proposta, o produtor confere o destino e confirma o pedido, com
+                    entrega na fazenda ou retirada na revenda.
                   </p>
                   <a href="#comparacao" className={`mt-5 ${textLink}`}>
                     Ver um exemplo de comparação
@@ -273,14 +325,19 @@ function Index() {
                 ))}
               </ul>
               <Button asChild size="lg" className="mt-8">
-                <Link to="/auth" search={{ destino: "produtor" }}>Solicitar cotação</Link>
+                <Link to="/auth" search={{ destino: "produtor" }}>
+                  Solicitar cotação
+                </Link>
               </Button>
             </div>
             <ComparisonPreview />
           </div>
         </section>
 
-        <section id="revendas" className="mx-auto grid max-w-7xl scroll-mt-4 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2">
+        <section
+          id="revendas"
+          className="mx-auto grid max-w-7xl scroll-mt-4 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2"
+        >
           <img
             src={revendaAsset.url}
             alt="Estoque de uma revenda de insumos agrícolas"
@@ -318,9 +375,15 @@ function Index() {
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6">
             <Logo />
             <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Rodapé">
-              <Link to="/auth" search={{ destino: "produtor" }} className="hover:underline">Sou produtor</Link>
-              <Link to="/auth" search={{ destino: "empresa" }} className="hover:underline">Sou revenda</Link>
-              <Link to="/auth" className="hover:underline">Entrar</Link>
+              <Link to="/auth" search={{ destino: "produtor" }} className="hover:underline">
+                Sou produtor
+              </Link>
+              <Link to="/auth" search={{ destino: "empresa" }} className="hover:underline">
+                Sou revenda
+              </Link>
+              <Link to="/auth" className="hover:underline">
+                Entrar
+              </Link>
             </nav>
           </div>
         </div>
@@ -328,8 +391,8 @@ function Index() {
           <div className="mx-auto max-w-7xl px-4 py-6 text-sm sm:px-6">
             <p>WeFarm — compras e gestão comercial do agronegócio.</p>
             <p className="mt-2">
-              As fotos são ilustrativas. Os preços e as revendas do exemplo de comparação são fictícios e servem
-              apenas para mostrar como a tela funciona.
+              As fotos são ilustrativas. Os preços e as revendas do exemplo de comparação são
+              fictícios e servem apenas para mostrar como a tela funciona.
             </p>
           </div>
         </div>

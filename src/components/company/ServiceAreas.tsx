@@ -94,7 +94,7 @@ export function ServiceAreas({ companyId, canEdit }: { companyId: string; canEdi
   }
   return (
     <section aria-labelledby="regioes">
-      <h2 id="regioes" className="text-lg font-bold">
+      <h2 id="regioes" className="text-lg font-semibold">
         Regiões atendidas e responsáveis
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -113,7 +113,7 @@ export function ServiceAreas({ companyId, canEdit }: { companyId: string; canEdi
               header: "Região",
               bare: true,
               cell: (area) => (
-                <span className="font-semibold">
+                <span className="font-medium">
                   {area.city ? `${area.city}/${area.state}` : `Todo o estado de ${area.state}`}
                 </span>
               ),

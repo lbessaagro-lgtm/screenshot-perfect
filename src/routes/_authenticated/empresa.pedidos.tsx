@@ -1,23 +1,39 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { selectClass } from "@/components/fields";
-import { DataTable, PageHeader, RowActions, SectionHeader, StatusTag } from "@/components/layout";
+import {
+  DataTable,
+  FilterField,
+  PageHeader,
+  RowActions,
+  StatusTag,
+  TabBar,
+  Toolbar,
+  recordCount,
+} from "@/components/layout";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
 import { DELIVERY_LABELS } from "@/lib/constants";
 import { formatBRL, formatDate } from "@/lib/format";
 import { anyRoleAllows } from "@/lib/hierarchy";
 import { orderSituationLabel, splitOrderQueues } from "@/lib/orders";
+import { moduleLabel } from "@/lib/profiles";
 import { companyOrdersQuery, companyPermissionsQuery, myCompaniesQuery } from "@/lib/queries";
+import { useProfileMemberships, useWorkspace } from "@/lib/workspace";
+
+const ABAS = ["aprovacao", "logistica", "entrega", "encerrados"] as const;
+type Aba = (typeof ABAS)[number];
 
 export const Route = createFileRoute("/_authenticated/empresa/pedidos")({
+  validateSearch: (search: Record<string, unknown>): { aba?: Aba } => {
+    const aba = ABAS.find((item) => item === search["aba"]);
+    return aba ? { aba } : {};
+  },
   head: () => ({
     meta: [
       { title: "Pedidos e logística — WeFarm" },
@@ -56,7 +72,7 @@ export const Route = createFileRoute("/_authenticated/empresa/pedidos")({
 });
 
 function OrdersPage() {
-  const { data: memberships } = useSuspenseQuery(myCompaniesQuery);
+  const { data: memberships } = useProfileMemberships();
   const [selected, setSelected] = useState("");
   const companies = memberships
     .flatMap((membership) => (membership.companies ? [membership.companies] : []))
@@ -69,7 +85,7 @@ function OrdersPage() {
     : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {companies.length > 1 && company ? (
         <div className="max-w-sm space-y-2">
           <Label htmlFor="orders-company">Empresa</Label>
@@ -91,11 +107,10 @@ function OrdersPage() {
         <CompanyOrders key={company.id} company={company} roles={roles} />
       ) : (
         <div>
-          <h1 className="text-2xl font-bold sm:text-[1.75rem]">Pedidos e logística</h1>
-          <p className="mt-4 text-muted-foreground">Você ainda não faz parte de uma empresa.</p>
-          <Button asChild className="mt-6">
-            <Link to="/empresa">Cadastrar empresa</Link>
-          </Button>
+          <h1 className="text-2xl font-semibold">Pedidos e logística</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Você ainda não faz parte de uma empresa.
+          </p>
         </div>
       )}
     </div>
@@ -111,127 +126,124 @@ function CompanyOrders({
 }) {
   const { data: orders } = useSuspenseQuery(companyOrdersQuery(company.id));
   const { data: permissions } = useSuspenseQuery(companyPermissionsQuery(company.id));
+  const { profile } = useWorkspace();
+  const navigate = Route.useNavigate();
+  const chosen = Route.useSearch().aba;
+  const [search, setSearch] = useState("");
+  const [delivery, setDelivery] = useState("");
   const canApprove = anyRoleAllows(permissions, roles, "aprovacoes");
   const canManage = anyRoleAllows(permissions, roles, "pedidos");
   const queues = splitOrderQueues(orders);
-
-  return (
-    <div className="space-y-8">
-      <PageHeader
-        trail={[{ label: "Vender", to: "/empresa" }, { label: "Pedidos e logística" }]}
-        eyebrow={company.name}
-        title="Pedidos e logística"
-        summary={`${orders.length} ${orders.length === 1 ? "pedido" : "pedidos"} · ${queues.logistics.length} na fila da logística`}
-      />
-
-      <ApprovalRule company={company} canEdit={roles.includes("administrador")} />
-
-      {company.requires_order_approval || queues.approval.length > 0 ? (
-        <OrderList
-          id="fila-aprovacao"
-          title="Aguardando aprovação da gestão"
-          hint={
-            canApprove
-              ? "Pedidos aceitos pelo produtor que esperam a sua decisão, do mais antigo ao mais recente."
-              : "Esses pedidos seguem para a logística assim que a gestão aprovar."
-          }
-          empty="Nenhum pedido aguardando aprovação."
-          orders={queues.approval}
-          action={canApprove ? "Analisar" : "Ver"}
-          highlight={canApprove}
-        />
-      ) : null}
-
-      <OrderList
-        id="fila-logistica"
-        title="Fila da logística"
-        hint="Pedidos liberados para separar ou com saldo a enviar, pela data desejada mais próxima."
-        empty="Nenhum pedido para separar ou enviar."
-        orders={queues.logistics}
-        action={canManage ? "Atualizar" : "Ver"}
-        highlight={canManage}
-      />
-
-      <OrderList
-        id="pedidos-enviados"
-        title="Enviados ou prontos para retirada"
-        hint="Aguardando o produtor registrar o recebimento."
-        empty="Nenhum pedido aguardando recebimento."
-        orders={queues.sent}
-        action="Ver"
-      />
-
-      {queues.closed.length > 0 ? (
-        <OrderList
-          id="pedidos-encerrados"
-          title="Encerrados"
-          hint="Pedidos recebidos por completo, recusados ou cancelados."
-          empty=""
-          orders={queues.closed}
-          action="Ver"
-        />
-      ) : null}
-    </div>
+  const showApproval = company.requires_order_approval || queues.approval.length > 0;
+  const aba: Aba =
+    chosen && (chosen !== "aprovacao" || showApproval)
+      ? chosen
+      : canApprove && queues.approval.length > 0
+        ? "aprovacao"
+        : "logistica";
+  const wanted = search.trim().toLocaleLowerCase("pt-BR");
+  const list = {
+    aprovacao: queues.approval,
+    logistica: queues.logistics,
+    entrega: queues.sent,
+    encerrados: queues.closed,
+  }[aba];
+  const shown = list.filter(
+    (order) =>
+      (!delivery || order.delivery_type === delivery) &&
+      `${order.quote_requests?.producer_name ?? ""} ${order.city} ${order.state} ${order.order_items
+        .map((item) => item.product_name)
+        .join(" ")}`
+        .toLocaleLowerCase("pt-BR")
+        .includes(wanted),
   );
-}
+  const title = (profile && moduleLabel(profile, "pedidos")) || "Pedidos e logística";
+  const view = {
+    aprovacao: {
+      caption: "Pedidos aguardando aprovação",
+      empty: "Nenhum pedido aguardando aprovação.",
+      action: canApprove ? "Analisar" : "Ver",
+      highlight: canApprove,
+    },
+    logistica: {
+      caption: "Fila da logística",
+      empty: "Nenhum pedido para separar ou enviar.",
+      action: canManage ? "Atualizar" : "Ver",
+      highlight: canManage,
+    },
+    entrega: {
+      caption: "Pedidos em entrega",
+      empty: "Nenhum pedido aguardando o recebimento pelo produtor.",
+      action: "Ver",
+      highlight: false,
+    },
+    encerrados: {
+      caption: "Pedidos encerrados",
+      empty: "Nenhum pedido entregue, recusado ou cancelado.",
+      action: "Ver",
+      highlight: false,
+    },
+  }[aba];
 
-function ApprovalRule({
-  company,
-  canEdit,
-}: {
-  company: { id: string; requires_order_approval: boolean };
-  canEdit: boolean;
-}) {
-  const queryClient = useQueryClient();
-  const change = useMutation({
-    mutationFn: async (required: boolean) => {
-      const { data, error } = await supabase
-        .from("companies")
-        .update({ requires_order_approval: required })
-        .eq("id", company.id)
-        .select("id")
-        .maybeSingle();
-      if (error) throw error;
-      if (!data) throw new Error("Somente administradores alteram essa regra.");
-      return required;
-    },
-    onSuccess: async (required) => {
-      await queryClient.invalidateQueries({ queryKey: ["companies"] });
-      toast.success(
-        required
-          ? "Novos pedidos passarão pela aprovação da gestão."
-          : "Novos pedidos seguirão direto para a logística.",
-      );
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : "Não foi possível alterar a regra."),
-  });
   return (
-    <section className="border bg-secondary p-4" aria-labelledby="regra-aprovacao">
-      <h2 id="regra-aprovacao" className="text-lg font-bold">
-        Regra da revenda
-      </h2>
-      <div className="mt-3 flex items-start gap-3">
-        <Checkbox
-          id="requires-approval"
-          className="mt-0.5"
-          checked={company.requires_order_approval}
-          disabled={!canEdit || change.isPending}
-          onCheckedChange={(checked) => change.mutate(checked === true)}
-        />
-        <div>
-          <Label htmlFor="requires-approval">Exigir aprovação da gestão antes da logística</Label>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {company.requires_order_approval
-              ? "Cada pedido aceito espera a aprovação antes de entrar na fila da logística."
-              : "Cada pedido aceito entra direto na fila da logística."}{" "}
-            {canEdit
-              ? "A mudança vale para os próximos pedidos."
-              : "Somente administradores alteram essa regra."}
-          </p>
-        </div>
-      </div>
-    </section>
+    <div className="space-y-3">
+      <PageHeader
+        trail={[{ label: "Operação" }, { label: title }]}
+        eyebrow={company.name}
+        title={title}
+        summary={
+          company.requires_order_approval
+            ? "Pedidos passam pela aprovação da gestão antes da logística"
+            : "Pedidos aceitos seguem direto para a logística"
+        }
+      />
+      <TabBar<Aba>
+        label="Filas de pedidos"
+        value={aba}
+        onChange={(key) => void navigate({ to: ".", search: { aba: key } })}
+        tabs={[
+          ...(showApproval
+            ? [{ key: "aprovacao" as const, label: "Aprovação", count: queues.approval.length }]
+            : []),
+          { key: "logistica", label: "Fila da logística", count: queues.logistics.length },
+          { key: "entrega", label: "Em entrega", count: queues.sent.length },
+          { key: "encerrados", label: "Entregues e encerrados", count: queues.closed.length },
+        ]}
+      />
+      <Toolbar count={recordCount(shown.length, list.length)}>
+        <FilterField label="Pesquisar" htmlFor="orders-search" className="sm:w-80">
+          <Input
+            id="orders-search"
+            type="search"
+            placeholder="Produtor, município ou produto"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </FilterField>
+        <FilterField label="Modalidade" htmlFor="orders-delivery" className="sm:w-56">
+          <select
+            id="orders-delivery"
+            className={selectClass}
+            value={delivery}
+            onChange={(event) => setDelivery(event.target.value)}
+          >
+            <option value="">Todas</option>
+            {Object.entries(DELIVERY_LABELS).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </FilterField>
+      </Toolbar>
+      <OrderList
+        title={view.caption}
+        empty={list.length ? "Nenhum pedido com estes filtros." : view.empty}
+        orders={shown}
+        action={view.action}
+        highlight={view.highlight}
+      />
+    </div>
   );
 }
 
@@ -249,25 +261,20 @@ type ListedOrder = {
 };
 
 function OrderList({
-  id,
   title,
-  hint,
   empty,
   orders,
   action,
   highlight = false,
 }: {
-  id: string;
   title: string;
-  hint: string;
   empty: string;
   orders: ListedOrder[];
   action: string;
   highlight?: boolean;
 }) {
   return (
-    <section aria-labelledby={id}>
-      <SectionHeader id={id} title={`${title} (${orders.length})`} hint={hint} />
+    <section aria-label={title}>
       <DataTable
         caption={title}
         rows={orders}
@@ -279,7 +286,7 @@ function OrderList({
             header: "Produtor",
             bare: true,
             cell: (order) => (
-              <span className="font-semibold">
+              <span className="font-medium">
                 {order.quote_requests?.producer_name || "Produtor"}
               </span>
             ),
@@ -315,7 +322,7 @@ function OrderList({
             header: "Valor",
             align: "right",
             cell: (order) => (
-              <span className="font-semibold tabular-nums">{formatBRL(Number(order.total))}</span>
+              <span className="font-medium tabular-nums">{formatBRL(Number(order.total))}</span>
             ),
           },
           {

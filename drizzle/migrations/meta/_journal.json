@@ -113,6 +113,13 @@
       "when": 1797014013069,
       "tag": "0015_wefarm_autonomia_precos_propostas",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797371021468,
+      "tag": "0016_wefarm_visibilidade_cadastro_revendas",
+      "breakpoints": true
     }
   ]
 }

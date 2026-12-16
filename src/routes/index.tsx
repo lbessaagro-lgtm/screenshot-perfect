@@ -3,10 +3,12 @@ import { ArrowRight, Check } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import heroAsset from "@/assets/campo-cana.jpg.asset.json";
+import horizonteAsset from "@/assets/horizonte-lavoura.jpg.asset.json";
 import comoFuncionaIcon from "@/assets/icone-como-funciona.png.asset.json";
 import produtorIcon from "@/assets/icone-produtor.png.asset.json";
 import revendaIcon from "@/assets/icone-revenda.png.asset.json";
 import entregaAsset from "@/assets/entrega-fazenda.jpg.asset.json";
+import ceuAsset from "@/assets/lavoura-ceu.jpg.asset.json";
 import produtorAsset from "@/assets/produtor-campo.jpg.asset.json";
 import revendaAsset from "@/assets/revenda-estoque.jpg.asset.json";
 import { Logo } from "@/components/brand/Logo";
@@ -280,21 +282,39 @@ function Index() {
           </a>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 pt-4 pb-20 sm:px-6 sm:pb-24">
-          <Reveal className="grid gap-10 border-t pt-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+        <section className="relative isolate overflow-hidden bg-linear-to-b from-background from-70% to-muted">
+          {/* Open sky behind the text, crop rows below; the photo dissolves into the page. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-20 [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_78%,transparent)]"
+          >
+            <img
+              src={ceuAsset.url}
+              alt=""
+              loading="lazy"
+              width={1792}
+              height={1008}
+              className="absolute inset-0 size-full object-cover object-bottom"
+            />
+          </div>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-linear-to-b from-background via-background/60 via-45% to-transparent to-75%"
+          />
+          <Reveal className="mx-auto grid max-w-7xl gap-10 px-4 pt-10 pb-64 sm:px-6 sm:pb-80 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:pt-14 lg:pb-96">
             <div>
               <Eyebrow>O que é a WeFarm</Eyebrow>
               <h2 className={`mt-5 max-w-xl ${sectionTitle}`}>
                 Uma cotação, todas as revendas que atendem a sua região.
               </h2>
-              <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
+              <p className="mt-5 max-w-lg text-lg leading-7 text-foreground/70">
                 A WeFarm conecta produtores rurais e revendas de insumos. O produtor descreve a
                 compra uma única vez; as empresas da região respondem com preço, frete e condições.
               </p>
             </div>
-            <dl className="self-end border-b">
-              {PRINCIPLES.map((p) => (
-                <div key={p.title} className="border-t py-5">
+            <dl className="self-start rounded-2xl border bg-background/70 px-6 shadow-soft backdrop-blur-md">
+              {PRINCIPLES.map((p, i) => (
+                <div key={p.title} className={i ? "border-t py-5" : "py-5"}>
                   <dt className="font-medium">{p.title}</dt>
                   <dd className="mt-1 text-[15px] leading-6 text-muted-foreground">{p.text}</dd>
                 </div>
@@ -499,50 +519,35 @@ function Index() {
           </Reveal>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 sm:pb-24 lg:pt-10">
-          <Reveal className="relative isolate overflow-hidden rounded-3xl bg-primary px-6 py-14 text-primary-foreground sm:px-12 sm:py-16">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 600 200"
-              preserveAspectRatio="xMaxYMid slice"
-              className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden h-full w-[60%] [mask-image:linear-gradient(to_right,transparent,black_60%)] sm:block"
-              fill="none"
-              stroke="currentColor"
-            >
-              {Array.from({ length: 13 }, (_, row) => {
-                const spread = (row - 6) * 58;
-                return (
-                  <path
-                    key={row}
-                    d={`M${300 + spread * 0.12} -10 C ${300 + spread * 0.45} 60, ${300 + spread * 0.8} 130, ${300 + spread * 1.5} 220`}
-                    strokeWidth={1}
-                    opacity={0.16}
-                  />
-                );
-              })}
-            </svg>
-            <h2 className={`max-w-xl ${sectionTitle}`}>Comece pela primeira cotação.</h2>
-            <p className="mt-4 max-w-lg text-lg leading-7 text-primary-foreground/75">
+        <section className="relative isolate overflow-hidden border-t">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 -z-10 h-[78%] [mask-image:linear-gradient(to_bottom,transparent,black_70%)]"
+          >
+            <img
+              src={horizonteAsset.url}
+              alt=""
+              loading="lazy"
+              width={1904}
+              height={816}
+              className="absolute inset-0 size-full object-cover object-bottom"
+            />
+          </div>
+          <Reveal className="mx-auto flex max-w-3xl flex-col items-center px-4 pt-20 pb-72 text-center sm:px-6 sm:pt-24 sm:pb-96">
+            <Eyebrow>Primeiros passos</Eyebrow>
+            <h2 className={`mt-5 ${sectionTitle}`}>Comece pela primeira cotação.</h2>
+            <p className="mt-4 max-w-lg text-lg leading-7 text-foreground/70">
               Crie a conta, informe a região e envie a lista de insumos. As revendas respondem
               dentro do prazo que você definir.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button
-                asChild
-                size="lg"
-                className="bg-background text-foreground hover:bg-background/90"
-              >
+            <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+              <Button asChild size="lg">
                 <Link to="/auth" search={{ destino: "produtor" }}>
                   Quero comprar como produtor
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-primary-foreground/35 bg-transparent text-primary-foreground shadow-none hover:border-primary-foreground/60 hover:bg-primary-foreground/10"
-              >
+              <Button asChild size="lg" variant="outline">
                 <Link to="/auth" search={{ destino: "empresa" }}>
                   Quero vender pela minha empresa
                 </Link>
@@ -552,7 +557,7 @@ function Index() {
         </section>
       </main>
 
-      <footer className="border-t">
+      <footer>
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Logo />

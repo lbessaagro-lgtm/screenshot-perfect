@@ -238,7 +238,7 @@ function CompanyTeam({
     <>
       <PageHeader
         trail={[{ label: "Administração" }, { label: "Equipe" }]}
-        eyebrow={companyName}
+        contextLabel={companyName}
         title="Equipe da revenda"
         summary={`${new Set(members.map((member) => member.user_id)).size} pessoas · ${members.length} vínculos`}
         actions={

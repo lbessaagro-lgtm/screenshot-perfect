@@ -145,7 +145,7 @@ function CompanySettings({
     <>
       <PageHeader
         trail={[{ label: "Administração" }, { label: title }]}
-        eyebrow={company.name}
+        contextLabel={company.name}
         title={title}
       />
       {aba ? (

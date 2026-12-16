@@ -47,13 +47,13 @@ export function Trail({ trail }: { trail: Crumb[] }) {
 /** Compact operational header: where you are, the title with its context, commands on the right. */
 export function PageHeader({
   trail,
-  eyebrow,
+  contextLabel,
   title,
   summary,
   actions,
 }: {
   trail: Crumb[];
-  eyebrow?: ReactNode;
+  contextLabel?: ReactNode;
   title: ReactNode;
   summary?: ReactNode;
   actions?: ReactNode;
@@ -64,10 +64,10 @@ export function PageHeader({
       <div className="mt-1.5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold break-words">{title}</h1>
-          {eyebrow || summary ? (
+          {contextLabel || summary ? (
             <p className="mt-1 text-sm text-muted-foreground">
-              {eyebrow}
-              {eyebrow && summary ? " · " : null}
+              {contextLabel}
+              {contextLabel && summary ? " · " : null}
               {summary}
             </p>
           ) : null}

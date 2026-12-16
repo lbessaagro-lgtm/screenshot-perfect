@@ -162,7 +162,7 @@ function CompanyCatalog({
     <>
       <PageHeader
         trail={[{ label: "Comercial", to: "/empresa" }, { label: "Catálogo comercial" }]}
-        eyebrow={companyName}
+        contextLabel={companyName}
         title="Catálogo comercial"
         summary={`${products.length} ${products.length === 1 ? "produto" : "produtos"} · ${
           products.filter((p) => p.available).length

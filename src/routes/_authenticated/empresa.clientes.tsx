@@ -202,7 +202,7 @@ function CompanyClients({
     <>
       <PageHeader
         trail={[{ label: "Comercial", to: "/empresa" }, { label: "Carteira de clientes" }]}
-        eyebrow={companyName}
+        contextLabel={companyName}
         title="Carteira de clientes"
         summary={
           canManage

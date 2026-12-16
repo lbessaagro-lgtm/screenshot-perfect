@@ -184,7 +184,7 @@ function CompanyVisits({
     <>
       <PageHeader
         trail={[{ label: "Comercial", to: "/empresa" }, { label: "Visitas de campo" }]}
-        eyebrow={companyName}
+        contextLabel={companyName}
         title="Visitas de campo"
         summary={`${agenda.length} ${agenda.length === 1 ? "visita agendada" : "visitas agendadas"}${
           pending ? ` · ${pending} com relatório pendente` : ""

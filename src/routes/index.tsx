@@ -71,15 +71,6 @@ const PRINCIPLES = [
   },
 ];
 
-function Eyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
-      <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-      {children}
-    </p>
-  );
-}
-
 function CheckList({ items }: { items: string[] }) {
   return (
     <ul className="mt-8 border-b">
@@ -259,11 +250,7 @@ function Index() {
           />
           <div className="mx-auto flex min-h-[520px] max-w-7xl items-center px-4 py-16 sm:px-6 lg:min-h-[600px]">
             <div className="max-w-xl motion-safe:animate-rise" style={depth(3)}>
-              <p className="inline-flex items-center gap-2 rounded-full border bg-background/80 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur-sm">
-                <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-                Cotações de insumos agrícolas
-              </p>
-              <h1 className="mt-5 text-4xl leading-[1.08] font-semibold tracking-[-0.03em] sm:text-[3.4rem]">
+              <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.03em] sm:text-[3.4rem]">
                 Peça uma vez. Compare todas as propostas.
               </h1>
               <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
@@ -345,8 +332,7 @@ function Index() {
           />
           <Reveal className="mx-auto grid max-w-7xl gap-10 px-4 pt-10 pb-28 sm:px-6 sm:pb-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:pt-14 lg:pb-32">
             <div>
-              <Eyebrow>O que é a WeFarm</Eyebrow>
-              <h2 className={`mt-5 max-w-xl ${sectionTitle}`}>
+              <h2 className={`max-w-xl ${sectionTitle}`}>
                 Uma cotação, todas as revendas que atendem a sua região.
               </h2>
               <p className="mt-5 max-w-lg text-lg leading-7 text-foreground/70">
@@ -369,8 +355,7 @@ function Index() {
             className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-20 sm:px-6 sm:pb-24"
           >
             <Reveal>
-              <Eyebrow>Como funciona</Eyebrow>
-              <h2 className={`mt-5 max-w-2xl ${sectionTitle}`}>
+              <h2 className={`max-w-2xl ${sectionTitle}`}>
                 Do pedido ao recebimento, em um só lugar.
               </h2>
             </Reveal>
@@ -387,8 +372,7 @@ function Index() {
                   />
                 </div>
                 <div className="flex flex-1 flex-col px-6 py-7">
-                  <p className="text-xs font-medium text-muted-foreground">Produtor</p>
-                  <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em]">
+                  <h3 className="text-lg font-semibold tracking-[-0.01em]">
                     O produtor pede a cotação
                   </h3>
                   <p className="mt-2.5 flex-1 text-[15px] leading-6 text-muted-foreground">
@@ -413,8 +397,7 @@ function Index() {
                   />
                 </div>
                 <div className="flex flex-1 flex-col px-6 py-7">
-                  <p className="text-xs font-medium text-muted-foreground">Revenda</p>
-                  <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em]">
+                  <h3 className="text-lg font-semibold tracking-[-0.01em]">
                     As revendas respondem
                   </h3>
                   <p className="mt-2.5 flex-1 text-[15px] leading-6 text-muted-foreground">
@@ -439,8 +422,7 @@ function Index() {
                   />
                 </div>
                 <div className="flex flex-1 flex-col px-6 py-7">
-                  <p className="text-xs font-medium text-muted-foreground">Fechamento</p>
-                  <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em]">
+                  <h3 className="text-lg font-semibold tracking-[-0.01em]">
                     O produtor compara e fecha
                   </h3>
                   <p className="mt-2.5 flex-1 text-[15px] leading-6 text-muted-foreground">
@@ -502,11 +484,10 @@ function Index() {
           <section id="comparacao" className="relative scroll-mt-20">
             <Reveal className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16">
               <GlassBubble>
-                <Eyebrow>Para o produtor</Eyebrow>
-                <h2 className={`mt-5 ${sectionTitle}`}>Compare antes de fechar.</h2>
+                <h2 className={sectionTitle}>Compare antes de fechar.</h2>
                 <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
-                  Todas as respostas chegam no mesmo formato, para que a diferença entre elas fique
-                  evidente.
+                  O produtor recebe todas as respostas no mesmo formato, para que a diferença entre
+                  elas fique evidente.
                 </p>
                 <CheckList
                   items={[
@@ -531,11 +512,10 @@ function Index() {
           <section id="revendas" className="relative scroll-mt-20">
             <Reveal className="mx-auto grid max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:pt-8 lg:pb-28">
               <GlassBubble className="lg:col-start-2">
-                <Eyebrow>Para a revenda</Eyebrow>
-                <h2 className={`mt-5 ${sectionTitle}`}>Receba pedidos da sua região.</h2>
+                <h2 className={sectionTitle}>Receba pedidos da sua região.</h2>
                 <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
-                  Cadastre os municípios e estados atendidos e a sua equipe passa a receber as
-                  cotações desses lugares.
+                  Cadastre a sua revenda e os municípios e estados atendidos. Sua equipe passa a
+                  receber as cotações desses lugares.
                 </p>
                 <CheckList
                   items={[
@@ -570,8 +550,7 @@ function Index() {
             />
           </div>
           <Reveal className="mx-auto flex max-w-3xl flex-col items-center px-4 pt-20 pb-72 text-center sm:px-6 sm:pt-24 sm:pb-96">
-            <Eyebrow>Primeiros passos</Eyebrow>
-            <h2 className={`mt-5 ${sectionTitle}`}>Comece pela primeira cotação.</h2>
+            <h2 className={sectionTitle}>Comece pela primeira cotação.</h2>
             <p className="mt-4 max-w-lg text-lg leading-7 text-foreground/70">
               Crie a conta, informe a região e envie a lista de insumos. As revendas respondem
               dentro do prazo que você definir.

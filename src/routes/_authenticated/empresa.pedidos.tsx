@@ -189,7 +189,7 @@ function CompanyOrders({
     <div className="space-y-3">
       <PageHeader
         trail={[{ label: "Operação" }, { label: title }]}
-        eyebrow={company.name}
+        contextLabel={company.name}
         title={title}
         summary={
           company.requires_order_approval

@@ -313,7 +313,7 @@ function CompanyDashboard({
         <PageHeader
           trail={[{ label: "Comercial" }, { label: title }]}
           title={title}
-          eyebrow={company.name}
+          contextLabel={company.name}
           summary={`${ROLE_LABELS[role] ?? role} · ${company.city}/${company.state}`}
         />
       </FieldBand>

@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Check, ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowRight, Check } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import heroAsset from "@/assets/campo-cana.jpg.asset.json";
 import comoFuncionaIcon from "@/assets/icone-como-funciona.png.asset.json";
@@ -46,51 +46,96 @@ const STEPS = [
   { title: "Fornecedores", text: "Selecione as empresas que atendem a região e envie." },
 ];
 
-const textLink =
-  "font-medium text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary";
+const arrowLink =
+  "group/link mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline hover:underline-offset-4";
 const navItem =
   "shrink-0 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground hover:bg-accent hover:text-foreground";
+const sectionTitle = "text-3xl leading-tight font-semibold tracking-[-0.025em] sm:text-[2.5rem]";
+const arrow = "size-4 transition-transform duration-200 ease-out group-hover/link:translate-x-0.5";
+
+const PRINCIPLES = [
+  {
+    title: "Uma lista única",
+    text: "A compra é descrita uma vez e segue para todas as revendas escolhidas.",
+  },
+  {
+    title: "Somente quem atende a região",
+    text: "A cotação chega às empresas que entregam no município ou no estado informado.",
+  },
+  {
+    title: "Propostas lado a lado",
+    text: "Preço, frete, prazo e pagamento ficam na mesma tela antes da decisão.",
+  },
+];
+
+function Eyebrow({ children }: { children: ReactNode }) {
+  return (
+    <p className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
+      <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+      {children}
+    </p>
+  );
+}
+
+function CheckList({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-8 border-b">
+      {items.map((item) => (
+        <li key={item} className="flex gap-3 border-t py-3.5 text-[15px] leading-6">
+          <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function ComparisonPreview() {
   const rows = [
     { item: "dna Cana Nutri · 400 L", a: "R$ 38,90", b: "R$ 36,40" },
-    { item: "dna G4 · 200 L", a: "R$ 52,00", b: "Não ofertado" },
+    { item: "dna G4 · 200 L", a: "R$ 52,00", b: null },
     { item: "dna Aderence Reduce · 40 L", a: "R$ 61,50", b: "R$ 64,00" },
   ];
+  const cols = "grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3";
   return (
     <div
-      className="overflow-hidden rounded-2xl border bg-card shadow-raised"
+      className="overflow-hidden rounded-2xl border bg-card text-sm shadow-raised"
       aria-label="Exemplo ilustrativo de comparação"
     >
-      <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
-        <p className="font-medium">Comparar propostas</p>
-        <span className="text-sm text-muted-foreground">Exemplo ilustrativo</span>
+      <div className="flex items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5">
+        <p className="font-medium">Análise de propostas</p>
+        <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">
+          Exemplo ilustrativo
+        </span>
       </div>
-      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-3 px-5 py-4 text-sm">
-        <span />
-        <span className="font-medium">Revenda A</span>
-        <span className="font-medium">Revenda B</span>
-        {rows.map((r) => (
-          <div key={r.item} className="contents">
-            <span className="min-w-0 truncate text-muted-foreground">{r.item}</span>
-            <span>{r.a}</span>
-            <span
-              className={
-                r.b === "Não ofertado"
-                  ? "w-fit rounded-sm bg-warning px-1.5 font-medium text-warning-foreground"
-                  : undefined
-              }
-            >
-              {r.b}
+      <div
+        className={`${cols} bg-muted px-4 py-2.5 sm:px-5 text-[13px] font-medium text-muted-foreground`}
+      >
+        <span>Produto</span>
+        <span>Revenda A</span>
+        <span>Revenda B</span>
+      </div>
+      {rows.map((r) => (
+        <div key={r.item} className={`${cols} border-t px-4 py-3 sm:px-5`}>
+          <span className="min-w-0 truncate">{r.item}</span>
+          <span className="tabular-nums">{r.a}</span>
+          {r.b ? (
+            <span className="tabular-nums">{r.b}</span>
+          ) : (
+            <span className="w-fit rounded-full bg-warning px-2 py-0.5 text-xs whitespace-nowrap font-medium text-warning-foreground">
+              Não ofertado
             </span>
-          </div>
-        ))}
-        <span className="border-t pt-3 font-medium">Total com frete</span>
-        <span className="border-t pt-3 text-base font-semibold tabular-nums">R$ 28.720,00</span>
-        <span className="border-t pt-3 text-base font-semibold tabular-nums">R$ 17.120,00</span>
+          )}
+        </div>
+      ))}
+      <div className={`${cols} border-t px-4 py-4 sm:px-5`}>
+        <span className="font-medium">Total com frete</span>
+        <span className="text-sm font-semibold tabular-nums sm:text-base">R$ 28.720,00</span>
+        <span className="text-sm font-semibold tabular-nums sm:text-base">R$ 17.120,00</span>
       </div>
-      <p className="border-t bg-warning px-5 py-3 text-sm font-medium text-warning-foreground">
-        A Revenda B tem o menor total, mas deixou um produto de fora.
+      <p className="flex gap-2.5 border-t bg-muted px-4 py-3 sm:px-5 text-[13px] leading-5 text-muted-foreground">
+        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-caution" aria-hidden="true" />A
+        Revenda B tem o menor total, mas deixou um produto de fora.
       </p>
     </div>
   );
@@ -103,6 +148,7 @@ function Index() {
   }, []);
 
   const hero = useCursorDepth<HTMLElement>();
+  const preview = useCursorDepth<HTMLElement>();
 
   const circles = [
     { label: "Sou produtor", img: produtorIcon.url, destino: "produtor" as const },
@@ -234,163 +280,271 @@ function Index() {
           </a>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
-          <Reveal>
-            <h2 className="max-w-3xl text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
-              Uma cotação, todas as revendas que atendem a sua região.
-            </h2>
-            <p className="mt-4 max-w-2xl text-lg leading-7 text-muted-foreground">
-              A WeFarm conecta produtores rurais e revendas de insumos. O produtor descreve a compra
-              uma única vez; as empresas da região respondem com preço, frete e condições.
-            </p>
+        <section className="mx-auto max-w-7xl px-4 pt-4 pb-20 sm:px-6 sm:pb-24">
+          <Reveal className="grid gap-10 border-t pt-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+            <div>
+              <Eyebrow>O que é a WeFarm</Eyebrow>
+              <h2 className={`mt-5 max-w-xl ${sectionTitle}`}>
+                Uma cotação, todas as revendas que atendem a sua região.
+              </h2>
+              <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
+                A WeFarm conecta produtores rurais e revendas de insumos. O produtor descreve a
+                compra uma única vez; as empresas da região respondem com preço, frete e condições.
+              </p>
+            </div>
+            <dl className="self-end border-b">
+              {PRINCIPLES.map((p) => (
+                <div key={p.title} className="border-t py-5">
+                  <dt className="font-medium">{p.title}</dt>
+                  <dd className="mt-1 text-[15px] leading-6 text-muted-foreground">{p.text}</dd>
+                </div>
+              ))}
+            </dl>
           </Reveal>
         </section>
 
-        <section id="como-funciona" className="mx-auto max-w-7xl scroll-mt-20 px-4 sm:px-6">
-          <Reveal className="rounded-3xl bg-muted px-5 py-10 sm:px-10">
-            <h2 className="text-3xl font-semibold tracking-[-0.025em]">Como funciona</h2>
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
-              <article className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs transition-[box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-raised">
-                <img
-                  src={produtorAsset.url}
-                  alt="Produtor consulta o celular ao lado do canavial"
-                  loading="lazy"
-                  width={1536}
-                  height={1024}
-                  className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out [mask-image:linear-gradient(to_bottom,black_70%,transparent)] group-hover:scale-[1.03]"
-                />
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-lg font-semibold">O produtor pede a cotação</h3>
-                  <p className="mt-3 flex-1 text-muted-foreground">
+        <section id="como-funciona" className="scroll-mt-20 bg-muted">
+          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24">
+            <Reveal>
+              <Eyebrow>Como funciona</Eyebrow>
+              <h2 className={`mt-5 max-w-2xl ${sectionTitle}`}>
+                Do pedido ao recebimento, em um só lugar.
+              </h2>
+            </Reveal>
+            <Reveal className="mt-12 grid gap-px overflow-hidden rounded-2xl border bg-border shadow-xs md:grid-cols-3">
+              <article className="group flex flex-col bg-card">
+                <div className="overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+                  <img
+                    src={produtorAsset.url}
+                    alt="Produtor consulta o celular ao lado do canavial"
+                    loading="lazy"
+                    width={1536}
+                    height={1024}
+                    className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col px-6 pt-1 pb-7">
+                  <p className="text-xs font-medium text-muted-foreground">Produtor</p>
+                  <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em]">
+                    O produtor pede a cotação
+                  </h3>
+                  <p className="mt-2.5 flex-1 text-[15px] leading-6 text-muted-foreground">
                     O município já basta para começar; cadastrar fazenda é opcional. A lista de
                     produtos é única, com quantidade e indicação de similares.
                   </p>
-                  <Link to="/auth" search={{ destino: "produtor" }} className={`mt-5 ${textLink}`}>
+                  <Link to="/auth" search={{ destino: "produtor" }} className={arrowLink}>
                     Solicitar cotação
+                    <ArrowRight className={arrow} aria-hidden="true" />
                   </Link>
                 </div>
               </article>
-              <article className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs transition-[box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-raised">
-                <img
-                  src={revendaAsset.url}
-                  alt="Funcionário de revenda confere o estoque de insumos"
-                  loading="lazy"
-                  width={1536}
-                  height={1024}
-                  className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out [mask-image:linear-gradient(to_bottom,black_70%,transparent)] group-hover:scale-[1.03]"
-                />
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-lg font-semibold">As revendas respondem</h3>
-                  <p className="mt-3 flex-1 text-muted-foreground">
+              <article className="group flex flex-col bg-card">
+                <div className="overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+                  <img
+                    src={revendaAsset.url}
+                    alt="Funcionário de revenda confere o estoque de insumos"
+                    loading="lazy"
+                    width={1536}
+                    height={1024}
+                    className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col px-6 pt-1 pb-7">
+                  <p className="text-xs font-medium text-muted-foreground">Revenda</p>
+                  <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em]">
+                    As revendas respondem
+                  </h3>
+                  <p className="mt-2.5 flex-1 text-[15px] leading-6 text-muted-foreground">
                     As solicitações da região chegam direto à equipe da revenda, que responde com
                     produto, quantidade, preço e condições.
                   </p>
-                  <Link to="/auth" search={{ destino: "empresa" }} className={`mt-5 ${textLink}`}>
+                  <Link to="/auth" search={{ destino: "empresa" }} className={arrowLink}>
                     Cadastrar minha empresa
+                    <ArrowRight className={arrow} aria-hidden="true" />
                   </Link>
                 </div>
               </article>
-              <article className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs transition-[box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-raised">
-                <img
-                  src={entregaAsset.url}
-                  alt="Caminhão com insumos chega à porteira da fazenda"
-                  loading="lazy"
-                  width={1536}
-                  height={1024}
-                  className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out [mask-image:linear-gradient(to_bottom,black_70%,transparent)] group-hover:scale-[1.03]"
-                />
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-lg font-semibold">O produtor compara e fecha</h3>
-                  <p className="mt-3 flex-1 text-muted-foreground">
+              <article className="group flex flex-col bg-card">
+                <div className="overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+                  <img
+                    src={entregaAsset.url}
+                    alt="Caminhão com insumos chega à porteira da fazenda"
+                    loading="lazy"
+                    width={1536}
+                    height={1024}
+                    className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col px-6 pt-1 pb-7">
+                  <p className="text-xs font-medium text-muted-foreground">Fechamento</p>
+                  <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em]">
+                    O produtor compara e fecha
+                  </h3>
+                  <p className="mt-2.5 flex-1 text-[15px] leading-6 text-muted-foreground">
                     Ao aceitar uma proposta, o produtor confere o destino e confirma o pedido, com
                     entrega na fazenda ou retirada na revenda.
                   </p>
-                  <a href="#comparacao" className={`mt-5 ${textLink}`}>
+                  <a href="#comparacao" className={arrowLink}>
                     Ver um exemplo de comparação
+                    <ArrowRight className={arrow} aria-hidden="true" />
                   </a>
                 </div>
               </article>
-            </div>
-          </Reveal>
+            </Reveal>
+
+            <Reveal className="mt-20">
+              <h3 className="text-xl font-semibold tracking-[-0.015em]">
+                A cotação em cinco passos
+              </h3>
+              <ol className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-x-0">
+                {STEPS.map((s, i) => (
+                  <li key={s.title}>
+                    <div className="flex items-center gap-3" aria-hidden="true">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full border bg-background text-xs font-medium tabular-nums shadow-xs">
+                        {i + 1}
+                      </span>
+                      <span className="h-px flex-1 bg-border" />
+                    </div>
+                    <h4 className="mt-4 font-semibold">{s.title}</h4>
+                    <p className="mt-1.5 text-[15px] leading-6 text-muted-foreground lg:pr-6">
+                      {s.text}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
+          </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-          <Reveal>
-            <h2 className="text-3xl font-semibold tracking-[-0.025em]">
-              A cotação em cinco passos
-            </h2>
-            <ol className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
-              {STEPS.map((s, i) => (
-                <li key={s.title} className="border-t pt-4">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary tabular-nums">
-                    {i + 1}
-                  </span>
-                  <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
-                  <p className="mt-2 text-muted-foreground">{s.text}</p>
-                </li>
-              ))}
-            </ol>
-          </Reveal>
-        </section>
-
-        <section id="comparacao" className="scroll-mt-20 border-y bg-muted">
-          <Reveal className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2">
+        <section
+          id="comparacao"
+          ref={preview}
+          className="relative isolate scroll-mt-20 overflow-hidden"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 hidden lg:block"
+            style={{
+              background:
+                "radial-gradient(520px circle at var(--mx, 75%) var(--my, 50%), color-mix(in oklab, var(--primary) 5%, transparent), transparent 70%)",
+            }}
+          />
+          <Reveal className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16">
             <div>
-              <h2 className="text-3xl font-semibold tracking-[-0.025em]">
-                Para o produtor: compare antes de fechar
-              </h2>
-              <ul className="mt-6 space-y-3 text-base">
-                {[
+              <Eyebrow>Para o produtor</Eyebrow>
+              <h2 className={`mt-5 ${sectionTitle}`}>Compare antes de fechar.</h2>
+              <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
+                Todas as respostas chegam no mesmo formato, para que a diferença entre elas fique
+                evidente.
+              </p>
+              <CheckList
+                items={[
                   "O município já basta para começar; cadastrar fazenda é opcional.",
                   "Similares e respostas parciais ficam evidentes na comparação.",
                   "Ao aceitar, você confere o destino e confirma o pedido.",
-                ].map((t) => (
-                  <li key={t} className="flex gap-3">
-                    <Check className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-                    <span>{t}</span>
-                  </li>
-                ))}
-              </ul>
+                ]}
+              />
               <Button asChild size="lg" className="mt-8">
                 <Link to="/auth" search={{ destino: "produtor" }}>
                   Solicitar cotação
+                  <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             </div>
-            <ComparisonPreview />
+            <div className="will-change-transform" style={depth(-4)}>
+              <ComparisonPreview />
+            </div>
           </Reveal>
         </section>
 
-        <section id="revendas" className="scroll-mt-20">
-          <Reveal className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2">
-            <img
-              src={revendaAsset.url}
-              alt="Estoque de uma revenda de insumos agrícolas"
-              loading="lazy"
-              width={1536}
-              height={1024}
-              className="aspect-3/2 w-full rounded-3xl object-cover [mask-image:radial-gradient(120%_120%_at_30%_30%,black_55%,transparent)]"
-            />
-            <div>
-              <h2 className="text-3xl font-semibold tracking-[-0.025em]">
-                Para a revenda: receba pedidos da sua região
-              </h2>
-              <ul className="mt-6 space-y-3 text-base">
-                {[
+        <section id="revendas" className="relative isolate scroll-mt-20 overflow-hidden border-t">
+          {/* Same treatment as the hero, mirrored: the photo dissolves into the page. */}
+          <div
+            aria-hidden="true"
+            className="relative h-56 [mask-image:linear-gradient(to_bottom,black_45%,transparent)] lg:absolute lg:inset-y-0 lg:left-0 lg:-z-10 lg:h-auto lg:w-[56%] lg:[mask-image:linear-gradient(to_bottom,transparent,black_22%,black_72%,transparent)]"
+          >
+            <div className="absolute inset-0 lg:[mask-image:linear-gradient(to_left,transparent,black_48%)]">
+              <img
+                src={revendaAsset.url}
+                alt=""
+                loading="lazy"
+                width={1536}
+                height={1024}
+                className="absolute inset-0 size-full object-cover"
+              />
+            </div>
+          </div>
+          <Reveal className="mx-auto grid max-w-7xl px-4 pt-6 pb-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-28">
+            <div className="lg:col-start-2">
+              <Eyebrow>Para a revenda</Eyebrow>
+              <h2 className={`mt-5 ${sectionTitle}`}>Receba pedidos da sua região.</h2>
+              <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
+                Cadastre os municípios e estados atendidos e a sua equipe passa a receber as
+                cotações desses lugares.
+              </p>
+              <CheckList
+                items={[
                   "As solicitações da sua região chegam direto à sua equipe.",
                   "Responda com produto, quantidade, preço e condições.",
                   "Cada empresa vê apenas a própria proposta.",
-                ].map((t) => (
-                  <li key={t} className="flex gap-3">
-                    <Check className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-                    <span>{t}</span>
-                  </li>
-                ))}
-              </ul>
+                ]}
+              />
               <Button asChild size="lg" variant="outline" className="mt-8">
                 <Link to="/auth" search={{ destino: "empresa" }}>
                   Cadastrar minha empresa
-                  <ChevronRight aria-hidden="true" />
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          </Reveal>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 sm:pb-24 lg:pt-10">
+          <Reveal className="relative isolate overflow-hidden rounded-3xl bg-primary px-6 py-14 text-primary-foreground sm:px-12 sm:py-16">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 600 200"
+              preserveAspectRatio="xMaxYMid slice"
+              className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden h-full w-[60%] [mask-image:linear-gradient(to_right,transparent,black_60%)] sm:block"
+              fill="none"
+              stroke="currentColor"
+            >
+              {Array.from({ length: 13 }, (_, row) => {
+                const spread = (row - 6) * 58;
+                return (
+                  <path
+                    key={row}
+                    d={`M${300 + spread * 0.12} -10 C ${300 + spread * 0.45} 60, ${300 + spread * 0.8} 130, ${300 + spread * 1.5} 220`}
+                    strokeWidth={1}
+                    opacity={0.16}
+                  />
+                );
+              })}
+            </svg>
+            <h2 className={`max-w-xl ${sectionTitle}`}>Comece pela primeira cotação.</h2>
+            <p className="mt-4 max-w-lg text-lg leading-7 text-primary-foreground/75">
+              Crie a conta, informe a região e envie a lista de insumos. As revendas respondem
+              dentro do prazo que você definir.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button
+                asChild
+                size="lg"
+                className="bg-background text-foreground hover:bg-background/90"
+              >
+                <Link to="/auth" search={{ destino: "produtor" }}>
+                  Quero comprar como produtor
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-primary-foreground/35 bg-transparent text-primary-foreground shadow-none hover:border-primary-foreground/60 hover:bg-primary-foreground/10"
+              >
+                <Link to="/auth" search={{ destino: "empresa" }}>
+                  Quero vender pela minha empresa
                 </Link>
               </Button>
             </div>
@@ -398,27 +552,31 @@ function Index() {
         </section>
       </main>
 
-      <footer>
-        <div className="border-t">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6">
+      <footer className="border-t">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <Logo />
-            <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Rodapé">
-              <Link to="/auth" search={{ destino: "produtor" }} className="hover:underline">
+            <nav
+              className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground"
+              aria-label="Rodapé"
+            >
+              <a href="#como-funciona" className="hover:text-foreground">
+                Como funciona
+              </a>
+              <Link to="/auth" search={{ destino: "produtor" }} className="hover:text-foreground">
                 Sou produtor
               </Link>
-              <Link to="/auth" search={{ destino: "empresa" }} className="hover:underline">
+              <Link to="/auth" search={{ destino: "empresa" }} className="hover:text-foreground">
                 Sou revenda
               </Link>
-              <Link to="/auth" className="hover:underline">
+              <Link to="/auth" className="hover:text-foreground">
                 Entrar
               </Link>
             </nav>
           </div>
-        </div>
-        <div className="bg-ink text-ink-foreground">
-          <div className="mx-auto max-w-7xl px-4 py-6 text-sm sm:px-6">
+          <div className="mt-8 border-t pt-6 text-[13px] leading-5 text-muted-foreground">
             <p>WeFarm — compras e gestão comercial do agronegócio.</p>
-            <p className="mt-2">
+            <p className="mt-1.5 max-w-3xl">
               As fotos são ilustrativas. Os preços e as revendas do exemplo de comparação são
               fictícios e servem apenas para mostrar como a tela funciona.
             </p>

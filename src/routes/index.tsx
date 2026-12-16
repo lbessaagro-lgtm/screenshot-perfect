@@ -173,6 +173,15 @@ function ComparisonPreview() {
   );
 }
 
+function HeroLayer({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useCursorDepth<HTMLDivElement>();
+  return (
+    <div ref={ref} className={className}>
+      <div style={depth(4)}>{children}</div>
+    </div>
+  );
+}
+
 function Index() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
@@ -224,7 +233,7 @@ function Index() {
             aria-hidden="true"
             className="absolute inset-y-0 right-0 -z-20 w-full [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"
           >
-            <div className="absolute inset-0 lg:[mask-image:linear-gradient(to_right,transparent,rgba(0,0,0,0.35)_25%,rgba(0,0,0,0.7)_48%,black_72%)]">
+            <div className="absolute inset-0 lg:[mask-image:linear-gradient(to_right,rgba(0,0,0,0.38),rgba(0,0,0,0.55)_20%,rgba(0,0,0,0.8)_45%,black_68%)]">
               <img
                 src={heroAsset.url}
                 alt=""
@@ -247,25 +256,42 @@ function Index() {
           />
           <div className="mx-auto flex min-h-[520px] max-w-7xl items-center px-4 py-16 sm:px-6 lg:min-h-[600px]">
             <div className="max-w-xl motion-safe:animate-rise" style={depth(3)}>
-              <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.03em] sm:text-[3.4rem]">
-                Peça uma vez. Compare todas as propostas.
-              </h1>
-              <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
-                Descreva os insumos de que precisa, receba respostas das revendas que atendem a sua
-                região e compare preço, frete, prazo e pagamento antes de fechar.
-              </p>
+              <HeroLayer>
+                <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.03em] transition-transform duration-200 motion-safe:hover:-translate-y-0.5 sm:text-[3.4rem]">
+                  Peça uma vez. Compare todas as propostas.
+                </h1>
+              </HeroLayer>
+              <HeroLayer className="mt-5">
+                <p className="max-w-lg text-lg leading-7 text-foreground/85 transition-transform duration-200 motion-safe:hover:-translate-y-0.5">
+                  Descreva os insumos de que precisa, receba respostas das revendas que atendem a
+                  sua região e compare preço, frete, prazo e pagamento antes de fechar.
+                </p>
+              </HeroLayer>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Button asChild size="lg">
-                  <Link to="/auth" search={{ destino: "produtor" }}>
-                    Quero comprar como produtor
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link to="/auth" search={{ destino: "empresa" }}>
-                    Quero vender pela minha empresa
-                  </Link>
-                </Button>
+                <HeroLayer>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="w-full rounded-full border border-primary/30 bg-primary/20 text-primary shadow-md backdrop-blur-xl transition-transform duration-200 hover:bg-primary/30 motion-safe:hover:-translate-y-1 motion-safe:hover:scale-[1.02]"
+                  >
+                    <Link to="/auth" search={{ destino: "produtor" }}>
+                      Quero comprar como produtor
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </HeroLayer>
+                <HeroLayer>
+                  <Button
+                    asChild
+                    size="lg"
+                    variant="outline"
+                    className="w-full rounded-full border border-background/70 bg-background/35 text-foreground shadow-md backdrop-blur-xl transition-transform duration-200 hover:bg-background/55 motion-safe:hover:-translate-y-1 motion-safe:hover:scale-[1.02]"
+                  >
+                    <Link to="/auth" search={{ destino: "empresa" }}>
+                      Quero vender pela minha empresa
+                    </Link>
+                  </Button>
+                </HeroLayer>
               </div>
             </div>
           </div>

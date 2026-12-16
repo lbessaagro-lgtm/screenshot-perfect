@@ -77,7 +77,7 @@ export function Composer({
   return (
     <div>
       <PromptInput
-        className="[&_[data-slot=input-group]]:rounded-sm [&_[data-slot=input-group]]:bg-card"
+        className="[&_[data-slot=input-group]]:rounded-[26px] [&_[data-slot=input-group]]:border-border [&_[data-slot=input-group]]:bg-card [&_[data-slot=input-group]]:shadow-md"
         onSubmit={(message) => {
           const value = message.text.trim();
           if (!value || busy || disabled) return;
@@ -91,18 +91,28 @@ export function Composer({
           aria-label="Mensagem para o assistente"
           placeholder={
             recorder.state === "recording"
-              ? "Gravando… fale a sua mensagem e toque em Parar."
-              : "Escreva a sua mensagem ou grave um áudio"
+              ? "Estou ouvindo… fale e toque em Parar."
+              : "Pergunte ou peça algo…"
           }
           value={text}
           maxLength={MESSAGE_LIMIT}
           disabled={disabled || recorder.state !== "idle"}
           onChange={(event) => setText(event.target.value)}
-          className="min-h-16 text-[15px]"
+          className="min-h-14 px-4 pt-3.5 text-[15px]"
         />
         <PromptInputFooter>
           {recorder.state === "recording" ? (
-            <Button type="button" variant="outline" size="sm" onClick={recorder.stop}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              onClick={recorder.stop}
+            >
+              <span
+                aria-hidden="true"
+                className="size-2 rounded-full bg-destructive motion-safe:animate-pulse"
+              />
               <Square aria-hidden="true" className="fill-current" />
               Parar gravação ({clock(recorder.seconds)})
             </Button>
@@ -117,13 +127,15 @@ export function Composer({
           ) : (
             <Button
               type="button"
-              variant="outline"
-              size="sm"
+              variant="ghost"
+              size="icon"
+              className="rounded-full text-muted-foreground"
+              aria-label="Gravar áudio"
+              title="Gravar áudio"
               disabled={disabled || busy}
               onClick={() => void recorder.start()}
             >
               <Mic aria-hidden="true" />
-              Gravar áudio
             </Button>
           )}
           <PromptInputSubmit
@@ -131,13 +143,12 @@ export function Composer({
             {...(onStop ? { onStop } : {})}
             aria-label={busy ? "Parar resposta" : "Enviar mensagem"}
             disabled={disabled || recorder.state !== "idle" || (!busy && !trimmed)}
-            className="rounded-sm"
+            className="rounded-full bg-assistant text-assistant-foreground hover:bg-assistant/90"
           />
         </PromptInputFooter>
       </PromptInput>
-      <p className="mt-1.5 text-xs text-muted-foreground">
-        O áudio vira texto para você conferir antes de enviar. Nenhuma ação é executada sem a sua
-        confirmação.
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        Nada é feito sem a sua confirmação.
       </p>
     </div>
   );

@@ -105,11 +105,11 @@ export function ActionCard({
   return (
     <section
       aria-label={`Resumo da ação: ${part.title}`}
-      className="w-full max-w-xl rounded-sm border border-foreground/25 bg-card"
+      className="w-full max-w-xl overflow-hidden rounded-3xl border bg-card shadow-sm"
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b px-3 py-2">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 pt-4 pb-2">
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">Resumo para sua confirmação</p>
+          <p className="text-xs font-medium text-assistant">Confira antes de confirmar</p>
           <h3 className="text-base leading-6 font-semibold">{part.title}</h3>
         </div>
         <StatusTag
@@ -126,22 +126,23 @@ export function ActionCard({
           {ACTION_STATUS_LABELS[part.status]}
         </StatusTag>
       </header>
-      <dl className="divide-y text-sm">
+      <dl className="px-5 text-sm">
         {part.lines.map((line, index) => (
           <div
             key={`${line.label}-${index}`}
-            className="grid gap-x-3 px-3 py-1.5 sm:grid-cols-[150px_minmax(0,1fr)]"
+            className="grid gap-x-3 py-1 sm:grid-cols-[150px_minmax(0,1fr)]"
           >
             <dt className="text-muted-foreground">{line.label}</dt>
             <dd className="min-w-0 break-words">{line.value}</dd>
           </div>
         ))}
       </dl>
-      <footer className="border-t px-3 py-2">
+      <footer className="px-5 pt-3 pb-4">
         {pending ? (
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
+              className="rounded-full bg-assistant px-4 text-assistant-foreground hover:bg-assistant/90"
               disabled={locked || working || !messageId}
               onClick={() => confirm.mutate()}
             >
@@ -149,13 +150,13 @@ export function ActionCard({
             </Button>
             <Button
               size="sm"
-              variant="outline"
+              variant="ghost"
+              className="rounded-full px-4"
               disabled={locked || working || !messageId}
               onClick={() => cancel.mutate()}
             >
               Cancelar
             </Button>
-            <p className="text-xs text-muted-foreground">Nada muda até você confirmar.</p>
           </div>
         ) : (
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">

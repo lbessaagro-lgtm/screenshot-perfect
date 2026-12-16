@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, createFileRoute, useNavigate, useParams } from "@tanstack/react-router";
-import { List, Plus, Trash2 } from "lucide-react";
+import { History, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
-import { PageHeader } from "@/components/layout";
+import { Robot } from "@/components/assistant/Robot";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -68,31 +68,29 @@ function ThreadList({ profile, onNavigate }: { profile: Profile; onNavigate?: ()
 
   return (
     <nav aria-label="Conversas anteriores" className="flex min-h-0 flex-1 flex-col">
-      <div className="border-b px-3 py-2">
-        <h2 className="text-sm font-semibold">Conversas</h2>
-        <p className="text-xs text-muted-foreground">
-          Somente do ambiente {PROFILE_LABELS[profile]}.
-        </p>
+      <div className="px-5 pt-5 pb-3">
+        <h2 className="text-base font-semibold">Conversas</h2>
+        <p className="text-xs text-muted-foreground">Ambiente {PROFILE_LABELS[profile]}</p>
       </div>
       {isPending ? (
-        <p className="px-3 py-3 text-sm text-muted-foreground">Carregando…</p>
+        <p className="px-5 py-3 text-sm text-muted-foreground">Carregando…</p>
       ) : isError ? (
-        <p className="px-3 py-3 text-sm text-muted-foreground">
+        <p className="px-5 py-3 text-sm text-muted-foreground">
           Não foi possível carregar as conversas.
         </p>
       ) : threads.length === 0 ? (
-        <p className="px-3 py-3 text-sm text-muted-foreground">
-          Nenhuma conversa ainda. Cada assunto fica guardado aqui para você voltar depois.
+        <p className="px-5 py-3 text-sm text-muted-foreground">
+          Nenhuma conversa ainda. Elas ficam guardadas aqui.
         </p>
       ) : (
-        <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
+        <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-3">
           {threads.map((thread) => {
             const active = params.threadId === thread.id;
             return (
               <li
                 key={thread.id}
                 className={cn(
-                  "grid grid-cols-[minmax(0,1fr)_auto] items-center",
+                  "grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-2xl transition-colors hover:bg-secondary/70",
                   active && "bg-secondary",
                 )}
               >
@@ -101,7 +99,7 @@ function ThreadList({ profile, onNavigate }: { profile: Profile; onNavigate?: ()
                   params={{ threadId: thread.id }}
                   {...(onNavigate ? { onClick: onNavigate } : {})}
                   aria-current={active ? "page" : undefined}
-                  className="min-w-0 px-3 py-2 hover:bg-secondary/70 focus-visible:bg-secondary focus-visible:outline-hidden"
+                  className="min-w-0 rounded-2xl px-3 py-2 focus-visible:bg-secondary focus-visible:outline-hidden"
                 >
                   <span className={cn("block truncate text-sm", active && "font-semibold")}>
                     {thread.title}
@@ -113,7 +111,7 @@ function ThreadList({ profile, onNavigate }: { profile: Profile; onNavigate?: ()
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="mr-1 text-muted-foreground"
+                  className="mr-1 rounded-full text-muted-foreground"
                   aria-label={`Apagar a conversa “${thread.title}”`}
                   onClick={() => setRemoving({ id: thread.id, title: thread.title })}
                 >
@@ -156,47 +154,47 @@ function AssistantLayout() {
   const [listOpen, setListOpen] = useState(false);
   if (!profile) return null;
   return (
-    <div className="flex h-[calc(100dvh-52px-2rem)] min-h-[520px] flex-col gap-3">
-      <PageHeader
-        trail={[{ label: "Meu Assistente" }]}
-        title="Meu Assistente"
-        eyebrow={`Ambiente ${PROFILE_LABELS[profile]}`}
-        summary="consulta os seus dados e só executa uma ação depois da sua confirmação"
-        actions={
-          <>
-            <Button
-              variant="outline"
-              size="sm"
-              className="lg:hidden"
-              onClick={() => setListOpen(true)}
-            >
-              <List aria-hidden="true" />
-              Conversas
-            </Button>
-            <Button asChild size="sm">
-              <Link to="/assistente">
-                <Plus aria-hidden="true" />
-                Nova conversa
-              </Link>
-            </Button>
-          </>
-        }
-      />
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[250px_minmax(0,1fr)]">
-        <aside className="hidden min-h-0 flex-col rounded-sm border bg-card lg:flex">
-          <ThreadList profile={profile} />
-        </aside>
-        <div className="flex min-h-0 min-w-0 flex-col">
-          <Outlet />
+    <div className="mx-auto flex h-[calc(100dvh-52px-2rem)] min-h-[520px] w-full max-w-3xl flex-col">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 pb-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Robot className="size-9" />
+          <div className="min-w-0">
+            <h1 className="truncate text-base leading-5 font-semibold">Meu Assistente</h1>
+            <p className="truncate text-xs text-muted-foreground">{PROFILE_LABELS[profile]}</p>
+          </div>
         </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="rounded-full"
+            onClick={() => setListOpen(true)}
+          >
+            <History aria-hidden="true" />
+            <span className="max-sm:sr-only">Conversas</span>
+          </Button>
+          <Button
+            asChild
+            size="sm"
+            className="rounded-full bg-assistant text-assistant-foreground hover:bg-assistant/90"
+          >
+            <Link to="/assistente">
+              <Plus aria-hidden="true" />
+              Nova<span className="max-sm:sr-only"> conversa</span>
+            </Link>
+          </Button>
+        </div>
+      </header>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <Outlet />
       </div>
       <Sheet open={listOpen} onOpenChange={setListOpen}>
-        <SheetContent side="left" className="flex w-[300px] flex-col gap-0 p-0">
+        <SheetContent side="right" className="flex w-[320px] flex-col gap-0 p-0">
           <SheetTitle className="sr-only">Conversas com o assistente</SheetTitle>
           <SheetDescription className="sr-only">
             Escolha uma conversa anterior para continuar.
           </SheetDescription>
-          <div className="flex min-h-0 flex-1 flex-col pt-8">
+          <div className="flex min-h-0 flex-1 flex-col pt-4">
             <ThreadList profile={profile} onNavigate={() => setListOpen(false)} />
           </div>
         </SheetContent>

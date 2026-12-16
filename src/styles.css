@@ -206,6 +206,45 @@ html.erp body {
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+/* Movement of the Meu Assistente robot. */
+@theme {
+  --animate-robot-blink: robot-blink 4.5s ease-in-out infinite;
+  --animate-robot-float: robot-float 4s ease-in-out infinite;
+  --animate-robot-dot: robot-dot 1.2s ease-in-out infinite;
+
+  @keyframes robot-blink {
+    0%,
+    92%,
+    100% {
+      transform: scaleY(1);
+    }
+    95% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes robot-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes robot-dot {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.45;
+    }
+    30% {
+      transform: translateY(-4px);
+      opacity: 1;
+    }
+  }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

@@ -3,9 +3,16 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import markAsset from "@/assets/wefarm-mark.png.asset.json";
 import { Composer } from "@/components/assistant/Composer";
-import { Button } from "@/components/ui/button";
+import { Robot } from "@/components/assistant/Robot";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { ACTION_LABELS, PROFILE_ACTIONS } from "@/lib/assistant";
 import { createThread } from "@/lib/assistant-client";
 import type { Profile } from "@/lib/profiles";
@@ -64,67 +71,61 @@ function NewConversation() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto rounded-sm border bg-card p-4 sm:p-5">
-        <div className="flex items-center gap-3">
-          <img src={markAsset.url} alt="" width={343} height={256} className="h-9 w-auto" />
-          <div>
-            <h2 className="text-lg leading-6 font-semibold">Meu Assistente</h2>
-            <p className="text-sm text-muted-foreground">
-              Escreva ou grave um áudio. Ele responde com os dados do seu ambiente.
-            </p>
-          </div>
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-2 py-6 text-center">
+        <Robot floating className="size-20 shadow-lg" />
+        <h2 className="mt-5 text-2xl leading-8 font-semibold">Olá! Como posso ajudar?</h2>
+        <p className="mt-1.5 max-w-md text-[15px] leading-6 text-muted-foreground">
+          Escreva ou fale comigo. Eu consulto os seus dados e só faço algo depois que você
+          confirmar.
+        </p>
+        <div className="mt-6 flex max-w-2xl flex-wrap justify-center gap-2">
+          {SUGGESTIONS[profile].map((text) => (
+            <button
+              key={text}
+              type="button"
+              className="rounded-full border bg-card px-4 py-2 text-sm transition-colors hover:border-assistant hover:text-assistant focus-visible:border-assistant focus-visible:outline-hidden"
+              onClick={() => setDraft((current) => ({ text, version: current.version + 1 }))}
+            >
+              {text}
+            </button>
+          ))}
         </div>
-
-        <div className="mt-4 grid gap-x-6 gap-y-4 border-t pt-4 md:grid-cols-3">
-          <section>
-            <h3 className="text-sm font-semibold">1. Consulta e explica</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Localiza registros, resume pendências e explica o que cada situação significa. Só usa
-              o que este ambiente pode ver.
-            </p>
-          </section>
-          <section>
-            <h3 className="text-sm font-semibold">2. Prepara ações para você confirmar</h3>
-            <ul className="mt-1 list-disc pl-4 text-sm text-muted-foreground">
-              {PROFILE_ACTIONS[profile].map((kind) => (
-                <li key={kind}>{ACTION_LABELS[kind]}</li>
-              ))}
-            </ul>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Antes de qualquer mudança aparece um resumo com “Confirmar ação” e “Cancelar”.
-            </p>
-          </section>
-          <section>
-            <h3 className="text-sm font-semibold">3. O que ele não faz</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Não aceita propostas, não aprova nem recusa, não inventa preços ou produtos e não
-              substitui a orientação de um agrônomo.
-            </p>
-          </section>
-        </div>
-
-        <section className="mt-4 border-t pt-4">
-          <h3 className="text-sm font-semibold">Exemplos para começar</h3>
-          <p className="text-xs text-muted-foreground">
-            Toque em um exemplo para levá-lo ao campo de mensagem; você pode alterar antes de
-            enviar.
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {SUGGESTIONS[profile].map((text) => (
-              <Button
-                key={text}
-                variant="outline"
-                size="sm"
-                className="h-auto min-h-9 py-1.5 text-left whitespace-normal"
-                onClick={() => setDraft((current) => ({ text, version: current.version + 1 }))}
-              >
-                {text}
-              </Button>
-            ))}
-          </div>
-        </section>
+        <Dialog>
+          <DialogTrigger className="mt-5 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
+            O que eu posso fazer?
+          </DialogTrigger>
+          <DialogContent className="rounded-3xl sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>O que eu posso fazer</DialogTitle>
+              <DialogDescription>Sempre dentro do que o seu ambiente permite ver.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 text-sm">
+              <section>
+                <h3 className="font-semibold">Consultar e explicar</h3>
+                <p className="mt-0.5 text-muted-foreground">
+                  Encontro registros, resumo pendências e explico cada situação.
+                </p>
+              </section>
+              <section>
+                <h3 className="font-semibold">Preparar ações para você confirmar</h3>
+                <ul className="mt-0.5 list-disc pl-4 text-muted-foreground">
+                  {PROFILE_ACTIONS[profile].map((kind) => (
+                    <li key={kind}>{ACTION_LABELS[kind]}</li>
+                  ))}
+                </ul>
+              </section>
+              <section>
+                <h3 className="font-semibold">O que eu não faço</h3>
+                <p className="mt-0.5 text-muted-foreground">
+                  Não aceito propostas, não aprovo nem recuso, não invento preços ou produtos e não
+                  substituo um agrônomo.
+                </p>
+              </section>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
-      <div className="pt-3">
+      <div className="pt-2">
         <Composer
           key={draft.version}
           status={opening ? "submitted" : "ready"}

@@ -7,7 +7,6 @@ import {
   ConversationScrollButton,
 } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
-import { Shimmer } from "@/components/ai-elements/shimmer";
 import {
   Tool,
   ToolContent,
@@ -21,6 +20,7 @@ import { PROFILE_LABELS, type Profile } from "@/lib/profiles";
 
 import { ActionCard } from "./ActionCard";
 import { Composer, type ComposerStatus } from "./Composer";
+import { Robot } from "./Robot";
 
 function applyEvent(parts: MessagePart[], event: StreamEvent): MessagePart[] {
   if (event.type === "text") {
@@ -40,7 +40,7 @@ function applyEvent(parts: MessagePart[], event: StreamEvent): MessagePart[] {
 }
 
 const userBubble =
-  "group-[.is-user]:rounded-sm group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground group-[.is-user]:px-3 group-[.is-user]:py-2 text-[15px] leading-6";
+  "group-[.is-user]:rounded-[20px] group-[.is-user]:rounded-br-md group-[.is-user]:bg-assistant group-[.is-user]:text-assistant-foreground group-[.is-user]:px-4 group-[.is-user]:py-2.5 text-[15px] leading-6";
 
 function Parts({
   message,
@@ -55,8 +55,12 @@ function Parts({
   locked: boolean;
   streaming: boolean;
 }) {
-  return (
-    <Message from={message.role} className="max-w-full sm:max-w-[92%]">
+  const assistant = message.role === "assistant";
+  const body = (
+    <Message
+      from={message.role}
+      className={assistant ? "max-w-full min-w-0 flex-1" : "max-w-[88%]"}
+    >
       {message.parts.map((part, index) => {
         if (part.type === "text")
           return message.role === "user" ? (
@@ -68,7 +72,7 @@ function Parts({
               <MessageResponse
                 isAnimating={streaming}
                 controls={{ table: false }}
-                className="[&_[data-streamdown=table-wrapper]]:my-2 [&_[data-streamdown=table-wrapper]]:rounded-sm [&_[data-streamdown=table-wrapper]]:border-0 [&_[data-streamdown=table-wrapper]]:bg-transparent [&_[data-streamdown=table-wrapper]]:p-0 [&_[data-streamdown=table]]:rounded-sm [&_[data-streamdown=table]]:bg-card"
+                className="[&_[data-streamdown=table-wrapper]]:my-2 [&_[data-streamdown=table-wrapper]]:rounded-2xl [&_[data-streamdown=table-wrapper]]:border-0 [&_[data-streamdown=table-wrapper]]:bg-transparent [&_[data-streamdown=table-wrapper]]:p-0 [&_[data-streamdown=table]]:rounded-2xl [&_[data-streamdown=table]]:bg-card"
               >
                 {part.text}
               </MessageResponse>
@@ -76,7 +80,11 @@ function Parts({
           );
         if (part.type === "tool")
           return (
-            <Tool key={part.id} defaultOpen={false} className="mb-0 max-w-xl rounded-sm bg-card">
+            <Tool
+              key={part.id}
+              defaultOpen={false}
+              className="mb-0 w-fit max-w-full overflow-hidden rounded-full border-0 bg-card text-muted-foreground data-[state=open]:rounded-2xl"
+            >
               <ToolHeader
                 type="dynamic-tool"
                 toolName={part.name}
@@ -115,6 +123,13 @@ function Parts({
         );
       })}
     </Message>
+  );
+  if (!assistant) return body;
+  return (
+    <div className="flex w-full items-start gap-2.5">
+      <Robot thinking={streaming} className="mt-0.5" />
+      {body}
+    </div>
   );
 }
 
@@ -190,8 +205,8 @@ export function Chat({ threadId, activeProfile }: { threadId: string; activeProf
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Conversation className="min-h-0 flex-1 rounded-sm border bg-card/40">
-        <ConversationContent className="gap-5 p-3 sm:p-4">
+      <Conversation className="min-h-0 flex-1">
+        <ConversationContent className="gap-5 px-1 py-4">
           {data.messages.map((message) => (
             <Parts
               key={message.id}
@@ -221,12 +236,27 @@ export function Chat({ threadId, activeProfile }: { threadId: string; activeProf
             />
           ) : null}
           {status === "submitted" ? (
-            <Shimmer className="text-sm">Analisando o seu pedido…</Shimmer>
+            <div role="status" className="flex items-center gap-2.5">
+              <Robot thinking />
+              <span className="sr-only">Pensando…</span>
+              <span
+                aria-hidden="true"
+                className="flex items-center gap-1 rounded-full bg-card px-3.5 py-3"
+              >
+                {[0, 1, 2].map((dot) => (
+                  <span
+                    key={dot}
+                    style={{ animationDelay: `${dot * 0.15}s` }}
+                    className="size-1.5 rounded-full bg-assistant motion-safe:animate-robot-dot"
+                  />
+                ))}
+              </span>
+            </div>
           ) : null}
           {problem ? (
             <p
               role="alert"
-              className="rounded-sm border border-destructive/40 bg-card px-3 py-2 text-sm"
+              className="rounded-2xl border border-destructive/40 bg-card px-4 py-2.5 text-sm"
             >
               {problem}
             </p>
@@ -234,9 +264,9 @@ export function Chat({ threadId, activeProfile }: { threadId: string; activeProf
         </ConversationContent>
         <ConversationScrollButton aria-label="Ir para o fim da conversa" />
       </Conversation>
-      <div className="pt-3">
+      <div className="pt-2">
         {foreign ? (
-          <p className="rounded-sm border bg-card px-3 py-2 text-sm text-muted-foreground">
+          <p className="rounded-2xl border bg-card px-4 py-3 text-sm text-muted-foreground">
             Esta conversa foi aberta no ambiente {profileLabel}. Troque de ambiente para continuá-la
             ou comece uma nova conversa neste ambiente.
           </p>

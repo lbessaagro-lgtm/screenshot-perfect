@@ -126,13 +126,13 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.988 0.002 248); /* #FBFBFC */
-  --sidebar-foreground: oklch(0.47 0.01 248);
+  --sidebar: oklch(0.925 0.004 248); /* #E6E8EA */
+  --sidebar-foreground: oklch(0.4 0.01 248);
   --sidebar-primary: oklch(0.37 0.03 240); /* #34434D */
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.945 0.004 248); /* #ECEEF0 */
+  --sidebar-accent: oklch(0.865 0.006 248); /* #D3D6D9 */
   --sidebar-accent-foreground: oklch(0.27 0.006 248);
-  --sidebar-border: oklch(0.915 0.004 248);
+  --sidebar-border: oklch(0.86 0.005 248);
   --sidebar-ring: oklch(0.754 0.013 248);
 }
 

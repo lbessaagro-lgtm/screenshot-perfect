@@ -2,7 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
-import atendimentoAsset from "@/assets/atendimento-revenda.jpg.asset.json";
+import landscapeAsset from "@/assets/lavoura-continua.jpg.asset.json";
 import heroAsset from "@/assets/campo-cana.jpg.asset.json";
 import horizonteAsset from "@/assets/horizonte-lavoura.jpg.asset.json";
 import comoFuncionaIcon from "@/assets/icone-como-funciona.png.asset.json";
@@ -93,6 +93,21 @@ function CheckList({ items }: { items: string[] }) {
   );
 }
 
+function GlassBubble({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useCursorDepth<HTMLDivElement>();
+  return (
+    <div ref={ref} className={`group/bubble ${className}`}>
+      <div
+        data-testid="landscape-bubble"
+        className="rounded-[2rem] border border-background/65 bg-background/40 p-6 shadow-soft backdrop-blur-xl transition-transform duration-300 ease-out motion-safe:group-hover/bubble:scale-[1.008] sm:p-8"
+        style={depth(4)}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function ComparisonPreview() {
   const rows = [
     { item: "dna Cana Nutri", detail: "400 L", a: "R$ 38,90", b: "R$ 36,40" },
@@ -102,7 +117,7 @@ function ComparisonPreview() {
   const cols = "grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3";
   return (
     <div
-      className="overflow-hidden rounded-2xl border bg-card text-sm shadow-raised"
+      className="overflow-hidden rounded-[2rem] border border-background/65 bg-background/45 text-sm shadow-soft backdrop-blur-xl"
       aria-label="Exemplo ilustrativo de comparação"
     >
       <div className="flex items-start justify-between gap-3 px-4 pt-5 sm:px-5">
@@ -116,7 +131,7 @@ function ComparisonPreview() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 px-4 py-5 sm:px-5">
-        <div className="rounded-xl border bg-background p-4">
+        <div className="rounded-2xl border border-background/60 bg-background/35 p-4">
           <p className="text-xs font-medium text-muted-foreground">Revenda A</p>
           <p className="mt-3 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
             Total com frete
@@ -126,7 +141,7 @@ function ComparisonPreview() {
           </p>
           <p className="mt-2 text-xs text-muted-foreground">3 de 3 produtos</p>
         </div>
-        <div className="relative rounded-xl border-primary/25 bg-primary/5 p-4">
+        <div className="relative rounded-2xl border border-primary/15 bg-primary/5 p-4">
           <p className="text-xs font-medium whitespace-nowrap text-primary">Revenda B</p>
           <span className="absolute -top-2.5 right-3 rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium whitespace-nowrap text-primary-foreground">
             Menor total
@@ -162,7 +177,7 @@ function ComparisonPreview() {
           </div>
         ))}
       </div>
-      <p className="flex gap-2.5 border-t bg-muted/70 px-4 py-3.5 text-[13px] leading-5 text-muted-foreground sm:px-5">
+      <p className="flex gap-2.5 border-t bg-background/25 px-4 py-3.5 text-[13px] leading-5 text-muted-foreground sm:px-5">
         <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-caution" aria-hidden="true" />A
         Revenda B tem o menor total, mas deixou um produto de fora.
       </p>
@@ -177,7 +192,7 @@ function Index() {
   }, []);
 
   const hero = useCursorDepth<HTMLElement>();
-  const preview = useCursorDepth<HTMLElement>();
+  const preview = useCursorDepth<HTMLDivElement>();
 
   const circles = [
     { label: "Sou produtor", img: produtorIcon.url, destino: "produtor" as const },
@@ -464,91 +479,81 @@ function Index() {
           </div>
         </section>
 
-        <section
-          id="comparacao"
+        <div
           ref={preview}
-          className="relative isolate scroll-mt-20 overflow-hidden"
+          data-testid="continuous-landscape"
+          className="group/landscape relative isolate overflow-hidden"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 hidden lg:block"
-            style={{
-              background:
-                "radial-gradient(520px circle at var(--mx, 75%) var(--my, 50%), color-mix(in oklab, var(--primary) 5%, transparent), transparent 70%)",
-            }}
-          />
-          <Reveal className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16">
-            <div>
-              <Eyebrow>Para o produtor</Eyebrow>
-              <h2 className={`mt-5 ${sectionTitle}`}>Compare antes de fechar.</h2>
-              <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
-                Todas as respostas chegam no mesmo formato, para que a diferença entre elas fique
-                evidente.
-              </p>
-              <CheckList
-                items={[
-                  "O município já basta para começar; cadastrar fazenda é opcional.",
-                  "Similares e respostas parciais ficam evidentes na comparação.",
-                  "Ao aceitar, você confere o destino e confirma o pedido.",
-                ]}
-              />
-              <Button asChild size="lg" className="mt-8">
-                <Link to="/auth" search={{ destino: "produtor" }}>
-                  Solicitar cotação
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-            <div className="will-change-transform" style={depth(-4)}>
-              <ComparisonPreview />
-            </div>
-          </Reveal>
-        </section>
-
-        <section
-          id="revendas"
-          className="group/reseller relative isolate scroll-mt-20 overflow-hidden bg-muted"
-        >
-          {/* Same treatment as the hero, mirrored: the photo dissolves into the page. */}
-          <div
-            aria-hidden="true"
-            className="relative h-56 [mask-image:linear-gradient(to_bottom,black_45%,transparent)] lg:absolute lg:inset-y-0 lg:left-0 lg:-z-10 lg:h-auto lg:w-[56%] lg:[mask-image:linear-gradient(to_bottom,transparent,black_22%,black_72%,transparent)]"
+            className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_85%,transparent)]"
           >
-            <div className="absolute inset-0 lg:[mask-image:linear-gradient(to_left,transparent,black_48%)]">
-              <img
-                src={atendimentoAsset.url}
-                alt=""
-                loading="lazy"
-                width={1792}
-                height={1008}
-                className="absolute inset-0 size-full scale-[1.01] object-cover transition-transform duration-700 ease-out group-hover/reseller:scale-[1.04]"
-              />
-            </div>
+            <img
+              src={landscapeAsset.url}
+              alt=""
+              loading="lazy"
+              width={1472}
+              height={1104}
+              className="absolute inset-0 size-full object-cover object-center transition-transform duration-700 ease-out motion-safe:group-hover/landscape:scale-[1.025]"
+              style={depth(-6, 1.02)}
+            />
+            <div className="absolute inset-0 bg-linear-to-b from-background/60 via-background/20 to-background/15" />
           </div>
-          <Reveal className="mx-auto grid max-w-7xl px-4 pt-6 pb-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-28">
-            <div className="lg:col-start-2">
-              <Eyebrow>Para a revenda</Eyebrow>
-              <h2 className={`mt-5 ${sectionTitle}`}>Receba pedidos da sua região.</h2>
-              <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
-                Cadastre os municípios e estados atendidos e a sua equipe passa a receber as
-                cotações desses lugares.
-              </p>
-              <CheckList
-                items={[
-                  "As solicitações da sua região chegam direto à sua equipe.",
-                  "Responda com produto, quantidade, preço e condições.",
-                  "Cada empresa vê apenas a própria proposta.",
-                ]}
-              />
-              <Button asChild size="lg" variant="outline" className="mt-8">
-                <Link to="/auth" search={{ destino: "empresa" }}>
-                  Cadastrar minha empresa
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          </Reveal>
-        </section>
+          <section id="comparacao" className="relative scroll-mt-20">
+            <Reveal className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16">
+              <GlassBubble>
+                <Eyebrow>Para o produtor</Eyebrow>
+                <h2 className={`mt-5 ${sectionTitle}`}>Compare antes de fechar.</h2>
+                <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
+                  Todas as respostas chegam no mesmo formato, para que a diferença entre elas fique
+                  evidente.
+                </p>
+                <CheckList
+                  items={[
+                    "O município já basta para começar; cadastrar fazenda é opcional.",
+                    "Similares e respostas parciais ficam evidentes na comparação.",
+                    "Ao aceitar, você confere o destino e confirma o pedido.",
+                  ]}
+                />
+                <Button asChild size="lg" className="mt-8">
+                  <Link to="/auth" search={{ destino: "produtor" }}>
+                    Solicitar cotação
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              </GlassBubble>
+              <div className="will-change-transform" style={depth(-4)}>
+                <ComparisonPreview />
+              </div>
+            </Reveal>
+          </section>
+
+          <section id="revendas" className="relative scroll-mt-20">
+            <Reveal className="mx-auto grid max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:pt-8 lg:pb-28">
+              <GlassBubble className="lg:col-start-2">
+                <Eyebrow>Para a revenda</Eyebrow>
+                <h2 className={`mt-5 ${sectionTitle}`}>Receba pedidos da sua região.</h2>
+                <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
+                  Cadastre os municípios e estados atendidos e a sua equipe passa a receber as
+                  cotações desses lugares.
+                </p>
+                <CheckList
+                  items={[
+                    "As solicitações da sua região chegam direto à sua equipe.",
+                    "Responda com produto, quantidade, preço e condições.",
+                    "Cada empresa vê apenas a própria proposta.",
+                  ]}
+                />
+                <Button asChild size="lg" variant="outline" className="mt-8">
+                  <Link to="/auth" search={{ destino: "empresa" }}>
+                    Cadastrar minha empresa
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              </GlassBubble>
+            </Reveal>
+          </section>
+        </div>
 
         <section className="group/closing relative isolate overflow-hidden bg-muted">
           <div

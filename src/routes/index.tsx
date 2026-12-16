@@ -8,10 +8,7 @@ import horizonteAsset from "@/assets/horizonte-lavoura.jpg.asset.json";
 import comoFuncionaIcon from "@/assets/icone-como-funciona.png.asset.json";
 import produtorIcon from "@/assets/icone-produtor.png.asset.json";
 import revendaIcon from "@/assets/icone-revenda.png.asset.json";
-import entregaAsset from "@/assets/entrega-fazenda.jpg.asset.json";
 import ceuAsset from "@/assets/lavoura-ceu.jpg.asset.json";
-import produtorAsset from "@/assets/produtor-campo.jpg.asset.json";
-import revendaAsset from "@/assets/revenda-estoque.jpg.asset.json";
 import { Logo } from "@/components/brand/Logo";
 import { Reveal, depth, useCursorDepth } from "@/components/motion";
 import { Button } from "@/components/ui/button";
@@ -360,18 +357,8 @@ function Index() {
               </h2>
             </Reveal>
             <Reveal className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-background/60 bg-background/40 shadow-soft backdrop-blur-xl md:grid-cols-3">
-              <article className="group flex flex-col bg-card/35 backdrop-blur-xl">
-                <div className="overflow-hidden">
-                  <img
-                    src={produtorAsset.url}
-                    alt="Produtor consulta o celular ao lado do canavial"
-                    loading="lazy"
-                    width={1536}
-                    height={1024}
-                    className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col px-6 py-7">
+              <article className="flex flex-col bg-card/20 backdrop-blur-xl">
+                <div className="flex flex-1 flex-col px-6 py-8 sm:py-10">
                   <h3 className="text-lg font-semibold tracking-[-0.01em]">
                     O produtor pede a cotação
                   </h3>
@@ -385,18 +372,8 @@ function Index() {
                   </Link>
                 </div>
               </article>
-              <article className="group flex flex-col bg-card/35 backdrop-blur-xl">
-                <div className="overflow-hidden">
-                  <img
-                    src={revendaAsset.url}
-                    alt="Funcionário de revenda confere o estoque de insumos"
-                    loading="lazy"
-                    width={1536}
-                    height={1024}
-                    className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col px-6 py-7">
+              <article className="flex flex-col bg-card/20 backdrop-blur-xl">
+                <div className="flex flex-1 flex-col px-6 py-8 sm:py-10">
                   <h3 className="text-lg font-semibold tracking-[-0.01em]">
                     As revendas respondem
                   </h3>
@@ -410,18 +387,8 @@ function Index() {
                   </Link>
                 </div>
               </article>
-              <article className="group flex flex-col bg-card/35 backdrop-blur-xl">
-                <div className="overflow-hidden">
-                  <img
-                    src={entregaAsset.url}
-                    alt="Caminhão com insumos chega à porteira da fazenda"
-                    loading="lazy"
-                    width={1536}
-                    height={1024}
-                    className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col px-6 py-7">
+              <article className="flex flex-col bg-card/20 backdrop-blur-xl">
+                <div className="flex flex-1 flex-col px-6 py-8 sm:py-10">
                   <h3 className="text-lg font-semibold tracking-[-0.01em]">
                     O produtor compara e fecha
                   </h3>

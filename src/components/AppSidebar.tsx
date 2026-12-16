@@ -17,7 +17,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { MODULE_PATHS, moduleOfPath, type ModuleKey } from "@/lib/profiles";
+import { Robot } from "@/components/assistant/Robot";
+import { MODULE_PATHS, PROFILE_LABELS, moduleOfPath, type ModuleKey } from "@/lib/profiles";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
@@ -48,13 +49,48 @@ export function AppSidebar({
   onNavigate?: () => void;
 }) {
   const current = useLocation({ select: (location) => moduleOfPath(location.pathname) });
-  // The assistant is opened from the round button in the shell, not from this menu.
-  const modules = useWorkspace().modules.filter((item) => item.module !== "assistente");
+  const workspace = useWorkspace();
+  // The assistant has its own block at the top (and the round button), not a plain menu row.
+  const hasAssistant = workspace.modules.some((item) => item.module === "assistente");
+  const modules = workspace.modules.filter((item) => item.module !== "assistente");
   const groups = [...new Set(modules.map((item) => item.group))];
   return (
     <nav aria-label="Módulos" className="px-2 py-3">
+      {hasAssistant ? (
+        <Link
+          to="/assistente"
+          {...(onNavigate ? { onClick: onNavigate } : {})}
+          aria-current={current === "assistente" ? "page" : undefined}
+          aria-label="Meu Assistente"
+          title={collapsed ? "Meu Assistente" : undefined}
+          className={cn(
+            "flex h-12 items-center gap-2.5 overflow-hidden rounded-[4px] pr-2 pl-[2px] transition-colors duration-200 hover:bg-sidebar-accent/70 focus-visible:bg-sidebar-accent focus-visible:outline-hidden",
+            current === "assistente" && "bg-sidebar-accent",
+          )}
+        >
+          <Robot />
+          <span
+            className={cn(
+              "min-w-0 whitespace-nowrap transition-opacity duration-200",
+              collapsed ? "opacity-0" : "opacity-100",
+            )}
+          >
+            <span className="block truncate text-[14px] leading-5 font-semibold text-sidebar-accent-foreground">
+              Meu Assistente
+            </span>
+            {workspace.profile ? (
+              <span className="block truncate text-xs leading-4 text-sidebar-foreground/70">
+                {PROFILE_LABELS[workspace.profile]}
+              </span>
+            ) : null}
+          </span>
+        </Link>
+      ) : null}
       {groups.map((group, index) => (
-        <div key={group} className={cn(index > 0 && "mt-3 border-t border-sidebar-border pt-3")}>
+        <div
+          key={group}
+          className={cn((index > 0 || hasAssistant) && "mt-3 border-t border-sidebar-border pt-3")}
+        >
           <p
             aria-hidden={collapsed}
             className={cn(

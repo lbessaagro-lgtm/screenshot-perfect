@@ -67,10 +67,12 @@ export function Reveal({
   children,
   className,
   delay = 0,
+  image = false,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
+  image?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -94,6 +96,8 @@ export function Reveal({
     <div
       ref={ref}
       data-reveal="in"
+      data-reveal-image={image || undefined}
+      aria-hidden={image || undefined}
       className={className}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >

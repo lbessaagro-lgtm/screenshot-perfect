@@ -272,7 +272,7 @@ function Index() {
                   <Button
                     asChild
                     size="lg"
-                    className="w-full rounded-full border border-primary/30 bg-primary/20 text-primary shadow-md backdrop-blur-xl transition-transform duration-200 hover:bg-primary/30 motion-safe:hover:-translate-y-1 motion-safe:hover:scale-[1.02]"
+                    className="w-full rounded-full border border-background/80 bg-background/55 text-primary shadow-md backdrop-blur-xl transition-transform duration-200 hover:bg-background/70 motion-safe:hover:-translate-y-1 motion-safe:hover:scale-[1.02]"
                   >
                     <Link to="/auth" search={{ destino: "produtor" }}>
                       Quero comprar como produtor
@@ -336,8 +336,8 @@ function Index() {
 
         <section className="group/sky relative isolate overflow-hidden bg-linear-to-b from-background via-background to-muted">
           {/* The same landscape carries the introduction into the ordering flow, without a white break. */}
-          <div
-            aria-hidden="true"
+          <Reveal
+            image
             className="absolute inset-x-0 top-0 -z-20 h-[1800px] [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_82%,transparent)] lg:h-[1250px]"
           >
             <img
@@ -348,7 +348,7 @@ function Index() {
               height={1008}
               className="absolute inset-0 size-full scale-[1.01] object-cover object-bottom transition-transform duration-700 ease-out group-hover/sky:scale-[1.04]"
             />
-          </div>
+          </Reveal>
           <div
             aria-hidden="true"
             className="absolute inset-x-0 top-0 -z-10 h-[1800px] bg-linear-to-b from-background via-background/55 via-45% to-muted lg:h-[1250px]"
@@ -459,8 +459,8 @@ function Index() {
           data-testid="continuous-landscape"
           className="group/landscape relative isolate overflow-hidden"
         >
-          <div
-            aria-hidden="true"
+          <Reveal
+            image
             className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_85%,transparent)]"
           >
             <img
@@ -473,7 +473,7 @@ function Index() {
               style={depth(-6, 1.02)}
             />
             <div className="absolute inset-0 bg-linear-to-b from-background/60 via-background/20 to-background/15" />
-          </div>
+          </Reveal>
           <section id="comparacao" className="relative scroll-mt-20">
             <Reveal className="mx-auto grid max-w-7xl items-stretch gap-8 px-4 pt-20 pb-8 sm:px-6 sm:pt-24 lg:grid-cols-2">
               <GlassBubble>
@@ -535,8 +535,8 @@ function Index() {
         </div>
 
         <section className="group/closing relative isolate overflow-hidden bg-muted">
-          <div
-            aria-hidden="true"
+          <Reveal
+            image
             className="absolute inset-x-0 bottom-0 -z-10 h-[78%] [mask-image:linear-gradient(to_bottom,transparent,black_70%)]"
           >
             <img
@@ -547,7 +547,7 @@ function Index() {
               height={816}
               className="absolute inset-0 size-full scale-[1.01] object-cover object-bottom transition-transform duration-700 ease-out group-hover/closing:scale-[1.04]"
             />
-          </div>
+          </Reveal>
           <Reveal className="mx-auto flex max-w-3xl flex-col items-center px-4 pt-20 pb-72 text-center sm:px-6 sm:pt-24 sm:pb-96">
             <h2 className={sectionTitle}>Comece pela primeira cotação.</h2>
             <p className="mt-4 max-w-lg text-lg leading-7 text-foreground/70">

@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
+import atendimentoAsset from "@/assets/atendimento-revenda.jpg.asset.json";
 import heroAsset from "@/assets/campo-cana.jpg.asset.json";
 import horizonteAsset from "@/assets/horizonte-lavoura.jpg.asset.json";
 import comoFuncionaIcon from "@/assets/icone-como-funciona.png.asset.json";
@@ -188,7 +189,7 @@ function Index() {
       </header>
 
       <main>
-        <section ref={hero} className="relative isolate overflow-hidden">
+        <section ref={hero} className="group/hero relative isolate overflow-hidden">
           {/* The photo is part of the page: it fades into the white on the left and below. */}
           <div
             aria-hidden="true"
@@ -201,7 +202,7 @@ function Index() {
                 fetchPriority="high"
                 width={1792}
                 height={1008}
-                className="absolute -inset-3 h-[calc(100%+1.5rem)] w-[calc(100%+1.5rem)] max-w-none object-cover will-change-transform"
+                className="absolute -inset-3 h-[calc(100%+1.5rem)] w-[calc(100%+1.5rem)] max-w-none object-cover transition-transform duration-700 ease-out group-hover/hero:scale-[1.035] will-change-transform"
                 style={depth(-8, 1.03)}
               />
             </div>
@@ -282,11 +283,11 @@ function Index() {
           </a>
         </section>
 
-        <section className="relative isolate overflow-hidden bg-linear-to-b from-background from-70% to-muted">
-          {/* Open sky behind the text, crop rows below; the photo dissolves into the page. */}
+        <section className="group/sky relative isolate overflow-hidden bg-linear-to-b from-background via-background to-muted">
+          {/* The same landscape carries the introduction into the ordering flow, without a white break. */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 -z-20 [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_78%,transparent)]"
+            className="absolute inset-x-0 top-0 -z-20 h-[1120px] [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_76%,transparent)] lg:h-[900px]"
           >
             <img
               src={ceuAsset.url}
@@ -294,14 +295,14 @@ function Index() {
               loading="lazy"
               width={1792}
               height={1008}
-              className="absolute inset-0 size-full object-cover object-bottom"
+              className="absolute inset-0 size-full scale-[1.01] object-cover object-bottom transition-transform duration-700 ease-out group-hover/sky:scale-[1.04]"
             />
           </div>
           <div
             aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-linear-to-b from-background via-background/60 via-45% to-transparent to-75%"
+            className="absolute inset-x-0 top-0 -z-10 h-[1120px] bg-linear-to-b from-background via-background/55 via-45% to-muted lg:h-[900px]"
           />
-          <Reveal className="mx-auto grid max-w-7xl gap-10 px-4 pt-10 pb-64 sm:px-6 sm:pb-80 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:pt-14 lg:pb-96">
+          <Reveal className="mx-auto grid max-w-7xl gap-10 px-4 pt-10 pb-28 sm:px-6 sm:pb-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:pt-14 lg:pb-32">
             <div>
               <Eyebrow>O que é a WeFarm</Eyebrow>
               <h2 className={`mt-5 max-w-xl ${sectionTitle}`}>
@@ -321,10 +322,11 @@ function Index() {
               ))}
             </dl>
           </Reveal>
-        </section>
 
-        <section id="como-funciona" className="scroll-mt-20 bg-muted">
-          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24">
+          <div
+            id="como-funciona"
+            className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-20 sm:px-6 sm:pb-24"
+          >
             <Reveal>
               <Eyebrow>Como funciona</Eyebrow>
               <h2 className={`mt-5 max-w-2xl ${sectionTitle}`}>
@@ -333,7 +335,7 @@ function Index() {
             </Reveal>
             <Reveal className="mt-12 grid gap-px overflow-hidden rounded-2xl border bg-border shadow-xs md:grid-cols-3">
               <article className="group flex flex-col bg-card">
-                <div className="overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+                <div className="overflow-hidden">
                   <img
                     src={produtorAsset.url}
                     alt="Produtor consulta o celular ao lado do canavial"
@@ -343,7 +345,7 @@ function Index() {
                     className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="flex flex-1 flex-col px-6 pt-1 pb-7">
+                <div className="flex flex-1 flex-col px-6 py-7">
                   <p className="text-xs font-medium text-muted-foreground">Produtor</p>
                   <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em]">
                     O produtor pede a cotação
@@ -359,7 +361,7 @@ function Index() {
                 </div>
               </article>
               <article className="group flex flex-col bg-card">
-                <div className="overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+                <div className="overflow-hidden">
                   <img
                     src={revendaAsset.url}
                     alt="Funcionário de revenda confere o estoque de insumos"
@@ -369,7 +371,7 @@ function Index() {
                     className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="flex flex-1 flex-col px-6 pt-1 pb-7">
+                <div className="flex flex-1 flex-col px-6 py-7">
                   <p className="text-xs font-medium text-muted-foreground">Revenda</p>
                   <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em]">
                     As revendas respondem
@@ -385,7 +387,7 @@ function Index() {
                 </div>
               </article>
               <article className="group flex flex-col bg-card">
-                <div className="overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+                <div className="overflow-hidden">
                   <img
                     src={entregaAsset.url}
                     alt="Caminhão com insumos chega à porteira da fazenda"
@@ -395,7 +397,7 @@ function Index() {
                     className="aspect-16/9 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="flex flex-1 flex-col px-6 pt-1 pb-7">
+                <div className="flex flex-1 flex-col px-6 py-7">
                   <p className="text-xs font-medium text-muted-foreground">Fechamento</p>
                   <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em]">
                     O produtor compara e fecha
@@ -477,7 +479,10 @@ function Index() {
           </Reveal>
         </section>
 
-        <section id="revendas" className="relative isolate scroll-mt-20 overflow-hidden border-t">
+        <section
+          id="revendas"
+          className="group/reseller relative isolate scroll-mt-20 overflow-hidden bg-muted"
+        >
           {/* Same treatment as the hero, mirrored: the photo dissolves into the page. */}
           <div
             aria-hidden="true"
@@ -485,12 +490,12 @@ function Index() {
           >
             <div className="absolute inset-0 lg:[mask-image:linear-gradient(to_left,transparent,black_48%)]">
               <img
-                src={revendaAsset.url}
+                src={atendimentoAsset.url}
                 alt=""
                 loading="lazy"
-                width={1536}
-                height={1024}
-                className="absolute inset-0 size-full object-cover"
+                width={1792}
+                height={1008}
+                className="absolute inset-0 size-full scale-[1.01] object-cover transition-transform duration-700 ease-out group-hover/reseller:scale-[1.04]"
               />
             </div>
           </div>
@@ -519,7 +524,7 @@ function Index() {
           </Reveal>
         </section>
 
-        <section className="relative isolate overflow-hidden border-t">
+        <section className="group/closing relative isolate overflow-hidden bg-muted">
           <div
             aria-hidden="true"
             className="absolute inset-x-0 bottom-0 -z-10 h-[78%] [mask-image:linear-gradient(to_bottom,transparent,black_70%)]"
@@ -530,7 +535,7 @@ function Index() {
               loading="lazy"
               width={1904}
               height={816}
-              className="absolute inset-0 size-full object-cover object-bottom"
+              className="absolute inset-0 size-full scale-[1.01] object-cover object-bottom transition-transform duration-700 ease-out group-hover/closing:scale-[1.04]"
             />
           </div>
           <Reveal className="mx-auto flex max-w-3xl flex-col items-center px-4 pt-20 pb-72 text-center sm:px-6 sm:pt-24 sm:pb-96">

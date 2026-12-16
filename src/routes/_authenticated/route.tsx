@@ -116,6 +116,7 @@ function AppShell() {
   const [collapsed, setCollapsed] = useState(
     () => window.localStorage.getItem(COLLAPSED_KEY) === "1",
   );
+  const [peek, setPeek] = useState(false);
 
   // Working density of the signed-in area; see html.erp in styles.css.
   useLayoutEffect(() => {
@@ -191,14 +192,28 @@ function AppShell() {
       </header>
       <div className="flex">
         {profile ? (
-          <aside
+          // The wrapper keeps the page's place; the menu itself opens over the page when the
+          // pointer or the keyboard focus is on a collapsed menu, so the content never jumps.
+          <div
             className={cn(
-              "sticky top-[52px] hidden h-[calc(100dvh-52px)] shrink-0 overflow-x-hidden overflow-y-auto border-r border-sidebar-border bg-sidebar transition-[width] duration-300 ease-out motion-reduce:transition-none lg:block",
+              "sticky top-[52px] z-20 hidden h-[calc(100dvh-52px)] shrink-0 transition-[width] duration-300 ease-out motion-reduce:transition-none lg:block",
               collapsed ? "w-[52px]" : "w-[220px]",
             )}
           >
-            <AppSidebar collapsed={collapsed} />
-          </aside>
+            <aside
+              onMouseEnter={() => setPeek(true)}
+              onMouseLeave={() => setPeek(false)}
+              onFocus={() => setPeek(true)}
+              onBlur={() => setPeek(false)}
+              className={cn(
+                "absolute inset-y-0 left-0 overflow-x-hidden overflow-y-auto border-r border-sidebar-border bg-sidebar transition-[width,box-shadow] duration-300 ease-out motion-reduce:transition-none",
+                collapsed && !peek ? "w-[52px]" : "w-[220px]",
+                collapsed && peek && "shadow-xl",
+              )}
+            >
+              <AppSidebar collapsed={collapsed && !peek} />
+            </aside>
+          </div>
         ) : null}
         <main className="min-w-0 flex-1 px-4 py-4 lg:px-5">
           <Outlet />

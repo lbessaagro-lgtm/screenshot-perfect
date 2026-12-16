@@ -511,7 +511,7 @@ function AddClientForm({
             ))}
           </select>
         ) : (
-          <p className="border p-4 text-sm text-muted-foreground">
+          <p className="rounded-xl border p-4 text-sm text-muted-foreground">
             Todos os produtores que já cotaram com a revenda estão na carteira, ou ainda não há
             cotações recebidas.
           </p>

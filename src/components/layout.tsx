@@ -26,7 +26,10 @@ export function Trail({ trail }: { trail: Crumb[] }) {
           <li key={`${crumb.label}-${index}`} className="flex min-w-0 items-center gap-1">
             {index > 0 ? <ChevronRight className="size-3 shrink-0" aria-hidden="true" /> : null}
             {crumb.to ? (
-              <Link to={crumb.to} className="truncate underline-offset-2 hover:underline">
+              <Link
+                to={crumb.to}
+                className="truncate rounded-sm underline-offset-4 hover:text-foreground hover:underline"
+              >
                 {crumb.label}
               </Link>
             ) : (
@@ -58,11 +61,11 @@ export function PageHeader({
   return (
     <header>
       <Trail trail={trail} />
-      <div className="mt-1.5 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+      <div className="mt-1.5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
-          <h1 className="text-2xl leading-7 font-semibold break-words">{title}</h1>
+          <h1 className="text-2xl font-semibold break-words">{title}</h1>
           {eyebrow || summary ? (
-            <p className="mt-0.5 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               {eyebrow}
               {eyebrow && summary ? " · " : null}
               {summary}
@@ -82,19 +85,24 @@ export function StatStrip({
   stats: { label: string; value: ReactNode; attention?: boolean }[];
 }) {
   return (
-    <dl className="grid grid-cols-2 gap-px rounded-sm border bg-border sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border shadow-xs sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className="flex flex-col-reverse justify-end bg-card px-3 py-2 max-sm:last:odd:col-span-2"
+          className="flex flex-col-reverse justify-end gap-1 bg-card px-4 py-3 max-sm:last:odd:col-span-2"
         >
           <dd
             className={cn(
-              "text-xl leading-6 font-semibold tabular-nums",
-              stat.attention && "text-caution",
+              "flex items-center gap-2 text-[26px] leading-8 font-[550] tracking-tight tabular-nums",
             )}
           >
             {stat.value}
+            {stat.attention ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-warning px-2 py-0.5 text-xs leading-4 font-medium tracking-normal text-warning-foreground">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-caution" />
+                Pendente
+              </span>
+            ) : null}
           </dd>
           <dt className="text-xs text-muted-foreground">{stat.label}</dt>
         </div>
@@ -116,9 +124,9 @@ export function SectionHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+    <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
       <div className="min-w-0">
-        <h2 id={id} className="text-lg leading-6 font-semibold">
+        <h2 id={id} className="text-lg font-semibold">
           {title}
         </h2>
         {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
@@ -130,7 +138,11 @@ export function SectionHeader({
 
 /** White surface that groups one subject of a settings or detail screen. */
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-sm border bg-card p-4", className)}>{children}</div>;
+  return (
+    <div className={cn("rounded-xl border bg-card p-4 shadow-xs sm:p-5", className)}>
+      {children}
+    </div>
+  );
 }
 
 export type TabItem<T extends string> = { key: T; label: string; count?: number };
@@ -159,13 +171,18 @@ export function TabBar<T extends string>({
             aria-selected={active}
             onClick={() => onChange(tab.key)}
             className={cn(
-              "-mb-px flex h-10 shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3 text-sm whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:bg-secondary focus-visible:outline-hidden",
-              active && "border-primary font-medium text-foreground",
+              "relative -mb-px flex h-10 shrink-0 cursor-pointer items-center gap-2 px-3 text-sm whitespace-nowrap text-muted-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform after:duration-200 after:ease-out hover:text-foreground focus-visible:bg-accent focus-visible:outline-hidden",
+              active && "font-medium text-foreground after:scale-x-100",
             )}
           >
             {tab.label}
             {tab.count !== undefined ? (
-              <span className="rounded-sm bg-secondary px-1.5 text-xs leading-5 text-muted-foreground tabular-nums">
+              <span
+                className={cn(
+                  "min-w-5 rounded-full bg-accent px-1.5 text-center text-xs leading-5 text-muted-foreground tabular-nums",
+                  active && "bg-primary/10 text-primary",
+                )}
+              >
                 {tab.count}
               </span>
             ) : null}
@@ -179,7 +196,7 @@ export function TabBar<T extends string>({
 /** Bar that holds the search, the filters and the record count of a list. */
 export function Toolbar({ children, count }: { children: ReactNode; count?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 rounded-sm border bg-card px-3 py-2 sm:flex-row sm:items-end">
+    <div className="flex flex-col gap-3 rounded-xl border bg-muted px-3 py-3 sm:flex-row sm:items-end">
       {children}
       {count !== undefined ? (
         <p className="text-xs whitespace-nowrap text-muted-foreground sm:ml-auto sm:pb-2">
@@ -219,7 +236,10 @@ export function recordCount(shown: number, total: number) {
 export function EmptyState({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p
-      className={cn("rounded-sm border bg-card px-3 py-3 text-sm text-muted-foreground", className)}
+      className={cn(
+        "rounded-xl border border-dashed bg-muted px-4 py-5 text-sm text-muted-foreground",
+        className,
+      )}
     >
       {children}
     </p>
@@ -256,13 +276,15 @@ export function StatusTag({
   className?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-baseline gap-1.5 text-sm", className)}>
+    <span
+      className={cn(
+        "inline-flex max-w-full items-center gap-1.5 rounded-full border bg-card py-0.5 pr-2.5 pl-2 text-xs leading-5 font-medium whitespace-nowrap",
+        className,
+      )}
+    >
       <span
         aria-hidden="true"
-        className={cn(
-          "size-2 shrink-0 translate-y-[-1px] rounded-full",
-          TONES[tone ?? statusTone(children)],
-        )}
+        className={cn("size-1.5 shrink-0 rounded-full", TONES[tone ?? statusTone(children)])}
       />
       {children}
     </span>
@@ -299,17 +321,17 @@ export function DataTable<T>({
 }) {
   if (!rows.length) return empty ? <EmptyState>{empty}</EmptyState> : null;
   return (
-    <div className="rounded-sm border bg-card md:overflow-x-auto">
+    <div className="overflow-hidden rounded-xl border bg-card shadow-xs md:overflow-x-auto">
       <table className="w-full text-sm max-md:block">
         <caption className="sr-only">{caption}</caption>
-        <thead className="bg-secondary max-md:hidden">
+        <thead className="bg-muted max-md:hidden">
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
                 scope="col"
                 className={cn(
-                  "h-9 border-b px-3 text-left text-xs font-medium whitespace-nowrap text-muted-foreground",
+                  "h-10 border-b px-4 text-left text-xs font-medium whitespace-nowrap text-muted-foreground",
                   column.align === "right" && "text-right",
                 )}
               >
@@ -322,14 +344,14 @@ export function DataTable<T>({
           {rows.map((row) => (
             <tr
               key={rowKey(row)}
-              className="max-md:grid max-md:gap-2 max-md:p-3 md:hover:bg-secondary/60"
+              className="transition-colors duration-150 max-md:grid max-md:gap-2 max-md:p-4 md:hover:bg-muted"
             >
               {columns.map((column) => (
                 <td
                   key={column.key}
                   data-label={column.header}
                   className={cn(
-                    "min-w-0 align-top break-words md:px-3 md:py-2",
+                    "min-w-0 align-middle break-words md:px-4 md:py-2.5",
                     column.bare
                       ? "max-md:block"
                       : "max-md:grid max-md:grid-cols-[6.5rem_minmax(0,1fr)] max-md:gap-3 max-md:before:pt-0.5 max-md:before:text-xs max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)]",

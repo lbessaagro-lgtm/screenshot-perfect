@@ -23,12 +23,15 @@
 - Listas separadas por situação em abas (cotações e pedidos do produtor, cotações da revenda) e controle de estoque do produtor com saldo, entradas e saídas
 - Assistente de IA em todos os ambientes: texto ou áudio transcrito, consultas e comparação de propostas por perfil, ações só após confirmação e várias conversas guardadas na conta
 
+- Reformulação visual completa: Inter, base branca com verde institucional, menu lateral claro, cabeçalho com menu de perfil, painéis, tabelas e status refeitos, textos revisados, movimentos discretos e página inicial com foto integrada
+
 ## Próximos
 
 - Assistente: testar na tela a confirmação de cotação, proposta, recebimento, andamento de pedido, observação de cliente e visitas com dados reais (só a de estoque foi executada até o fim)
 
 - Módulos da matriz de perfis ainda não construídos: Fornecedores, Histórico de compras, Conversas, Relatórios, Desempenho comercial e Entregas
-- Agrupar ações secundárias em “Outras ações” e reorganizar o miolo das telas de detalhe (cotação, pedido, visita)
+- Reorganizar o miolo das telas de detalhe (cotação, pedido, visita) e dos formulários longos na nova linguagem visual; hoje só receberam a base (fontes, cores, cantos, botões)
+- Ordenação por coluna nas tabelas
 
 - Envio automático dos convites por e-mail, com remetente “WeFarm” (aguarda um domínio próprio configurado)
 

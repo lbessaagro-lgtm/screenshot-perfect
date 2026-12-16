@@ -154,7 +154,7 @@ function AssistantLayout() {
   const [listOpen, setListOpen] = useState(false);
   if (!profile) return null;
   return (
-    <div className="mx-auto flex h-[calc(100dvh-52px-2rem)] min-h-[520px] w-full max-w-3xl flex-col">
+    <div className="mx-auto flex h-[calc(100dvh-3.5rem-2rem)] min-h-[520px] w-full max-w-3xl flex-col">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 pb-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <Robot className="size-9" />

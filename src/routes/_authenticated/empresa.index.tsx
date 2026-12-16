@@ -18,6 +18,7 @@ import {
   Toolbar,
   recordCount,
 } from "@/components/layout";
+import { FieldBand } from "@/components/motion";
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,7 +47,7 @@ const STAGE_TABS: Record<CompanyQuoteStage, { label: string; hint: string; empty
   responder: {
     label: "A responder",
     hint: "Cotações com prazo aberto que ainda não têm proposta da sua empresa.",
-    empty: "Nenhuma cotação esperando resposta.",
+    empty: "Nenhuma cotação aguardando resposta.",
   },
   aprovacao: {
     label: "Em aprovação",
@@ -56,7 +57,7 @@ const STAGE_TABS: Record<CompanyQuoteStage, { label: string; hint: string; empty
   enviadas: {
     label: "Propostas enviadas",
     hint: "Propostas que o produtor já pode ver e ainda não decidiu.",
-    empty: "Nenhuma proposta esperando a decisão do produtor.",
+    empty: "Nenhuma proposta aguardando decisão do produtor.",
   },
   aceitas: {
     label: "Aceitas",
@@ -307,13 +308,15 @@ function CompanyDashboard({
   const title = profile ? moduleLabel(profile, "painel") : "Painel";
 
   return (
-    <div className="space-y-3">
-      <PageHeader
-        trail={[{ label: "Comercial" }, { label: title }]}
-        title={title}
-        eyebrow={company.name}
-        summary={`${ROLE_LABELS[role] ?? role} · ${company.city}/${company.state}`}
-      />
+    <div className="space-y-4">
+      <FieldBand>
+        <PageHeader
+          trail={[{ label: "Comercial" }, { label: title }]}
+          title={title}
+          eyebrow={company.name}
+          summary={`${ROLE_LABELS[role] ?? role} · ${company.city}/${company.state}`}
+        />
+      </FieldBand>
       <StatStrip
         stats={[
           { label: "Cotações aguardando resposta", value: waiting, attention: waiting > 0 },

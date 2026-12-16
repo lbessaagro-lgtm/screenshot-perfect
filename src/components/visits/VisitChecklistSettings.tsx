@@ -129,7 +129,7 @@ export function VisitChecklistSettings({
           ))}
         </ol>
       ) : (
-        <p className="mt-4 border p-6 text-sm text-muted-foreground">
+        <p className="rounded-xl mt-4 border p-6 text-sm text-muted-foreground">
           {canEdit
             ? "Nenhum item ainda. Adicione o que deve ser conferido em cada visita."
             : "A gestão ainda não definiu um checklist para as visitas."}

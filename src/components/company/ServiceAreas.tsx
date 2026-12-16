@@ -172,7 +172,7 @@ export function ServiceAreas({ companyId, canEdit }: { companyId: string; canEdi
       {canEdit ? (
         <form
           onSubmit={submit}
-          className="mt-3 grid gap-3 border bg-secondary p-3 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]"
+          className="rounded-xl mt-3 grid gap-3 border bg-secondary p-3 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)]"
         >
           <div className="space-y-2">
             <Label htmlFor="area-uf">Estado</Label>

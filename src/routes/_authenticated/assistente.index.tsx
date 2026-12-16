@@ -97,7 +97,9 @@ function NewConversation() {
           <DialogContent className="rounded-3xl sm:max-w-md">
             <DialogHeader>
               <DialogTitle>O que eu posso fazer</DialogTitle>
-              <DialogDescription>Sempre dentro do que o seu ambiente permite ver.</DialogDescription>
+              <DialogDescription>
+                Sempre dentro do que o seu ambiente permite ver.
+              </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 text-sm">
               <section>

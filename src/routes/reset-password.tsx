@@ -75,7 +75,7 @@ function ResetPasswordPage() {
         <Logo />
       </Link>
       <div className="mt-8 w-full max-w-md rounded-lg border bg-card p-6 sm:p-8">
-        <h1 className="text-2xl font-bold">Criar nova senha</h1>
+        <h1 className="text-2xl font-semibold">Criar nova senha</h1>
         {ready === "invalid" ? (
           <div className="mt-4 space-y-4">
             <p className="text-sm text-muted-foreground">

@@ -143,7 +143,7 @@ function QuoteDetailPage() {
         <Trail
           trail={[
             { label: "Compras", to: "/produtor" },
-            { label: "Minhas cotações", to: "/produtor/cotacoes" },
+            { label: "Cotações", to: "/produtor/cotacoes" },
             { label: "Cotação" },
           ]}
         />
@@ -249,7 +249,7 @@ function QuoteDetailPage() {
         </div>
 
         {proposals.length === 0 ? (
-          <div className="mt-4 border p-6 text-sm text-muted-foreground">
+          <div className="rounded-xl mt-4 border p-6 text-sm text-muted-foreground">
             <p>Nenhuma revenda respondeu ainda. As propostas aparecem aqui assim que chegarem.</p>
             <ul className="mt-3 list-disc pl-5">
               {items.map((i) => (

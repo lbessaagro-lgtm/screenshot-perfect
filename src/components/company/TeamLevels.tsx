@@ -136,7 +136,7 @@ export function TeamLevels({ companyId, canEdit }: { companyId: string; canEdit:
         Do nível mais alto para o mais baixo. Os nomes são livres e servem para organizar a equipe.
       </p>
       {!levels.length ? (
-        <p className="mt-3 border bg-card px-4 py-5 text-sm text-muted-foreground">
+        <p className="rounded-xl mt-3 border bg-card px-4 py-5 text-sm text-muted-foreground">
           Nenhum nível criado.
         </p>
       ) : (

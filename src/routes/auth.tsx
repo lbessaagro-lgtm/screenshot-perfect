@@ -183,7 +183,7 @@ function AuthPage() {
           <Logo />
         </Link>
         <div className="mt-8 w-full max-w-md rounded-lg border bg-card p-6 sm:p-8">
-          <h1 className="text-2xl font-bold">{title}</h1>
+          <h1 className="text-2xl font-semibold">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
 
           {notice ? (
@@ -201,7 +201,7 @@ function AuthPage() {
                 type="button"
                 onClick={handleGoogle}
                 disabled={busy}
-                className="mt-6 flex h-10 w-full cursor-pointer items-center justify-center rounded-none border text-sm font-medium disabled:opacity-60"
+                className="mt-6 flex h-10 w-full cursor-pointer items-center justify-center rounded-md border text-sm font-medium disabled:opacity-60"
                 style={{
                   backgroundColor: "#FFFFFF",
                   borderColor: "#747775",

@@ -260,13 +260,13 @@ function RespondPage() {
         canApprove ? (
           <ProposalApproval proposalId={existing.id} requestId={id} />
         ) : (
-          <p className="border bg-secondary p-4 text-sm text-secondary-foreground">
+          <p className="rounded-xl border bg-secondary p-4 text-sm text-secondary-foreground">
             Esta proposta aguarda a aprovação da gestão. O produtor só vai vê-la depois de aprovada.
           </p>
         )
       ) : null}
       {existing?.status === "enviada" && existing.approval_status === "recusada" ? (
-        <p className="border border-destructive p-4 text-sm">
+        <p className="rounded-xl border border-destructive p-4 text-sm">
           <strong>Proposta recusada pela gestão.</strong>
           {existing.approval_note ? ` Motivo: ${existing.approval_note}` : ""} Ajuste os valores e
           envie novamente; o produtor ainda não viu esta proposta.
@@ -499,7 +499,10 @@ function ProposalApproval({ proposalId, requestId }: { proposalId: string; reque
     decide.mutate(approve);
   }
   return (
-    <section className="border border-primary bg-accent/50 p-5" aria-labelledby="aprovar-proposta">
+    <section
+      className="rounded-xl border border-primary bg-accent/50 p-5"
+      aria-labelledby="aprovar-proposta"
+    >
       <h2 id="aprovar-proposta" className="text-lg font-semibold">
         Aprovação da gestão
       </h2>

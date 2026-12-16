@@ -70,10 +70,7 @@ function AccountPage() {
 
   return (
     <section className="max-w-3xl space-y-3">
-      <PageHeader
-        trail={[{ label: "Conta" }, { label: "Configurações pessoais" }]}
-        title="Configurações pessoais"
-      />
+      <PageHeader trail={[{ label: "Conta" }, { label: "Configurações" }]} title="Configurações" />
       <PendingInvitations />
       <dl className="grid gap-x-6 gap-y-2 rounded-sm border bg-card p-4 text-sm sm:grid-cols-[10rem_minmax(0,1fr)]">
         <dt className="text-muted-foreground">E-mail de acesso</dt>

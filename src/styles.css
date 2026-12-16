@@ -30,14 +30,14 @@
  */
 
 @theme inline {
-  /* Discreet 2–4 px corners across the system; rounded-full (switches, home shortcuts) stays round. */
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 4px;
-  --radius-2xl: 4px;
-  --radius-3xl: 4px;
-  --radius-4xl: 4px;
+  /* Discreetly rounded rectangles across the system. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -81,63 +81,74 @@
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-shortcut-foreground: var(--shortcut-foreground);
-  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-positive: var(--positive);
   --color-caution: var(--caution);
+  --color-info: var(--info);
+  --shadow-xs: var(--shadow-xs);
   --shadow-soft: var(--shadow-soft);
+  --shadow-raised: var(--shadow-raised);
+  --ease-out-soft: var(--ease-out-soft);
 }
 
 :root {
-  --radius: 3px;
-  /* Neutral corporate palette from the owner's brief; green stays only in the WeFarm logo. */
-  --background: oklch(0.97 0.002 248); /* #F4F5F6 */
-  --foreground: oklch(0.275 0.007 248); /* #25282B */
+  --radius: 8px;
+  /*
+   * WeFarm design system (owner's brief, Dec 2026): white base, soft neutral grays, graphite
+   * text and the institutional dark green for the main action and selection.
+   */
+  --background: oklch(1.000 0.000 0.0); /* #FFFFFF */
+  --foreground: oklch(0.248 0.006 271.2); /* #202124 */
   --shortcut-foreground: oklch(0 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.275 0.007 248);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.275 0.007 248);
-  --primary: oklch(0.374 0.026 238); /* #34434D */
+  --card: oklch(1.000 0.000 0.0); /* #FFFFFF */
+  --card-foreground: oklch(0.248 0.006 271.2); /* #202124 */
+  --popover: oklch(1.000 0.000 0.0); /* #FFFFFF */
+  --popover-foreground: oklch(0.248 0.006 271.2); /* #202124 */
+  --primary: oklch(0.329 0.047 169.1); /* #193D31 */
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.955 0.003 248);
-  --secondary-foreground: oklch(0.275 0.007 248);
-  --muted: oklch(0.955 0.003 248);
-  --muted-foreground: oklch(0.517 0.014 248); /* #626970 */
-  --accent: oklch(0.945 0.003 248);
-  --accent-foreground: oklch(0.275 0.007 248);
-  --destructive: oklch(0.474 0.16 30);
+  --secondary: oklch(0.970 0.002 247.8); /* #F4F5F6 */
+  --secondary-foreground: oklch(0.248 0.006 271.2); /* #202124 */
+  --muted: oklch(0.982 0.002 247.8); /* #F8F9FA */
+  --muted-foreground: oklch(0.525 0.015 255.6); /* #656B73 */
+  --accent: oklch(0.958 0.003 264.5); /* #F0F1F3 */
+  --accent-foreground: oklch(0.248 0.006 271.2); /* #202124 */
+  --destructive: oklch(0.505 0.17 27);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.905 0.005 248); /* #DDE0E3 */
-  --input: oklch(0.833 0.009 248);
-  --ring: oklch(0.374 0.026 238);
-  /* Operational signals, used sparingly: a dot beside a status, a figure that needs attention. */
-  --positive: oklch(0.476 0.094 150);
-  --caution: oklch(0.6 0.12 75);
+  --border: oklch(0.928 0.006 264.5); /* #E5E7EB */
+  --input: oklch(0.878 0.008 253.9); /* #D3D7DC */
+  --ring: oklch(0.329 0.047 169.1); /* #193D31 */
+  /* Semantic signals in discreet tones: success, attention, error, processing. */
+  --positive: oklch(0.52 0.11 155);
+  --caution: oklch(0.62 0.13 70);
+  --info: oklch(0.52 0.12 250);
   --lime: oklch(0.8 0.2 128);
   --lime-foreground: oklch(0.22 0.07 150);
-  --warning: oklch(0.96 0.032 87);
-  --warning-foreground: oklch(0.479 0.099 80);
-  --forest: oklch(0.298 0.01 242);
-  --ink: oklch(0.2 0 0);
+  --warning: oklch(0.965 0.03 87);
+  --warning-foreground: oklch(0.45 0.095 75);
+  --forest: oklch(0.329 0.047 169.1); /* #193D31 */
+  --ink: oklch(0.213 0.007 258.4); /* #17191C */
   --ink-foreground: oklch(0.93 0 0);
   --gradient-forest: linear-gradient(var(--forest), var(--forest));
-  --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.08);
+  --shadow-xs: 0 1px 2px oklch(0.2 0.01 250 / 0.05);
+  --shadow-soft: 0 1px 2px oklch(0.2 0.01 250 / 0.05), 0 1px 3px oklch(0.2 0.01 250 / 0.04);
+  --shadow-raised: 0 4px 12px oklch(0.2 0.01 250 / 0.06), 0 1px 3px oklch(0.2 0.01 250 / 0.05);
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.255 0.004 248); /* #222426 */
-  --sidebar-foreground: oklch(0.87 0.004 248);
-  --sidebar-primary: oklch(1 0 0);
-  --sidebar-primary-foreground: oklch(0.255 0.004 248);
-  --sidebar-accent: oklch(0.345 0.005 248); /* #383A3C */
-  --sidebar-accent-foreground: oklch(1 0 0);
-  --sidebar-border: oklch(0.345 0.005 248);
-  --sidebar-ring: oklch(0.754 0.013 248);
-  /* The one accent colour: the round Meu Assistente button. */
-  --assistant: oklch(0.514 0.263 263.2); /* #004CFA, the blue of the home shortcut icons */
+  --sidebar: oklch(0.985 0.000 0.0); /* #FAFAFA */
+  --sidebar-foreground: oklch(0.428 0.014 252.2); /* #4A5057 */
+  --sidebar-primary: oklch(0.329 0.047 169.1); /* #193D31 */
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.958 0.003 264.5); /* #F0F1F3 */
+  --sidebar-accent-foreground: oklch(0.248 0.006 271.2); /* #202124 */
+  --sidebar-border: oklch(0.928 0.006 264.5); /* #E5E7EB */
+  --sidebar-ring: oklch(0.329 0.047 169.1); /* #193D31 */
+  /* Meu Assistente keeps its own blue (the home shortcut icons), used only there. */
+  --assistant: oklch(0.514 0.263 263.2); /* #004CFA */
   --assistant-foreground: oklch(1 0 0);
 }
 
@@ -146,19 +157,24 @@
  * tighter spacing. Popovers and dialogs render outside the shell, hence the root-level scope.
  */
 html.erp {
-  --spacing: 0.225rem;
-  --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-base: 0.875rem;
+  /* Body 14, secondary 13, subtitles 15, section titles 16, page titles 24, figures 24–28. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.375rem;
   --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
   --text-xl: 1.125rem;
-  --text-2xl: 1.3125rem;
-  --text-3xl: 1.5rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.75rem;
   font-size: 100%;
 }
 html.erp body {
   font-size: 0.875rem;
-  line-height: 1.45;
+  line-height: 1.25rem;
 }
 /* iOS zooms the page when a focused field is under 16 px. */
 @media (max-width: 767px) {
@@ -206,8 +222,21 @@ html.erp body {
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
-/* Movement of the Meu Assistente robot. */
+/* Movement: page entrance, reveal on scroll, and the Meu Assistente robot. */
 @theme {
+  --animate-rise: rise 0.5s var(--ease-out-soft) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   --animate-robot-blink: robot-blink 4.5s ease-in-out infinite;
   --animate-robot-float: robot-float 4s ease-in-out infinite;
   --animate-robot-dot: robot-dot 1.2s ease-in-out infinite;
@@ -250,18 +279,76 @@ html.erp body {
     border-color: var(--color-border);
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-feature-settings: "cv11", "ss03";
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.005em;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
   }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+
+  /* One response curve for everything a person can press or fill. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"] {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out-soft);
+  }
+
+  /* Keyboard focus is always visible, also where a component sets no ring of its own. */
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--ring) 55%, transparent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Waits below the fold, then rises into place once (see components/motion.tsx). */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(14px);
+}
+[data-reveal] {
+  transition:
+    opacity 0.6s var(--ease-out-soft),
+    transform 0.6s var(--ease-out-soft);
 }
 
 @utility bg-forest-gradient {

@@ -4,6 +4,7 @@ import { ArrowRight, Plus } from "lucide-react";
 
 import { RouteError, RouteNotFound } from "@/components/RouteStates";
 import { PageHeader, SectionHeader, StatStrip } from "@/components/layout";
+import { FieldBand } from "@/components/motion";
 import { OrdersTable } from "@/components/producer/OrdersTable";
 import { RequestsTable, acceptableProposals } from "@/components/producer/RequestsTable";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/produtor/")({
       { title: "Painel de compras — WeFarm" },
       {
         name: "description",
-        content: "Veja o que precisa da sua atenção: propostas para escolher e pedidos a receber.",
+        content: "Propostas em análise, recebimentos pendentes e a situação das suas compras.",
       },
       { property: "og:title", content: "Painel de compras — WeFarm" },
       {
@@ -62,31 +63,33 @@ function ProducerDashboard() {
   ).length;
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        trail={[{ label: "Compras" }, { label: "Painel de compras" }]}
-        title="Painel de compras"
-        summary="Resumo do que está em andamento e do que depende de você."
-        actions={
-          <Button asChild>
-            <Link to="/produtor/cotacao/nova">
-              <Plus aria-hidden="true" />
-              Solicitar cotação
-            </Link>
-          </Button>
-        }
-      />
+    <div className="space-y-6">
+      <FieldBand>
+        <PageHeader
+          trail={[{ label: "Compras" }, { label: "Painel de compras" }]}
+          title="Painel de compras"
+          summary="Operações em andamento e pendências que dependem de você."
+          actions={
+            <Button asChild>
+              <Link to="/produtor/cotacao/nova">
+                <Plus aria-hidden="true" />
+                Solicitar cotação
+              </Link>
+            </Button>
+          }
+        />
+      </FieldBand>
       <StatStrip
         stats={[
-          { label: "Cotações recebendo respostas", value: receivingAnswers.length },
+          { label: "Cotações abertas", value: receivingAnswers.length },
           {
-            label: "Cotações com proposta para escolher",
+            label: "Propostas em análise",
             value: toChoose.length,
             attention: toChoose.length > 0,
           },
-          { label: "Pedidos em preparo na revenda", value: split.preparing.length },
+          { label: "Pedidos em preparo", value: split.preparing.length },
           {
-            label: "Pedidos para receber",
+            label: "Recebimentos pendentes",
             value: split.receiving.length,
             attention: split.receiving.length > 0,
           },
@@ -97,8 +100,8 @@ function ProducerDashboard() {
       <section aria-labelledby="painel-propostas">
         <SectionHeader
           id="painel-propostas"
-          title="1. Propostas para escolher"
-          hint="Cotações que já receberam proposta. Compare os preços e aceite a melhor."
+          title="Análise de propostas"
+          hint="Cotações com proposta recebida. Compare as condições e aceite a mais adequada."
           actions={
             <Button asChild size="sm" variant="outline">
               <Link to="/produtor/cotacoes">
@@ -108,18 +111,18 @@ function ProducerDashboard() {
           }
         />
         <RequestsTable
-          caption="Cotações com proposta para escolher"
+          caption="Cotações com proposta em análise"
           rows={toChoose}
           today={today}
-          empty="Nenhuma proposta esperando a sua escolha."
+          empty="Nenhuma proposta aguardando análise."
         />
       </section>
 
       <section aria-labelledby="painel-receber">
         <SectionHeader
           id="painel-receber"
-          title="2. Pedidos para receber"
-          hint="Pedidos que a revenda já enviou ou liberou. Confirme o que chegou: a quantidade entra no estoque."
+          title="Recebimentos pendentes"
+          hint="Pedidos enviados ou liberados pela revenda. Ao confirmar o recebimento, a quantidade entra no estoque."
           actions={
             <Button asChild size="sm" variant="outline">
               <Link to="/produtor/pedidos">
@@ -129,9 +132,9 @@ function ProducerDashboard() {
           }
         />
         <OrdersTable
-          caption="Pedidos para receber"
+          caption="Pedidos com recebimento pendente"
           rows={split.receiving}
-          empty="Nenhum pedido esperando a confirmação de recebimento."
+          empty="Nenhum recebimento pendente."
         />
       </section>
     </div>

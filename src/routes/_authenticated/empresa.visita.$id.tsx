@@ -364,7 +364,7 @@ function VisitReport({
   return (
     <form onSubmit={submit} className="space-y-8">
       {!canFill && visit.status === "agendada" ? (
-        <p className="border p-4 text-sm text-muted-foreground">
+        <p className="rounded-xl border p-4 text-sm text-muted-foreground">
           {visit.rtv_id === userId
             ? "Esta visita não pode ser alterada."
             : "Somente o responsável pela visita preenche o relatório. Você acompanha o andamento por aqui."}
@@ -402,7 +402,7 @@ function VisitReport({
             </ul>
           </>
         ) : (
-          <p className="mt-4 border p-6 text-sm text-muted-foreground">
+          <p className="rounded-xl mt-4 border p-6 text-sm text-muted-foreground">
             A empresa não tinha um checklist quando esta visita foi agendada.
           </p>
         )}
@@ -477,7 +477,7 @@ function VisitReport({
             {photos.map((photo, index) => {
               const url = urls.data?.[photo.storage_path];
               return (
-                <li key={photo.id} className="relative aspect-square border bg-muted">
+                <li key={photo.id} className="rounded-xl relative aspect-square border bg-muted">
                   {url ? (
                     <a href={url} target="_blank" rel="noreferrer" className="block size-full">
                       <img
@@ -510,7 +510,7 @@ function VisitReport({
             })}
           </ul>
         ) : (
-          <p className="mt-4 border p-6 text-sm text-muted-foreground">
+          <p className="rounded-xl mt-4 border p-6 text-sm text-muted-foreground">
             Nenhuma foto nesta visita.
           </p>
         )}

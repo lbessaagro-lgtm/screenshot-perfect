@@ -12,19 +12,19 @@ type Aba = (typeof ABAS)[number];
 
 const TABS: Record<Aba, { label: string; hint: string; empty: string }> = {
   preparing: {
-    label: "Em preparo na revenda",
-    hint: "Pedidos confirmados que a revenda ainda está aprovando ou separando. Não há nada para você fazer agora.",
-    empty: "Nenhum pedido em preparo. Os pedidos nascem quando você aceita uma proposta.",
+    label: "Em preparo",
+    hint: "Pedidos confirmados, em aprovação ou separação na revenda. Nenhuma ação necessária.",
+    empty: "Nenhum pedido em preparo.",
   },
   receiving: {
-    label: "Para receber",
-    hint: "Pedidos enviados, liberados para retirada ou com parte ainda por chegar. Confirme o que você recebeu.",
-    empty: "Nenhum pedido esperando a confirmação de recebimento.",
+    label: "Recebimento pendente",
+    hint: "Pedidos enviados, liberados para retirada ou com saldo a receber. Confirme o que foi recebido.",
+    empty: "Nenhum recebimento pendente.",
   },
   received: {
     label: "Recebidos",
-    hint: "Pedidos em que você já confirmou o recebimento de tudo.",
-    empty: "Nenhum pedido totalmente recebido ainda.",
+    hint: "Pedidos com recebimento total confirmado.",
+    empty: "Nenhum pedido recebido.",
   },
   cancelled: {
     label: "Cancelados",
@@ -40,13 +40,13 @@ export const Route = createFileRoute("/_authenticated/produtor/pedidos")({
   },
   head: () => ({
     meta: [
-      { title: "Meus pedidos — WeFarm" },
+      { title: "Pedidos — WeFarm" },
       {
         name: "description",
         content:
           "Seus pedidos separados por situação: em preparo, para receber, recebidos e cancelados.",
       },
-      { property: "og:title", content: "Meus pedidos — WeFarm" },
+      { property: "og:title", content: "Pedidos — WeFarm" },
       {
         property: "og:description",
         content: "Acompanhe a entrega de cada pedido e confirme o que chegou.",
@@ -70,8 +70,8 @@ function ProducerOrders() {
   return (
     <div className="space-y-3">
       <PageHeader
-        trail={[{ label: "Compras", to: "/produtor" }, { label: "Meus pedidos" }]}
-        title="Meus pedidos"
+        trail={[{ label: "Compras", to: "/produtor" }, { label: "Pedidos" }]}
+        title="Pedidos"
         summary="Cada aba mostra uma situação."
       />
       <TabBar<Aba>

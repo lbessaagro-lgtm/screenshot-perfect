@@ -74,7 +74,7 @@ export function OrderDetails({
             audience === "produtor"
               ? [
                   { label: "Compras", to: "/produtor" },
-                  { label: "Meus pedidos", to: "/produtor/pedidos" },
+                  { label: "Pedidos", to: "/produtor/pedidos" },
                   { label: "Pedido" },
                 ]
               : [
@@ -107,7 +107,7 @@ export function OrderDetails({
       ) : null}
 
       <section
-        className="grid gap-px border bg-border sm:grid-cols-2 lg:grid-cols-4"
+        className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-4"
         aria-label="Resumo do pedido"
       >
         {[
@@ -124,7 +124,7 @@ export function OrderDetails({
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="border bg-card p-5">
+        <div className="rounded-xl border bg-card p-5">
           <h2 className="text-base font-semibold">Destino registrado no pedido</h2>
           <p className="mt-3 text-sm text-muted-foreground">
             <span className="font-medium text-foreground">
@@ -152,7 +152,7 @@ export function OrderDetails({
             {order.city}/{order.state}
           </p>
         </div>
-        <div className="border bg-card p-5">
+        <div className="rounded-xl border bg-card p-5">
           <h2 className="text-base font-semibold">Condições preservadas</h2>
           <p className="mt-3 text-sm text-muted-foreground">
             Os produtos, preços, pagamento e destino abaixo são os mesmos da proposta aceita.
@@ -169,7 +169,7 @@ export function OrderDetails({
         <ApprovalForm order={order} />
       ) : null}
       {pendingApproval && !(audience === "empresa" && canApprove) ? (
-        <p className="border bg-secondary p-4 text-sm text-secondary-foreground">
+        <p className="rounded-xl border bg-secondary p-4 text-sm text-secondary-foreground">
           {audience === "produtor"
             ? "A revenda está conferindo o pedido. Assim que a gestão aprovar, ele segue para a separação."
             : "Este pedido aguarda a aprovação da gestão antes de seguir para a logística."}
@@ -181,7 +181,7 @@ export function OrderDetails({
         </p>
       ) : null}
       {order.approval_status === "recusado" ? (
-        <p className="border border-destructive p-4 text-sm">
+        <p className="rounded-xl border border-destructive p-4 text-sm">
           <strong>Pedido recusado pela gestão da revenda.</strong>
           {order.approval_note ? ` Motivo: ${order.approval_note}` : ""}
         </p>
@@ -211,7 +211,7 @@ export function OrderDetails({
             </p>
           )}
         </div>
-        <div className="mt-4 overflow-x-auto border bg-card">
+        <div className="mt-4 overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[680px] border-collapse text-sm">
             <thead>
               <tr className="border-b bg-secondary text-left">
@@ -283,7 +283,7 @@ export function OrderDetails({
       {audience === "produtor" &&
       !pendingApproval &&
       (order.status === "confirmado" || order.status === "em_separacao") ? (
-        <p className="border bg-secondary p-4 text-sm text-secondary-foreground">
+        <p className="rounded-xl border bg-secondary p-4 text-sm text-secondary-foreground">
           Quando a revenda informar o envio ou liberar a retirada, você poderá registrar aqui as
           quantidades recebidas.
         </p>
@@ -297,7 +297,7 @@ export function OrderDetails({
           </h2>
           <ul className="mt-4 space-y-3">
             {receipts.map((receipt) => (
-              <li key={receipt.id} className="border bg-card p-5">
+              <li key={receipt.id} className="rounded-xl border bg-card p-5">
                 <p className="font-semibold">{formatDateTime(receipt.received_at)}</p>
                 <ul className="mt-2 space-y-1 text-sm">
                   {receipt.order_receipt_items.map((received) => {
@@ -363,7 +363,7 @@ function OrderProgress({
     status === "confirmado" ? 0 : status === "em_separacao" ? 1 : status === "entregue" ? 3 : 2;
 
   return (
-    <ol className="grid grid-cols-4 border bg-card" aria-label="Andamento do pedido">
+    <ol className="rounded-xl grid grid-cols-4 border bg-card" aria-label="Andamento do pedido">
       {steps.map((step, index) => {
         const reached = index <= current;
         return (
@@ -452,7 +452,10 @@ function ApprovalForm({ order }: { order: OrderDetail }) {
     decide.mutate(approve);
   }
   return (
-    <section className="border border-primary bg-accent/50 p-5" aria-labelledby="aprovar-pedido">
+    <section
+      className="rounded-xl border border-primary bg-accent/50 p-5"
+      aria-labelledby="aprovar-pedido"
+    >
       <h2 id="aprovar-pedido" className="text-lg font-semibold">
         Aprovação da gestão
       </h2>
@@ -519,7 +522,7 @@ function CompanyStatusForm({ order }: { order: OrderDetail }) {
   if (options.length === 0) return null;
   return (
     <form
-      className="border bg-secondary p-5"
+      className="rounded-xl border bg-secondary p-5"
       onSubmit={(event) => {
         event.preventDefault();
         update.mutate();
@@ -620,7 +623,7 @@ function ReceiptForm({ order, progress }: { order: OrderDetail; progress: Progre
   return (
     <form
       onSubmit={handleSubmit}
-      className="border border-primary bg-accent/50 p-5"
+      className="rounded-xl border border-primary bg-accent/50 p-5"
       aria-labelledby="registrar-recebimento"
     >
       <h2 id="registrar-recebimento" className="text-lg font-semibold">

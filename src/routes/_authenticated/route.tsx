@@ -6,9 +6,10 @@ import {
   redirect,
   useLocation,
   useNavigate,
+  useRouterState,
 } from "@tanstack/react-router";
-import { Bot, Check, ChevronDown, LogOut, Menu } from "lucide-react";
-import { useLayoutEffect, useState } from "react";
+import { Bot, Check, ChevronsUpDown, LogOut, Mail, Menu, Settings } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { AppSidebar } from "@/components/AppSidebar";
 import { Logo } from "@/components/brand/Logo";
@@ -18,17 +19,12 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  PROFILE_LABELS,
-  canOpenPath,
-  homeOf,
-  moduleOfPath,
-  type Profile,
-} from "@/lib/profiles";
+import { PROFILE_LABELS, canOpenPath, homeOf, moduleOfPath, type Profile } from "@/lib/profiles";
 import { pendingInvitationsQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { accessQuery, activeProfile, chooseProfile, useWorkspace } from "@/lib/workspace";
@@ -68,7 +64,7 @@ function EnvironmentSwitch() {
   if (!profile) return null;
   if (profiles.length < 2)
     return (
-      <span className="hidden text-sm text-muted-foreground sm:block">
+      <span className="hidden rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground sm:block">
         {PROFILE_LABELS[profile]}
       </span>
     );
@@ -81,7 +77,7 @@ function EnvironmentSwitch() {
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" aria-label={`Ambiente: ${PROFILE_LABELS[profile]}`}>
           {PROFILE_LABELS[profile]}
-          <ChevronDown aria-hidden="true" />
+          <ChevronsUpDown className="text-muted-foreground" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -131,6 +127,21 @@ function AppShell() {
     });
   }
 
+  // Each screen fades in over a few pixels; the wrapper is not remounted, so nothing loses state.
+  const page = useRef<HTMLDivElement>(null);
+  // The resolved location changes only once the next screen is ready to show.
+  const pathname = useRouterState({ select: (state) => state.resolvedLocation?.pathname });
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    page.current?.animate(
+      [
+        { opacity: 0, transform: "translateY(6px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 260, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)" },
+    );
+  }, [pathname]);
+
   async function handleSignOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -140,12 +151,12 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b bg-card px-3 lg:px-4">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/85 px-3 backdrop-blur-md lg:px-4">
         {profile ? (
           <>
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="lg:hidden" aria-label="Abrir menu">
+                <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Abrir menu">
                   <Menu aria-hidden="true" />
                 </Button>
               </SheetTrigger>
@@ -174,20 +185,57 @@ function AppShell() {
         <Link to="/" aria-label="WeFarm, página inicial" className="w-fit shrink-0">
           <Logo compact />
         </Link>
-        <div className="ml-auto flex min-w-0 items-center gap-3">
-          {invitations?.length ? (
-            <Link to="/conta" className="text-sm font-medium underline underline-offset-2">
-              {invitations.length === 1 ? "1 convite" : `${invitations.length} convites`}
-            </Link>
-          ) : null}
+        <div className="ml-auto flex min-w-0 items-center gap-2">
           <EnvironmentSwitch />
-          <span className="hidden max-w-56 truncate text-sm text-muted-foreground md:block">
-            {user.email}
-          </span>
-          <Button variant="outline" size="sm" onClick={handleSignOut}>
-            <LogOut aria-hidden="true" />
-            Sair
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={
+                  invitations?.length
+                    ? `Conta de ${user.email}, ${invitations.length} convite(s) pendente(s)`
+                    : `Conta de ${user.email}`
+                }
+                className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border bg-muted text-sm font-medium uppercase shadow-xs hover:border-foreground/25 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:outline-hidden"
+              >
+                {user.email.slice(0, 1) || "?"}
+                {invitations?.length ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-background bg-caution"
+                  />
+                ) : null}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuLabel className="font-normal">
+                <span className="block text-xs text-muted-foreground">Conectado como</span>
+                <span className="block truncate text-sm font-medium">{user.email}</span>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {invitations?.length ? (
+                <DropdownMenuItem asChild>
+                  <Link to="/conta">
+                    <Mail aria-hidden="true" />
+                    {invitations.length === 1
+                      ? "1 convite pendente"
+                      : `${invitations.length} convites pendentes`}
+                  </Link>
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem asChild>
+                <Link to="/conta">
+                  <Settings aria-hidden="true" />
+                  Configurações
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => void handleSignOut()}>
+                <LogOut aria-hidden="true" />
+                Sair
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
       <div className="flex">
@@ -196,8 +244,8 @@ function AppShell() {
           // pointer or the keyboard focus is on a collapsed menu, so the content never jumps.
           <div
             className={cn(
-              "sticky top-[52px] z-20 hidden h-[calc(100dvh-52px)] shrink-0 transition-[width] duration-300 ease-out motion-reduce:transition-none lg:block",
-              collapsed ? "w-[52px]" : "w-[220px]",
+              "sticky top-14 z-20 hidden h-[calc(100dvh-3.5rem)] shrink-0 transition-[width] duration-300 ease-out motion-reduce:transition-none lg:block",
+              collapsed ? "w-[52px]" : "w-[240px]",
             )}
           >
             <aside
@@ -207,16 +255,18 @@ function AppShell() {
               onBlur={() => setPeek(false)}
               className={cn(
                 "absolute inset-y-0 left-0 overflow-x-hidden overflow-y-auto border-r border-sidebar-border bg-sidebar transition-[width,box-shadow] duration-300 ease-out motion-reduce:transition-none",
-                collapsed && !peek ? "w-[52px]" : "w-[220px]",
-                collapsed && peek && "shadow-xl",
+                collapsed && !peek ? "w-[52px]" : "w-[240px]",
+                collapsed && peek && "shadow-raised",
               )}
             >
               <AppSidebar collapsed={collapsed && !peek} />
             </aside>
           </div>
         ) : null}
-        <main className="min-w-0 flex-1 px-4 py-4 lg:px-5">
-          <Outlet />
+        <main className="min-w-0 flex-1 px-4 py-4 lg:px-8">
+          <div ref={page} className="mx-auto w-full max-w-[1400px]">
+            <Outlet />
+          </div>
         </main>
       </div>
       {showAssistant ? (

@@ -107,14 +107,14 @@ export type NavItem = {
 
 /** Every environment has the assistant; what it can see and prepare follows the environment. */
 const ASSISTANT: NavItem = { module: "assistente", label: "Meu Assistente", group: "Ajuda" };
-const ACCOUNT: NavItem = { module: "conta", label: "Configurações pessoais", group: "Conta" };
+const ACCOUNT: NavItem = { module: "conta", label: "Configurações", group: "Conta" };
 
 export const NAVIGATION: Record<Profile, NavItem[]> = {
   produtor: [
     { module: "compras", label: "Painel de compras", group: "Compras" },
     { module: "nova-cotacao", label: "Nova cotação", group: "Compras" },
-    { module: "cotacoes", label: "Minhas cotações", group: "Compras" },
-    { module: "compras-pedidos", label: "Meus pedidos", group: "Compras" },
+    { module: "cotacoes", label: "Cotações", group: "Compras" },
+    { module: "compras-pedidos", label: "Pedidos", group: "Compras" },
     { module: "estoque", label: "Estoque", group: "Fazenda" },
     { module: "propriedades", label: "Propriedades", group: "Fazenda" },
     ASSISTANT,
@@ -136,7 +136,7 @@ export const NAVIGATION: Record<Profile, NavItem[]> = {
     { module: "equipe", label: "Gestão da equipe", group: "Administração" },
     {
       module: "configuracoes",
-      label: "Configurações",
+      label: "Configurações da empresa",
       group: "Administração",
       needs: ["regioes", "visitas"],
     },

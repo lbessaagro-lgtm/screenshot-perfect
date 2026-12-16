@@ -141,13 +141,13 @@ export async function prepareTurn(db: Db, userId: string, input: TurnInput): Pro
 
 const SCREENS: Record<Profile, string> = {
   produtor:
-    "Painel de compras, Nova cotação, Minhas cotações, Meus pedidos, Estoque, Propriedades e Configurações pessoais",
-  rtv: "Painel comercial, Minha carteira, Visitas de campo e Configurações pessoais",
+    "Painel de compras, Nova cotação, Cotações, Pedidos, Estoque, Propriedades e Configurações",
+  rtv: "Painel comercial, Minha carteira, Visitas de campo e Configurações",
   gerente:
     "Visão geral, Carteira de clientes, Agenda e visitas, Pedidos da revenda, Catálogo comercial, Gestão da equipe e Configurações",
   revenda:
     "Painel da revenda, Clientes, Pedidos e logística, Catálogo comercial, Equipe e Configurações da empresa",
-  logistica: "Pedidos e logística e Configurações pessoais",
+  logistica: "Pedidos e logística e Configurações",
 };
 
 function instructions(ctx: AssistantContext, name: string, nowLocal: string) {

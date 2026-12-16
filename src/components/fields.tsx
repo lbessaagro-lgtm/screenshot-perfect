@@ -6,7 +6,7 @@ import { UFS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export const selectClass =
-  "h-9 w-full rounded-sm border border-input bg-card px-2.5 text-base focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring md:text-sm";
+  "h-9 w-full cursor-pointer rounded-md border border-input bg-card px-2.5 text-base shadow-xs hover:border-foreground/30 focus-visible:border-ring focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/15 disabled:bg-muted md:text-sm";
 
 export function UfSelect({
   value,

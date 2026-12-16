@@ -14,23 +14,23 @@ const ABAS = ["recebendo", "decidir", "aceita", "encerrada"] as const;
 
 const TABS: Record<RequestStage, { label: string; hint: string; empty: string }> = {
   recebendo: {
-    label: "Recebendo respostas",
-    hint: "O prazo de resposta ainda está aberto. As revendas podem enviar propostas e você já pode aceitar uma.",
+    label: "Abertas",
+    hint: "Prazo de resposta em aberto. As revendas ainda podem enviar propostas e você já pode aceitar uma.",
     empty: "Nenhuma cotação com prazo de resposta aberto.",
   },
   decidir: {
-    label: "Aguardando sua escolha",
-    hint: "O prazo de resposta terminou e há propostas válidas. Compare e aceite uma para virar pedido.",
-    empty: "Nenhuma cotação esperando a sua escolha.",
+    label: "Em análise",
+    hint: "Prazo de resposta encerrado, com propostas válidas. Compare e aceite uma para gerar o pedido.",
+    empty: "Nenhuma cotação aguardando análise.",
   },
   aceita: {
     label: "Aceitas",
-    hint: "Cotações em que você aceitou uma proposta. Cada uma gerou um pedido em Meus pedidos.",
+    hint: "Cotações com proposta aceita. Cada uma gerou um pedido.",
     empty: "Você ainda não aceitou nenhuma proposta.",
   },
   encerrada: {
     label: "Encerradas",
-    hint: "Cotações canceladas ou que terminaram o prazo sem proposta válida. Para tentar de novo, solicite uma nova cotação.",
+    hint: "Cotações canceladas ou encerradas sem proposta válida.",
     empty: "Nenhuma cotação encerrada.",
   },
 };
@@ -42,13 +42,12 @@ export const Route = createFileRoute("/_authenticated/produtor/cotacoes")({
   },
   head: () => ({
     meta: [
-      { title: "Minhas cotações — WeFarm" },
+      { title: "Cotações — WeFarm" },
       {
         name: "description",
-        content:
-          "Suas cotações separadas por situação: recebendo respostas, para escolher, aceitas e encerradas.",
+        content: "Cotações por situação: abertas, em análise, aceitas e encerradas.",
       },
-      { property: "og:title", content: "Minhas cotações — WeFarm" },
+      { property: "og:title", content: "Cotações — WeFarm" },
       {
         property: "og:description",
         content: "Acompanhe cada cotação de insumos pela situação em que ela está.",
@@ -88,8 +87,8 @@ function ProducerRequests() {
   return (
     <div className="space-y-3">
       <PageHeader
-        trail={[{ label: "Compras", to: "/produtor" }, { label: "Minhas cotações" }]}
-        title="Minhas cotações"
+        trail={[{ label: "Compras", to: "/produtor" }, { label: "Cotações" }]}
+        title="Cotações"
         summary="Cada aba mostra uma situação."
         actions={
           <Button asChild>

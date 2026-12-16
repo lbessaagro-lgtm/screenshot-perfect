@@ -198,7 +198,7 @@ function CompanyVisits({
         }
       />
       {!schedulable.length ? (
-        <p className="border p-6 text-sm text-muted-foreground">
+        <p className="rounded-xl border p-6 text-sm text-muted-foreground">
           {canManage
             ? "Para agendar visitas, adicione produtores à carteira de clientes."
             : "Você agenda visitas para os clientes da sua carteira. A gestão define os responsáveis."}{" "}

@@ -161,8 +161,8 @@ const clean = (term: string) => term.replace(/[,()%*\\]/g, " ").trim();
 const qty = (value: number, unit: string) => `${formatQty(value)} ${unit}`;
 
 const REQUEST_STAGE = {
-  recebendo: "Recebendo respostas",
-  decidir: "Aguardando sua escolha",
+  recebendo: "Aberta, recebendo respostas",
+  decidir: "Aguardando sua análise",
   aceita: "Aceita",
   encerrada: "Encerrada",
 } as const;
@@ -344,7 +344,7 @@ const TOOLS: AssistantTool[] = [
           menor_total: companyName(ranking.lowestTotalId),
           menor_total_cobrindo_tudo: companyName(ranking.lowestCompleteId),
           onde_escolher:
-            "A escolha da proposta é feita pelo produtor na tela da cotação, em Minhas cotações.",
+            "A escolha da proposta é feita pelo produtor na tela da cotação, em Cotações.",
         },
       };
     },

@@ -20,7 +20,7 @@ export function requestSituation(request: MyRequest, acceptable: number) {
   if (request.status === "aceita") return "Proposta aceita";
   if (request.status === "cancelada") return "Cancelada";
   if (left > 0) return `Respostas por mais ${left} h`;
-  return acceptable > 0 ? "Aguardando sua escolha" : "Encerrada sem proposta";
+  return acceptable > 0 ? "Aguardando sua análise" : "Encerrada sem proposta";
 }
 
 /** One list of the producer's quote requests; the caller decides which situation it shows. */

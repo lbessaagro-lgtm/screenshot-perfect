@@ -64,7 +64,7 @@ export function AppSidebar({
           aria-label="Meu Assistente"
           title={collapsed ? "Meu Assistente" : undefined}
           className={cn(
-            "flex h-12 items-center gap-2.5 overflow-hidden rounded-[4px] pr-2 pl-[2px] transition-colors duration-200 hover:bg-sidebar-accent/70 focus-visible:bg-sidebar-accent focus-visible:outline-hidden",
+            "flex h-12 items-center gap-2.5 overflow-hidden rounded-md pr-2 pl-[2px] hover:bg-sidebar-accent/70 focus-visible:bg-sidebar-accent focus-visible:outline-hidden",
             current === "assistente" && "bg-sidebar-accent",
           )}
         >
@@ -94,7 +94,7 @@ export function AppSidebar({
           <p
             aria-hidden={collapsed}
             className={cn(
-              "overflow-hidden px-2.5 text-[11px] leading-4 font-medium tracking-[0.08em] whitespace-nowrap text-sidebar-foreground/70 uppercase transition-all duration-300 ease-out",
+              "overflow-hidden px-2.5 text-xs leading-4 font-medium whitespace-nowrap text-sidebar-foreground/70 transition-all duration-300 ease-out",
               collapsed ? "h-0 opacity-0" : "h-6 opacity-100",
             )}
           >
@@ -115,14 +115,14 @@ export function AppSidebar({
                       aria-label={collapsed ? item.label : undefined}
                       title={collapsed ? item.label : undefined}
                       className={cn(
-                        "relative flex h-9 items-center gap-2.5 overflow-hidden rounded-[4px] pr-2 pl-[9.5px] text-[14px] leading-5 text-sidebar-foreground transition-colors duration-200 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:outline-hidden",
+                        "relative flex h-9 items-center gap-2.5 overflow-hidden rounded-md pr-2 pl-[9.5px] text-sm text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:outline-hidden",
                         active &&
                           "bg-sidebar-accent font-medium text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-[2px] before:rounded-full before:bg-sidebar-primary",
                       )}
                     >
                       <Icon
                         className="size-[17px] shrink-0"
-                        strokeWidth={1.75}
+                        strokeWidth={1.6}
                         aria-hidden="true"
                       />
                       <span

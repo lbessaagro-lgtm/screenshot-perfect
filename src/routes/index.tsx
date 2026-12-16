@@ -222,9 +222,9 @@ function Index() {
           {/* The photo is part of the page: it fades into the white on the left and below. */}
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 right-0 -z-20 w-full [mask-image:linear-gradient(to_bottom,black_55%,transparent)] lg:w-[68%]"
+            className="absolute inset-y-0 right-0 -z-20 w-full [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"
           >
-            <div className="absolute inset-0 lg:[mask-image:linear-gradient(to_right,transparent,black_42%)]">
+            <div className="absolute inset-0 lg:[mask-image:linear-gradient(to_right,transparent,rgba(0,0,0,0.35)_25%,rgba(0,0,0,0.7)_48%,black_72%)]">
               <img
                 src={heroAsset.url}
                 alt=""

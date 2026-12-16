@@ -87,10 +87,10 @@ function CheckList({ items }: { items: string[] }) {
 function GlassBubble({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useCursorDepth<HTMLDivElement>();
   return (
-    <div ref={ref} className={`group/bubble ${className}`}>
+    <div ref={ref} className={`group/bubble h-full ${className}`}>
       <div
         data-testid="landscape-bubble"
-        className="rounded-[2rem] border border-background/65 bg-background/40 p-6 shadow-soft backdrop-blur-xl transition-transform duration-300 ease-out motion-safe:group-hover/bubble:scale-[1.008] sm:p-8"
+        className="h-full rounded-[2rem] border border-background/65 bg-background/40 p-6 shadow-soft backdrop-blur-xl transition-transform duration-300 ease-out motion-safe:group-hover/bubble:scale-[1.008] sm:p-8"
         style={depth(4)}
       >
         {children}
@@ -108,7 +108,7 @@ function ComparisonPreview() {
   const cols = "grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3";
   return (
     <div
-      className="overflow-hidden rounded-[2rem] border border-background/65 bg-background/45 text-sm shadow-soft backdrop-blur-xl"
+      className="flex h-full flex-col overflow-hidden rounded-[2rem] border border-background/65 bg-background/45 text-sm shadow-soft backdrop-blur-xl"
       aria-label="Exemplo ilustrativo de comparação"
     >
       <div className="flex items-start justify-between gap-3 px-4 pt-5 sm:px-5">
@@ -482,7 +482,7 @@ function Index() {
             <div className="absolute inset-0 bg-linear-to-b from-background/60 via-background/20 to-background/15" />
           </div>
           <section id="comparacao" className="relative scroll-mt-20">
-            <Reveal className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16">
+            <Reveal className="mx-auto grid max-w-7xl items-stretch gap-8 px-4 pt-20 pb-8 sm:px-6 sm:pt-24 lg:grid-cols-2">
               <GlassBubble>
                 <h2 className={sectionTitle}>Compare antes de fechar.</h2>
                 <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
@@ -503,33 +503,39 @@ function Index() {
                   </Link>
                 </Button>
               </GlassBubble>
-              <div className="will-change-transform" style={depth(-4)}>
+              <div className="h-full will-change-transform" style={depth(-4)}>
                 <ComparisonPreview />
               </div>
             </Reveal>
           </section>
 
           <section id="revendas" className="relative scroll-mt-20">
-            <Reveal className="mx-auto grid max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:pt-8 lg:pb-28">
-              <GlassBubble className="lg:col-start-2">
-                <h2 className={sectionTitle}>Receba pedidos da sua região.</h2>
-                <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
-                  Cadastre a sua revenda e os municípios e estados atendidos. Sua equipe passa a
-                  receber as cotações desses lugares.
-                </p>
-                <CheckList
-                  items={[
-                    "As solicitações da sua região chegam direto à sua equipe.",
-                    "Responda com produto, quantidade, preço e condições.",
-                    "Cada empresa vê apenas a própria proposta.",
-                  ]}
-                />
-                <Button asChild size="lg" variant="outline" className="mt-8">
-                  <Link to="/auth" search={{ destino: "empresa" }}>
-                    Cadastrar minha empresa
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
-                </Button>
+            <Reveal className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:pb-28">
+              <GlassBubble>
+                <div className="grid gap-x-12 lg:grid-cols-2">
+                  <div>
+                    <h2 className={sectionTitle}>Receba pedidos da sua região.</h2>
+                    <p className="mt-5 max-w-lg text-lg leading-7 text-muted-foreground">
+                      Cadastre a sua revenda e os municípios e estados atendidos. Sua equipe passa a
+                      receber as cotações desses lugares.
+                    </p>
+                  </div>
+                  <div className="lg:row-span-2 [&>ul]:lg:mt-0">
+                    <CheckList
+                      items={[
+                        "As solicitações da sua região chegam direto à sua equipe.",
+                        "Responda com produto, quantidade, preço e condições.",
+                        "Cada empresa vê apenas a própria proposta.",
+                      ]}
+                    />
+                  </div>
+                  <Button asChild size="lg" variant="outline" className="mt-8 w-fit">
+                    <Link to="/auth" search={{ destino: "empresa" }}>
+                      Cadastrar minha empresa
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </div>
               </GlassBubble>
             </Reveal>
           </section>

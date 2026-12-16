@@ -95,48 +95,74 @@ function CheckList({ items }: { items: string[] }) {
 
 function ComparisonPreview() {
   const rows = [
-    { item: "dna Cana Nutri · 400 L", a: "R$ 38,90", b: "R$ 36,40" },
-    { item: "dna G4 · 200 L", a: "R$ 52,00", b: null },
-    { item: "dna Aderence Reduce · 40 L", a: "R$ 61,50", b: "R$ 64,00" },
+    { item: "dna Cana Nutri", detail: "400 L", a: "R$ 38,90", b: "R$ 36,40" },
+    { item: "dna G4", detail: "200 L", a: "R$ 52,00", b: null },
+    { item: "dna Aderence Reduce", detail: "40 L", a: "R$ 61,50", b: "R$ 64,00" },
   ];
-  const cols = "grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3";
+  const cols = "grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3";
   return (
     <div
       className="overflow-hidden rounded-2xl border bg-card text-sm shadow-raised"
       aria-label="Exemplo ilustrativo de comparação"
     >
-      <div className="flex items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5">
-        <p className="font-medium">Análise de propostas</p>
-        <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">
+      <div className="flex items-start justify-between gap-3 px-4 pt-5 sm:px-5">
+        <div>
+          <p className="font-medium">Análise de propostas</p>
+          <p className="mt-1 text-xs text-muted-foreground">3 produtos · 2 revendas</p>
+        </div>
+        <span className="rounded-full border px-2.5 py-1 text-xs whitespace-nowrap text-muted-foreground">
           Exemplo ilustrativo
         </span>
       </div>
-      <div
-        className={`${cols} bg-muted px-4 py-2.5 sm:px-5 text-[13px] font-medium text-muted-foreground`}
-      >
-        <span>Produto</span>
-        <span>Revenda A</span>
-        <span>Revenda B</span>
-      </div>
-      {rows.map((r) => (
-        <div key={r.item} className={`${cols} border-t px-4 py-3 sm:px-5`}>
-          <span className="min-w-0 truncate">{r.item}</span>
-          <span className="tabular-nums">{r.a}</span>
-          {r.b ? (
-            <span className="tabular-nums">{r.b}</span>
-          ) : (
-            <span className="w-fit rounded-full bg-warning px-2 py-0.5 text-xs whitespace-nowrap font-medium text-warning-foreground">
-              Não ofertado
-            </span>
-          )}
+
+      <div className="grid grid-cols-2 gap-3 px-4 py-5 sm:px-5">
+        <div className="rounded-xl border bg-background p-4">
+          <p className="text-xs font-medium text-muted-foreground">Revenda A</p>
+          <p className="mt-3 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+            Total com frete
+          </p>
+          <p className="mt-1 text-lg font-semibold tracking-[-0.02em] tabular-nums sm:text-xl">
+            R$ 28.720,00
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">3 de 3 produtos</p>
         </div>
-      ))}
-      <div className={`${cols} border-t px-4 py-4 sm:px-5`}>
-        <span className="font-medium">Total com frete</span>
-        <span className="text-sm font-semibold tabular-nums sm:text-base">R$ 28.720,00</span>
-        <span className="text-sm font-semibold tabular-nums sm:text-base">R$ 17.120,00</span>
+        <div className="relative rounded-xl border-primary/25 bg-primary/5 p-4">
+          <p className="text-xs font-medium whitespace-nowrap text-primary">Revenda B</p>
+          <span className="absolute -top-2.5 right-3 rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium whitespace-nowrap text-primary-foreground">
+            Menor total
+          </span>
+          <p className="mt-3 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+            Total com frete
+          </p>
+          <p className="mt-1 text-lg font-semibold tracking-[-0.02em] text-primary tabular-nums sm:text-xl">
+            R$ 17.120,00
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">2 de 3 produtos</p>
+        </div>
       </div>
-      <p className="flex gap-2.5 border-t bg-muted px-4 py-3 sm:px-5 text-[13px] leading-5 text-muted-foreground">
+
+      <div className="border-t">
+        <div className={`${cols} px-4 py-2.5 text-xs font-medium text-muted-foreground sm:px-5`}>
+          <span>Produto</span>
+          <span>Revenda A</span>
+          <span>Revenda B</span>
+        </div>
+        {rows.map((r) => (
+          <div key={r.item} className={`${cols} border-t px-4 py-3.5 sm:px-5`}>
+            <span className="min-w-0">
+              <span className="block text-[13px] leading-5">{r.item}</span>
+              <span className="block text-xs text-muted-foreground">{r.detail}</span>
+            </span>
+            <span className="text-[13px] tabular-nums">{r.a}</span>
+            {r.b ? (
+              <span className="text-[13px] font-medium tabular-nums">{r.b}</span>
+            ) : (
+              <span className="text-xs text-muted-foreground">Não ofertado</span>
+            )}
+          </div>
+        ))}
+      </div>
+      <p className="flex gap-2.5 border-t bg-muted/70 px-4 py-3.5 text-[13px] leading-5 text-muted-foreground sm:px-5">
         <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-caution" aria-hidden="true" />A
         Revenda B tem o menor total, mas deixou um produto de fora.
       </p>
@@ -287,7 +313,7 @@ function Index() {
           {/* The same landscape carries the introduction into the ordering flow, without a white break. */}
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 -z-20 h-[1120px] [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_76%,transparent)] lg:h-[900px]"
+            className="absolute inset-x-0 top-0 -z-20 h-[1800px] [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_82%,transparent)] lg:h-[1250px]"
           >
             <img
               src={ceuAsset.url}
@@ -300,7 +326,7 @@ function Index() {
           </div>
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 -z-10 h-[1120px] bg-linear-to-b from-background via-background/55 via-45% to-muted lg:h-[900px]"
+            className="absolute inset-x-0 top-0 -z-10 h-[1800px] bg-linear-to-b from-background via-background/55 via-45% to-muted lg:h-[1250px]"
           />
           <Reveal className="mx-auto grid max-w-7xl gap-10 px-4 pt-10 pb-28 sm:px-6 sm:pb-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:pt-14 lg:pb-32">
             <div>
@@ -313,7 +339,7 @@ function Index() {
                 compra uma única vez; as empresas da região respondem com preço, frete e condições.
               </p>
             </div>
-            <dl className="self-start rounded-2xl border bg-background/70 px-6 shadow-soft backdrop-blur-md">
+            <dl className="self-start rounded-2xl border border-background/70 bg-background/35 px-6 shadow-soft backdrop-blur-xl">
               {PRINCIPLES.map((p, i) => (
                 <div key={p.title} className={i ? "border-t py-5" : "py-5"}>
                   <dt className="font-medium">{p.title}</dt>
@@ -333,8 +359,8 @@ function Index() {
                 Do pedido ao recebimento, em um só lugar.
               </h2>
             </Reveal>
-            <Reveal className="mt-12 grid gap-px overflow-hidden rounded-2xl border bg-border shadow-xs md:grid-cols-3">
-              <article className="group flex flex-col bg-card">
+            <Reveal className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-background/60 bg-background/40 shadow-soft backdrop-blur-xl md:grid-cols-3">
+              <article className="group flex flex-col bg-card/35 backdrop-blur-xl">
                 <div className="overflow-hidden">
                   <img
                     src={produtorAsset.url}
@@ -360,7 +386,7 @@ function Index() {
                   </Link>
                 </div>
               </article>
-              <article className="group flex flex-col bg-card">
+              <article className="group flex flex-col bg-card/35 backdrop-blur-xl">
                 <div className="overflow-hidden">
                   <img
                     src={revendaAsset.url}
@@ -386,7 +412,7 @@ function Index() {
                   </Link>
                 </div>
               </article>
-              <article className="group flex flex-col bg-card">
+              <article className="group flex flex-col bg-card/35 backdrop-blur-xl">
                 <div className="overflow-hidden">
                   <img
                     src={entregaAsset.url}

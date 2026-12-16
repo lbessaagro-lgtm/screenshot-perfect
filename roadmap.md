@@ -24,6 +24,8 @@
 
 ## Próximos
 
+- Assistente de IA para todos os perfis: texto ou áudio transcrito, consultas por perfil, ações só após confirmação, várias conversas (em construção)
+
 - Módulos da matriz de perfis ainda não construídos: Fornecedores, Histórico de compras, Conversas, Relatórios, Desempenho comercial e Entregas
 - Agrupar ações secundárias em “Outras ações” e reorganizar o miolo das telas de detalhe (cotação, pedido, visita)
 

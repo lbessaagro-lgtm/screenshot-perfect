@@ -85,6 +85,7 @@ describe("módulos por perfil", () => {
       "painel",
       "clientes",
       "visitas",
+      "assistente",
       "conta",
     ]);
     for (const path of [

@@ -58,6 +58,7 @@ export type ModuleKey =
   | "catalogo"
   | "equipe"
   | "configuracoes"
+  | "assistente"
   | "conta";
 
 export type ModulePath =
@@ -74,6 +75,7 @@ export type ModulePath =
   | "/empresa/catalogo"
   | "/empresa/equipe"
   | "/empresa/configuracoes"
+  | "/assistente"
   | "/conta";
 
 /** Where each module lives; `also` lists the detail screens that belong to it. */
@@ -91,6 +93,7 @@ export const MODULE_PATHS: Record<ModuleKey, { to: ModulePath; also?: string[] }
   catalogo: { to: "/empresa/catalogo" },
   equipe: { to: "/empresa/equipe" },
   configuracoes: { to: "/empresa/configuracoes" },
+  assistente: { to: "/assistente", also: ["/assistente/"] },
   conta: { to: "/conta" },
 };
 
@@ -102,6 +105,8 @@ export type NavItem = {
   needs?: PermissionKey[];
 };
 
+/** Every environment has the assistant; what it can see and prepare follows the environment. */
+const ASSISTANT: NavItem = { module: "assistente", label: "Assistente", group: "Ajuda" };
 const ACCOUNT: NavItem = { module: "conta", label: "Configurações pessoais", group: "Conta" };
 
 export const NAVIGATION: Record<Profile, NavItem[]> = {
@@ -112,12 +117,14 @@ export const NAVIGATION: Record<Profile, NavItem[]> = {
     { module: "compras-pedidos", label: "Meus pedidos", group: "Compras" },
     { module: "estoque", label: "Estoque", group: "Fazenda" },
     { module: "propriedades", label: "Propriedades", group: "Fazenda" },
+    ASSISTANT,
     ACCOUNT,
   ],
   rtv: [
     { module: "painel", label: "Painel comercial", group: "Comercial" },
     { module: "clientes", label: "Minha carteira", group: "Comercial" },
     { module: "visitas", label: "Visitas de campo", group: "Comercial" },
+    ASSISTANT,
     ACCOUNT,
   ],
   gerente: [
@@ -133,6 +140,7 @@ export const NAVIGATION: Record<Profile, NavItem[]> = {
       group: "Administração",
       needs: ["regioes", "visitas"],
     },
+    ASSISTANT,
     ACCOUNT,
   ],
   revenda: [
@@ -142,9 +150,13 @@ export const NAVIGATION: Record<Profile, NavItem[]> = {
     { module: "catalogo", label: "Catálogo comercial", group: "Operação" },
     { module: "equipe", label: "Equipe", group: "Administração" },
     { module: "configuracoes", label: "Configurações da empresa", group: "Administração" },
+    ASSISTANT,
     ACCOUNT,
   ],
-  logistica: [{ module: "pedidos", label: "Pedidos e logística", group: "Operação" }, ACCOUNT],
+  logistica: [{ module: "pedidos", label: "Pedidos e logística", group: "Operação" },
+    ASSISTANT,
+    ACCOUNT,
+  ],
 };
 
 /** Modules the profile can open right now, after the company's own permission choices. */

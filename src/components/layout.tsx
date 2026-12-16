@@ -13,6 +13,7 @@ type CrumbTo =
   | "/empresa/visitas"
   | "/empresa/pedidos"
   | "/empresa/configuracoes"
+  | "/assistente"
   | "/conta";
 export type Crumb = { label: string; to?: CrumbTo };
 

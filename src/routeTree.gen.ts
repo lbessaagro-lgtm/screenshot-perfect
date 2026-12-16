@@ -13,8 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAssistenteRouteImport } from './routes/_authenticated/assistente'
 import { Route as AuthenticatedBoasVindasRouteImport } from './routes/_authenticated/boas-vindas'
 import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
+import { Route as ApiAssistantRouteImport } from './routes/api/assistant'
+import { Route as AuthenticatedAssistenteIndexRouteImport } from './routes/_authenticated/assistente.index'
+import { Route as AuthenticatedAssistenteThreadIdRouteImport } from './routes/_authenticated/assistente.$threadId'
 import { Route as AuthenticatedEmpresaIndexRouteImport } from './routes/_authenticated/empresa.index'
 import { Route as AuthenticatedEmpresaCatalogoRouteImport } from './routes/_authenticated/empresa.catalogo'
 import { Route as AuthenticatedEmpresaClientesRouteImport } from './routes/_authenticated/empresa.clientes'
@@ -53,6 +57,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAssistenteRoute = AuthenticatedAssistenteRouteImport.update({
+  id: '/assistente',
+  path: '/assistente',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBoasVindasRoute = AuthenticatedBoasVindasRouteImport.update({
   id: '/boas-vindas',
   path: '/boas-vindas',
@@ -63,6 +72,23 @@ const AuthenticatedContaRoute = AuthenticatedContaRouteImport.update({
   path: '/conta',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiAssistantRoute = ApiAssistantRouteImport.update({
+  id: '/api/assistant',
+  path: '/api/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAssistenteIndexRoute =
+  AuthenticatedAssistenteIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedAssistenteRoute,
+  } as any)
+const AuthenticatedAssistenteThreadIdRoute =
+  AuthenticatedAssistenteThreadIdRouteImport.update({
+    id: '/$threadId',
+    path: '/$threadId',
+    getParentRoute: () => AuthenticatedAssistenteRoute,
+  } as any)
 const AuthenticatedEmpresaIndexRoute =
   AuthenticatedEmpresaIndexRouteImport.update({
     id: '/empresa/',
@@ -176,8 +202,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/assistente': typeof AuthenticatedAssistenteRouteWithChildren
   '/boas-vindas': typeof AuthenticatedBoasVindasRoute
   '/conta': typeof AuthenticatedContaRoute
+  '/api/assistant': typeof ApiAssistantRoute
+  '/assistente/$threadId': typeof AuthenticatedAssistenteThreadIdRoute
   '/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/empresa/clientes': typeof AuthenticatedEmpresaClientesRoute
   '/empresa/configuracoes': typeof AuthenticatedEmpresaConfiguracoesRoute
@@ -188,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/produtor/estoque': typeof AuthenticatedProdutorEstoqueRoute
   '/produtor/pedidos': typeof AuthenticatedProdutorPedidosRoute
   '/produtor/propriedades': typeof AuthenticatedProdutorPropriedadesRoute
+  '/assistente/': typeof AuthenticatedAssistenteIndexRoute
   '/empresa/': typeof AuthenticatedEmpresaIndexRoute
   '/produtor/': typeof AuthenticatedProdutorIndexRoute
   '/empresa/cotacao/$id': typeof AuthenticatedEmpresaCotacaoIdRoute
@@ -203,6 +233,8 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/boas-vindas': typeof AuthenticatedBoasVindasRoute
   '/conta': typeof AuthenticatedContaRoute
+  '/api/assistant': typeof ApiAssistantRoute
+  '/assistente/$threadId': typeof AuthenticatedAssistenteThreadIdRoute
   '/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/empresa/clientes': typeof AuthenticatedEmpresaClientesRoute
   '/empresa/configuracoes': typeof AuthenticatedEmpresaConfiguracoesRoute
@@ -213,6 +245,7 @@ export interface FileRoutesByTo {
   '/produtor/estoque': typeof AuthenticatedProdutorEstoqueRoute
   '/produtor/pedidos': typeof AuthenticatedProdutorPedidosRoute
   '/produtor/propriedades': typeof AuthenticatedProdutorPropriedadesRoute
+  '/assistente': typeof AuthenticatedAssistenteIndexRoute
   '/empresa': typeof AuthenticatedEmpresaIndexRoute
   '/produtor': typeof AuthenticatedProdutorIndexRoute
   '/empresa/cotacao/$id': typeof AuthenticatedEmpresaCotacaoIdRoute
@@ -228,8 +261,11 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/assistente': typeof AuthenticatedAssistenteRouteWithChildren
   '/_authenticated/boas-vindas': typeof AuthenticatedBoasVindasRoute
   '/_authenticated/conta': typeof AuthenticatedContaRoute
+  '/api/assistant': typeof ApiAssistantRoute
+  '/_authenticated/assistente/$threadId': typeof AuthenticatedAssistenteThreadIdRoute
   '/_authenticated/empresa/catalogo': typeof AuthenticatedEmpresaCatalogoRoute
   '/_authenticated/empresa/clientes': typeof AuthenticatedEmpresaClientesRoute
   '/_authenticated/empresa/configuracoes': typeof AuthenticatedEmpresaConfiguracoesRoute
@@ -240,6 +276,7 @@ export interface FileRoutesById {
   '/_authenticated/produtor/estoque': typeof AuthenticatedProdutorEstoqueRoute
   '/_authenticated/produtor/pedidos': typeof AuthenticatedProdutorPedidosRoute
   '/_authenticated/produtor/propriedades': typeof AuthenticatedProdutorPropriedadesRoute
+  '/_authenticated/assistente/': typeof AuthenticatedAssistenteIndexRoute
   '/_authenticated/empresa/': typeof AuthenticatedEmpresaIndexRoute
   '/_authenticated/produtor/': typeof AuthenticatedProdutorIndexRoute
   '/_authenticated/empresa/cotacao/$id': typeof AuthenticatedEmpresaCotacaoIdRoute
@@ -255,8 +292,11 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/assistente'
     | '/boas-vindas'
     | '/conta'
+    | '/api/assistant'
+    | '/assistente/$threadId'
     | '/empresa/catalogo'
     | '/empresa/clientes'
     | '/empresa/configuracoes'
@@ -267,6 +307,7 @@ export interface FileRouteTypes {
     | '/produtor/estoque'
     | '/produtor/pedidos'
     | '/produtor/propriedades'
+    | '/assistente/'
     | '/empresa/'
     | '/produtor/'
     | '/empresa/cotacao/$id'
@@ -282,6 +323,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/boas-vindas'
     | '/conta'
+    | '/api/assistant'
+    | '/assistente/$threadId'
     | '/empresa/catalogo'
     | '/empresa/clientes'
     | '/empresa/configuracoes'
@@ -292,6 +335,7 @@ export interface FileRouteTypes {
     | '/produtor/estoque'
     | '/produtor/pedidos'
     | '/produtor/propriedades'
+    | '/assistente'
     | '/empresa'
     | '/produtor'
     | '/empresa/cotacao/$id'
@@ -306,8 +350,11 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/assistente'
     | '/_authenticated/boas-vindas'
     | '/_authenticated/conta'
+    | '/api/assistant'
+    | '/_authenticated/assistente/$threadId'
     | '/_authenticated/empresa/catalogo'
     | '/_authenticated/empresa/clientes'
     | '/_authenticated/empresa/configuracoes'
@@ -318,6 +365,7 @@ export interface FileRouteTypes {
     | '/_authenticated/produtor/estoque'
     | '/_authenticated/produtor/pedidos'
     | '/_authenticated/produtor/propriedades'
+    | '/_authenticated/assistente/'
     | '/_authenticated/empresa/'
     | '/_authenticated/produtor/'
     | '/_authenticated/empresa/cotacao/$id'
@@ -333,6 +381,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiAssistantRoute: typeof ApiAssistantRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -365,6 +414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/assistente': {
+      id: '/_authenticated/assistente'
+      path: '/assistente'
+      fullPath: '/assistente'
+      preLoaderRoute: typeof AuthenticatedAssistenteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/boas-vindas': {
       id: '/_authenticated/boas-vindas'
       path: '/boas-vindas'
@@ -378,6 +434,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/conta'
       preLoaderRoute: typeof AuthenticatedContaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/assistant': {
+      id: '/api/assistant'
+      path: '/api/assistant'
+      fullPath: '/api/assistant'
+      preLoaderRoute: typeof ApiAssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/assistente/': {
+      id: '/_authenticated/assistente/'
+      path: '/'
+      fullPath: '/assistente/'
+      preLoaderRoute: typeof AuthenticatedAssistenteIndexRouteImport
+      parentRoute: typeof AuthenticatedAssistenteRoute
+    }
+    '/_authenticated/assistente/$threadId': {
+      id: '/_authenticated/assistente/$threadId'
+      path: '/$threadId'
+      fullPath: '/assistente/$threadId'
+      preLoaderRoute: typeof AuthenticatedAssistenteThreadIdRouteImport
+      parentRoute: typeof AuthenticatedAssistenteRoute
     }
     '/_authenticated/empresa/': {
       id: '/_authenticated/empresa/'
@@ -508,7 +585,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedAssistenteRouteChildren {
+  AuthenticatedAssistenteThreadIdRoute: typeof AuthenticatedAssistenteThreadIdRoute
+  AuthenticatedAssistenteIndexRoute: typeof AuthenticatedAssistenteIndexRoute
+}
+
+const AuthenticatedAssistenteRouteChildren: AuthenticatedAssistenteRouteChildren =
+  {
+    AuthenticatedAssistenteThreadIdRoute: AuthenticatedAssistenteThreadIdRoute,
+    AuthenticatedAssistenteIndexRoute: AuthenticatedAssistenteIndexRoute,
+  }
+
+const AuthenticatedAssistenteRouteWithChildren =
+  AuthenticatedAssistenteRoute._addFileChildren(
+    AuthenticatedAssistenteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAssistenteRoute: typeof AuthenticatedAssistenteRouteWithChildren
   AuthenticatedBoasVindasRoute: typeof AuthenticatedBoasVindasRoute
   AuthenticatedContaRoute: typeof AuthenticatedContaRoute
   AuthenticatedEmpresaCatalogoRoute: typeof AuthenticatedEmpresaCatalogoRoute
@@ -532,6 +626,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAssistenteRoute: AuthenticatedAssistenteRouteWithChildren,
   AuthenticatedBoasVindasRoute: AuthenticatedBoasVindasRoute,
   AuthenticatedContaRoute: AuthenticatedContaRoute,
   AuthenticatedEmpresaCatalogoRoute: AuthenticatedEmpresaCatalogoRoute,
@@ -564,6 +659,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiAssistantRoute: ApiAssistantRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

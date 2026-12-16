@@ -7,6 +7,7 @@ import {
   FilePlus2,
   LayoutDashboard,
   MapPin,
+  MessagesSquare,
   PackageCheck,
   Package,
   Settings,
@@ -34,6 +35,7 @@ const ICONS: Record<ModuleKey, LucideIcon> = {
   catalogo: Package,
   equipe: Users,
   configuracoes: SlidersHorizontal,
+  assistente: MessagesSquare,
   conta: Settings,
 };
 

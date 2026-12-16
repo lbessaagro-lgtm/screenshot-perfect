@@ -1,6 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { Check, ChevronDown, LogOut, Menu, PanelLeft } from "lucide-react";
+import {
+  Link,
+  Outlet,
+  createFileRoute,
+  redirect,
+  useLocation,
+  useNavigate,
+} from "@tanstack/react-router";
+import { Bot, Check, ChevronDown, LogOut, Menu } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
 
 import { AppSidebar } from "@/components/AppSidebar";
@@ -15,7 +22,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import { PROFILE_LABELS, canOpenPath, homeOf, type Profile } from "@/lib/profiles";
+import {
+  PROFILE_LABELS,
+  canOpenPath,
+  homeOf,
+  moduleOfPath,
+  type Profile,
+} from "@/lib/profiles";
 import { pendingInvitationsQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { accessQuery, activeProfile, chooseProfile, useWorkspace } from "@/lib/workspace";
@@ -93,7 +106,11 @@ function AppShell() {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { profile } = useWorkspace();
+  const { profile, modules } = useWorkspace();
+  const onAssistant = useLocation({
+    select: (location) => moduleOfPath(location.pathname) === "assistente",
+  });
+  const showAssistant = modules.some((item) => item.module === "assistente") && !onAssistant;
   const { data: invitations } = useQuery(pendingInvitationsQuery);
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(
@@ -133,9 +150,9 @@ function AppShell() {
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className="w-[240px] overflow-y-auto border-0 bg-sidebar p-0 text-sidebar-foreground"
+                className="w-[248px] overflow-y-auto border-0 bg-sidebar p-0 text-sidebar-foreground duration-300 ease-out"
               >
-                <SheetTitle className="px-4 pt-4 text-sm font-medium text-sidebar-accent-foreground">
+                <SheetTitle className="px-[18px] pt-4 text-sm font-medium text-sidebar-accent-foreground">
                   {PROFILE_LABELS[profile]}
                 </SheetTitle>
                 <AppSidebar onNavigate={() => setMenuOpen(false)} />
@@ -149,7 +166,7 @@ function AppShell() {
               aria-pressed={collapsed}
               onClick={toggleCollapsed}
             >
-              <PanelLeft aria-hidden="true" />
+              <Menu aria-hidden="true" />
             </Button>
           </>
         ) : null}
@@ -176,7 +193,7 @@ function AppShell() {
         {profile ? (
           <aside
             className={cn(
-              "sticky top-[52px] hidden h-[calc(100dvh-52px)] shrink-0 overflow-y-auto bg-sidebar lg:block",
+              "sticky top-[52px] hidden h-[calc(100dvh-52px)] shrink-0 overflow-x-hidden overflow-y-auto border-r border-sidebar-border bg-sidebar transition-[width] duration-300 ease-out motion-reduce:transition-none lg:block",
               collapsed ? "w-[52px]" : "w-[220px]",
             )}
           >
@@ -187,6 +204,21 @@ function AppShell() {
           <Outlet />
         </main>
       </div>
+      {showAssistant ? (
+        <Link
+          to="/assistente"
+          aria-label="Abrir assistente"
+          title="Assistente"
+          className="group fixed right-5 bottom-5 z-40 flex h-14 items-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-shadow duration-200 hover:shadow-xl focus-visible:ring-ring focus-visible:outline-hidden"
+        >
+          <span className="flex size-14 shrink-0 items-center justify-center">
+            <Bot className="size-7" strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <span className="max-w-0 overflow-hidden text-sm font-medium whitespace-nowrap opacity-0 transition-all duration-300 ease-out group-hover:max-w-32 group-hover:pr-5 group-hover:opacity-100 group-focus-visible:max-w-32 group-focus-visible:pr-5 group-focus-visible:opacity-100">
+            Assistente
+          </span>
+        </Link>
+      ) : null}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import {
+  Bot,
   Boxes,
   CalendarCheck,
   ClipboardList,
@@ -7,7 +8,6 @@ import {
   FilePlus2,
   LayoutDashboard,
   MapPin,
-  MessagesSquare,
   PackageCheck,
   Package,
   Settings,
@@ -35,7 +35,7 @@ const ICONS: Record<ModuleKey, LucideIcon> = {
   catalogo: Package,
   equipe: Users,
   configuracoes: SlidersHorizontal,
-  assistente: MessagesSquare,
+  assistente: Bot,
   conta: Settings,
 };
 
@@ -48,18 +48,23 @@ export function AppSidebar({
   onNavigate?: () => void;
 }) {
   const current = useLocation({ select: (location) => moduleOfPath(location.pathname) });
-  const { modules } = useWorkspace();
+  // The assistant is opened from the round button in the shell, not from this menu.
+  const modules = useWorkspace().modules.filter((item) => item.module !== "assistente");
   const groups = [...new Set(modules.map((item) => item.group))];
   return (
-    <nav aria-label="Módulos" className="py-2">
+    <nav aria-label="Módulos" className="px-2 py-3">
       {groups.map((group, index) => (
-        <div key={group} className={cn(index > 0 && "mt-2 border-t border-sidebar-border pt-2")}>
-          {collapsed ? null : (
-            <p className="px-4 pt-1 pb-1 text-[11px] leading-4 tracking-wide text-sidebar-foreground/60 uppercase">
-              {group}
-            </p>
-          )}
-          <ul>
+        <div key={group} className={cn(index > 0 && "mt-3 border-t border-sidebar-border pt-3")}>
+          <p
+            aria-hidden={collapsed}
+            className={cn(
+              "overflow-hidden px-2.5 text-[11px] leading-4 font-medium tracking-[0.08em] whitespace-nowrap text-sidebar-foreground/70 uppercase transition-all duration-300 ease-out",
+              collapsed ? "h-0 opacity-0" : "h-6 opacity-100",
+            )}
+          >
+            {group}
+          </p>
+          <ul className="space-y-0.5">
             {modules
               .filter((item) => item.group === group)
               .map((item) => {
@@ -74,9 +79,9 @@ export function AppSidebar({
                       aria-label={collapsed ? item.label : undefined}
                       title={collapsed ? item.label : undefined}
                       className={cn(
-                        "flex h-[38px] items-center gap-2.5 text-[14px] leading-5 text-sidebar-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:outline-hidden",
-                        collapsed ? "justify-center" : "px-4",
-                        active && "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
+                        "relative flex h-9 items-center gap-2.5 overflow-hidden rounded-[4px] pr-2 pl-[9.5px] text-[14px] leading-5 text-sidebar-foreground transition-colors duration-200 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:outline-hidden",
+                        active &&
+                          "bg-sidebar-accent font-medium text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-[2px] before:rounded-full before:bg-sidebar-primary",
                       )}
                     >
                       <Icon
@@ -84,7 +89,14 @@ export function AppSidebar({
                         strokeWidth={1.75}
                         aria-hidden="true"
                       />
-                      {collapsed ? null : <span className="truncate">{item.label}</span>}
+                      <span
+                        className={cn(
+                          "truncate transition-opacity duration-200",
+                          collapsed ? "opacity-0" : "opacity-100",
+                        )}
+                      >
+                        {item.label}
+                      </span>
                     </Link>
                   </li>
                 );

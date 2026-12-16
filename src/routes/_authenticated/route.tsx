@@ -207,15 +207,15 @@ function AppShell() {
       {showAssistant ? (
         <Link
           to="/assistente"
-          aria-label="Abrir assistente"
-          title="Assistente"
-          className="group fixed right-5 bottom-5 z-40 flex h-14 items-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-shadow duration-200 hover:shadow-xl focus-visible:ring-ring focus-visible:outline-hidden"
+          aria-label="Abrir Meu Assistente"
+          title="Meu Assistente"
+          className="group fixed right-5 bottom-5 z-40 flex h-14 items-center rounded-full bg-assistant text-assistant-foreground shadow-lg ring-4 ring-background transition-shadow duration-200 hover:shadow-xl focus-visible:ring-ring focus-visible:outline-hidden"
         >
           <span className="flex size-14 shrink-0 items-center justify-center">
             <Bot className="size-7" strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <span className="max-w-0 overflow-hidden text-sm font-medium whitespace-nowrap opacity-0 transition-all duration-300 ease-out group-hover:max-w-32 group-hover:pr-5 group-hover:opacity-100 group-focus-visible:max-w-32 group-focus-visible:pr-5 group-focus-visible:opacity-100">
-            Assistente
+          <span className="max-w-0 overflow-hidden text-sm font-medium whitespace-nowrap opacity-0 transition-all duration-300 ease-out group-hover:max-w-40 group-hover:pr-5 group-hover:opacity-100 group-focus-visible:max-w-40 group-focus-visible:pr-5 group-focus-visible:opacity-100">
+            Meu Assistente
           </span>
         </Link>
       ) : null}

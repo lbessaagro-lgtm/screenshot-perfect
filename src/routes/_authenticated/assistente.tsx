@@ -27,13 +27,13 @@ import { useWorkspace } from "@/lib/workspace";
 export const Route = createFileRoute("/_authenticated/assistente")({
   head: () => ({
     meta: [
-      { title: "Assistente — WeFarm" },
+      { title: "Meu Assistente — WeFarm" },
       {
         name: "description",
         content:
           "Converse por texto ou áudio com o assistente da WeFarm: consultas do seu ambiente e ações sempre com confirmação.",
       },
-      { property: "og:title", content: "Assistente — WeFarm" },
+      { property: "og:title", content: "Meu Assistente — WeFarm" },
       {
         property: "og:description",
         content: "Consultas e ações da WeFarm por conversa, com confirmação antes de executar.",
@@ -158,8 +158,8 @@ function AssistantLayout() {
   return (
     <div className="flex h-[calc(100dvh-52px-2rem)] min-h-[520px] flex-col gap-3">
       <PageHeader
-        trail={[{ label: "Assistente" }]}
-        title="Assistente"
+        trail={[{ label: "Meu Assistente" }]}
+        title="Meu Assistente"
         eyebrow={`Ambiente ${PROFILE_LABELS[profile]}`}
         summary="consulta os seus dados e só executa uma ação depois da sua confirmação"
         actions={

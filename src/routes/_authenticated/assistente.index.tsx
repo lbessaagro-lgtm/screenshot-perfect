@@ -68,7 +68,7 @@ function NewConversation() {
         <div className="flex items-center gap-3">
           <img src={markAsset.url} alt="" width={343} height={256} className="h-9 w-auto" />
           <div>
-            <h2 className="text-lg leading-6 font-semibold">Assistente WeFarm</h2>
+            <h2 className="text-lg leading-6 font-semibold">Meu Assistente</h2>
             <p className="text-sm text-muted-foreground">
               Escreva ou grave um áudio. Ele responde com os dados do seu ambiente.
             </p>

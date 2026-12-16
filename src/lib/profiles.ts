@@ -106,7 +106,7 @@ export type NavItem = {
 };
 
 /** Every environment has the assistant; what it can see and prepare follows the environment. */
-const ASSISTANT: NavItem = { module: "assistente", label: "Assistente", group: "Ajuda" };
+const ASSISTANT: NavItem = { module: "assistente", label: "Meu Assistente", group: "Ajuda" };
 const ACCOUNT: NavItem = { module: "conta", label: "Configurações pessoais", group: "Conta" };
 
 export const NAVIGATION: Record<Profile, NavItem[]> = {

@@ -272,7 +272,8 @@ function Index() {
                   <Button
                     asChild
                     size="lg"
-                    className="w-full rounded-full border border-primary/25 bg-primary/12 text-primary shadow-md backdrop-blur-xl transition-transform duration-200 hover:bg-primary/18 motion-safe:hover:-translate-y-1 motion-safe:hover:scale-[1.02]"
+                    variant="outline"
+                    className="w-full rounded-full border border-background/70 bg-background/30 text-foreground shadow-md backdrop-blur-xl transition-transform duration-200 hover:bg-background/50 motion-safe:hover:-translate-y-1 motion-safe:hover:scale-[1.02]"
                   >
                     <Link to="/auth" search={{ destino: "produtor" }}>
                       Quero comprar como produtor

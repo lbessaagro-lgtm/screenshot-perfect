@@ -21,10 +21,11 @@
 - Separação de perfis: ambiente próprio para produtor, RTV, gerente, revenda e logística, com troca explícita de ambiente, proteção por endereço e regras no banco
 - Identidade visual neutra e compacta: paleta grafite, Source Sans 3, menu de 220 px recolhível, abas com contadores e configurações da empresa em tela própria
 - Listas separadas por situação em abas (cotações e pedidos do produtor, cotações da revenda) e controle de estoque do produtor com saldo, entradas e saídas
+- Assistente de IA em todos os ambientes: texto ou áudio transcrito, consultas e comparação de propostas por perfil, ações só após confirmação e várias conversas guardadas na conta
 
 ## Próximos
 
-- Assistente de IA para todos os perfis: texto ou áudio transcrito, consultas por perfil, ações só após confirmação, várias conversas (em construção)
+- Assistente: testar na tela a confirmação de cotação, proposta, recebimento, andamento de pedido, observação de cliente e visitas com dados reais (só a de estoque foi executada até o fim)
 
 - Módulos da matriz de perfis ainda não construídos: Fornecedores, Histórico de compras, Conversas, Relatórios, Desempenho comercial e Entregas
 - Agrupar ações secundárias em “Outras ações” e reorganizar o miolo das telas de detalhe (cotação, pedido, visita)

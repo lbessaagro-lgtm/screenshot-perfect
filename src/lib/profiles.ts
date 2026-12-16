@@ -153,7 +153,8 @@ export const NAVIGATION: Record<Profile, NavItem[]> = {
     ASSISTANT,
     ACCOUNT,
   ],
-  logistica: [{ module: "pedidos", label: "Pedidos e logística", group: "Operação" },
+  logistica: [
+    { module: "pedidos", label: "Pedidos e logística", group: "Operação" },
     ASSISTANT,
     ACCOUNT,
   ],

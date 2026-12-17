@@ -162,6 +162,13 @@
       "when": 1797383350341,
       "tag": "0022_wefarm_assistente_conversas",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797512161020,
+      "tag": "0023_wefarm_agenda_rtv_atividades_gps",
+      "breakpoints": true
     }
   ]
 }

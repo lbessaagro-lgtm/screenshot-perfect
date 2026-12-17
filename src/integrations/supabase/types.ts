@@ -614,6 +614,15 @@ export type Database = {
       }
       field_visits: {
         Row: {
+          activity_type: string
+          checkin_accuracy: number | null
+          checkin_at: string | null
+          checkin_lat: number | null
+          checkin_lng: number | null
+          checkout_accuracy: number | null
+          checkout_at: string | null
+          checkout_lat: number | null
+          checkout_lng: number | null
           city: string | null
           client_id: string | null
           company_id: string
@@ -622,7 +631,7 @@ export type Database = {
           created_by: string
           id: string
           notes: string
-          producer_id: string
+          producer_id: string | null
           producer_name: string
           purpose: string
           rtv_id: string
@@ -630,10 +639,20 @@ export type Database = {
           scheduled_for: string
           state: string | null
           status: string
+          title: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          activity_type?: string
+          checkin_accuracy?: number | null
+          checkin_at?: string | null
+          checkin_lat?: number | null
+          checkin_lng?: number | null
+          checkout_accuracy?: number | null
+          checkout_at?: string | null
+          checkout_lat?: number | null
+          checkout_lng?: number | null
           city?: string | null
           client_id?: string | null
           company_id: string
@@ -642,7 +661,7 @@ export type Database = {
           created_by: string
           id?: string
           notes?: string
-          producer_id: string
+          producer_id?: string | null
           producer_name: string
           purpose?: string
           rtv_id: string
@@ -650,9 +669,19 @@ export type Database = {
           scheduled_for: string
           state?: string | null
           status?: string
+          title?: string
           updated_at?: string
         }
         Update: {
+          activity_type?: string
+          checkin_accuracy?: number | null
+          checkin_at?: string | null
+          checkin_lat?: number | null
+          checkin_lng?: number | null
+          checkout_accuracy?: number | null
+          checkout_at?: string | null
+          checkout_lat?: number | null
+          checkout_lng?: number | null
           city?: string | null
           client_id?: string | null
           company_id?: string
@@ -661,7 +690,7 @@ export type Database = {
           created_by?: string
           id?: string
           notes?: string
-          producer_id?: string
+          producer_id?: string | null
           producer_name?: string
           purpose?: string
           rtv_id?: string
@@ -669,6 +698,7 @@ export type Database = {
           scheduled_for?: string
           state?: string | null
           status?: string
+          title?: string
           updated_at?: string
         }
         Relationships: [
@@ -1447,6 +1477,15 @@ export type Database = {
         Args: { p_approve: boolean; p_note?: string; p_proposal_id: string }
         Returns: string
       }
+      finish_field_visit_position: {
+        Args: {
+          p_accuracy?: number
+          p_lat?: number
+          p_lng?: number
+          p_visit_id: string
+        }
+        Returns: undefined
+      }
       invite_company_member: {
         Args: {
           p_company_id: string
@@ -1530,6 +1569,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      schedule_field_activity: {
+        Args: {
+          p_activity_type: string
+          p_client_id: string
+          p_company_id: string
+          p_purpose?: string
+          p_rtv_id?: string
+          p_scheduled_for: string
+          p_title: string
+        }
+        Returns: string
+      }
       schedule_field_visit: {
         Args: {
           p_client_id: string
@@ -1563,6 +1614,15 @@ export type Database = {
       set_member_price_autonomy: {
         Args: { p_autonomy: boolean; p_member_id: string }
         Returns: undefined
+      }
+      start_field_visit: {
+        Args: {
+          p_accuracy?: number
+          p_lat?: number
+          p_lng?: number
+          p_visit_id: string
+        }
+        Returns: string
       }
       stock_balance: {
         Args: { p_owner: string; p_product: string; p_unit: string }

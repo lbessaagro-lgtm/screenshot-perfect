@@ -1337,6 +1337,151 @@ export type Database = {
           },
         ]
       }
+      sales_city_potential: {
+        Row: {
+          area_ha: number
+          city: string
+          company_id: string
+          state: string
+          updated_at: string
+          value_per_ha: number
+        }
+        ComputedFields: never
+        Insert: {
+          area_ha: number
+          city: string
+          company_id: string
+          state: string
+          updated_at?: string
+          value_per_ha: number
+        }
+        Update: {
+          area_ha?: number
+          city?: string
+          company_id?: string
+          state?: string
+          updated_at?: string
+          value_per_ha?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_city_potential_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_records: {
+        Row: {
+          city: string
+          client_id: string | null
+          client_name: string
+          company_id: string
+          created_at: string
+          created_by: string
+          external_ref: string | null
+          id: string
+          liters: number
+          product_line: string
+          product_name: string
+          rtv_user_id: string
+          sold_on: string
+          state: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          client_id?: string | null
+          client_name: string
+          company_id: string
+          created_at?: string
+          created_by?: string
+          external_ref?: string | null
+          id?: string
+          liters: number
+          product_line?: string
+          product_name: string
+          rtv_user_id: string
+          sold_on: string
+          state: string
+          value: number
+        }
+        Update: {
+          city?: string
+          client_id?: string | null
+          client_name?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          external_ref?: string | null
+          id?: string
+          liters?: number
+          product_line?: string
+          product_name?: string
+          rtv_user_id?: string
+          sold_on?: string
+          state?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_records_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "company_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_records_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_targets: {
+        Row: {
+          company_id: string
+          id: string
+          period_end: string
+          period_start: string
+          rtv_user_id: string
+          updated_at: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          id?: string
+          period_end: string
+          period_start: string
+          rtv_user_id: string
+          updated_at?: string
+          value: number
+        }
+        Update: {
+          company_id?: string
+          id?: string
+          period_end?: string
+          period_start?: string
+          rtv_user_id?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_targets_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stock_movements: {
         Row: {
           created_at: string
@@ -1486,6 +1631,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      import_sales_records: {
+        Args: { p_company: string; p_rows: Json }
+        Returns: number
+      }
       invite_company_member: {
         Args: {
           p_company_id: string
@@ -1551,6 +1700,10 @@ export type Database = {
         Args: { p_movement_id: string }
         Returns: undefined
       }
+      sales_panel_data: {
+        Args: { p_company: string; p_end: string; p_start: string }
+        Returns: Json
+      }
       save_company_client: {
         Args: {
           p_assigned_rtv_id?: string
@@ -1613,6 +1766,26 @@ export type Database = {
       }
       set_member_price_autonomy: {
         Args: { p_autonomy: boolean; p_member_id: string }
+        Returns: undefined
+      }
+      set_sales_city_potential: {
+        Args: {
+          p_area_ha: number
+          p_city: string
+          p_company: string
+          p_state: string
+          p_value_per_ha: number
+        }
+        Returns: undefined
+      }
+      set_sales_target: {
+        Args: {
+          p_company: string
+          p_end: string
+          p_rtv: string
+          p_start: string
+          p_value: number
+        }
         Returns: undefined
       }
       start_field_visit: {

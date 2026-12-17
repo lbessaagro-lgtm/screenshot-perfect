@@ -169,6 +169,13 @@
       "when": 1797512161020,
       "tag": "0023_wefarm_agenda_rtv_atividades_gps",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797512441032,
+      "tag": "0024_wefarm_painel_gerente_vendas_metas_potencial",
+      "breakpoints": true
     }
   ]
 }
